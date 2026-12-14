@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bike fitting 工作台</title>
-<meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，含計時車 TT 與鐵人三項模式及 UCI 規則檢查，可暫停畫面手動拖曳關節點校正，支援螢光綠貼紙標記點，並可用藍牙連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
+<meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，含計時車 TT 與鐵人三項模式及 UCI 規則檢查，可暫停畫面手動拖曳關節點校正，支援螢光綠貼紙標記點，並可用藍牙或 ANT+ 接收器連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -203,9 +203,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
      <button id="bCad">連接踏頻器</button>
      <button id="bAll">找不到裝置？顯示全部藍牙裝置</button>
     </div>
+    <div class="bar" style="margin:0 0 8px">
+     <button id="bAnt" class="pri">ANT+ 接收器（搜尋功率計／心率／訓練台）</button>
+     <button id="bAntUsb">舊款 ANT USB2 接收器</button>
+    </div>
     <div class="sen" id="senTiles"></div>
     <p class="note" id="senDbg" style="margin:6px 0 0;overflow-wrap:anywhere"></p>
-    <p class="note" style="margin:6px 0 0">使用 Chrome 或 Edge，電腦需有藍牙。支援 BLE 標準的功率計、智慧訓練台（FTMS）、心率帶與踏頻器；只有 ANT+ 的裝置無法連接。記錄時會一起統計平均值。</p>
+    <p class="note" style="margin:6px 0 0">使用 Chrome 或 Edge。藍牙支援 BLE 標準的功率計、智慧訓練台（FTMS）、心率帶與踏頻器；ANT+ 需要插上 ANT+ USB 接收器（Garmin USB-m、Wahoo、CycPlus 等），會自動配對附近的功率計、心率帶和 FE-C 訓練台。記錄時會一起統計平均值。</p>
    </div>
   </div>
   <aside class="card">
@@ -895,6 +899,58 @@ $('#bHr').addEventListener('click',()=>connectBt('hr'));
 $('#bCad').addEventListener('click',()=>connectBt('cad'));
 $('#bAll').addEventListener('click',()=>connectBt('all'));
 senTiles();
+/* ---------- ANT+ ---------- */
+const ANT={io:null,buf:[],ids:{},chans:[{t:11,p:8182,n:'功率計'},{t:120,p:8070,n:'心率帶'},{t:17,p:8192,n:'訓練台'}]};
+const antMsg=(id,data)=>{const m=[0xA4,data.length,id,...data];m.push(m.reduce((a,b)=>a^b,0));return new Uint8Array(m)};
+function antData(ch,d){
+ const c=ANT.chans[ch];if(!c)return;PK['ANT+ '+c.n]={c:(PK['ANT+ '+c.n]?PK['ANT+ '+c.n].c:0)+1,b:[...d].map(x=>x.toString(16).padStart(2,'0')).join(' '),t:Date.now()};
+ if(!ANT.ids[ch]){ANT.ids[ch]='…';antSend(0x4D,[ch,0x51])}
+ if(c.t===11&&d[0]===0x10){const bal=d[2];if(bal!==0xFF){const v=bal&0x7F;SEN.bal=bal&0x80?100-v:v;SEN.balRef=bal&0x80?1:0;if(rec)recS.bal.push(SEN.bal)}
+  if(d[3]!==0xFF){SEN.cad=d[3];SEN.tC=Date.now();if(rec&&d[3]>0)recS.cad.push(d[3])}setPow(d[6]|d[7]<<8)}
+ if(c.t===120)setHr(d[7]);
+ if(c.t===17&&d[0]===0x19){if(d[2]!==0xFF){SEN.cad=d[2];SEN.tC=Date.now();if(rec&&d[2]>0)recS.cad.push(d[2])}setPow(d[5]|(d[6]&0x0F)<<8)}
+}
+function antParse(){
+ const b=ANT.buf;
+ while(b.length){const i=b.indexOf(0xA4);if(i<0){b.length=0;return}if(i>0)b.splice(0,i);if(b.length<4)return;const L=b[1];if(b.length<L+4)return;
+  const m=b.splice(0,L+4),id=m[2],d=m.slice(3,3+L);if(m.reduce((a,x)=>a^x,0)!==0)continue;
+  if(id===0x4E||id===0x4F)antData(d[0],d.slice(1,9));
+  if(id===0x51){ANT.ids[d[0]]='#'+(d[1]|d[2]<<8);const c=ANT.chans[d[0]];if(c)SEN.devs['ant'+d[0]]='ANT+ '+c.n+' '+ANT.ids[d[0]];senTiles()}
+ }
+}
+async function antSend(id,data){const m=antMsg(id,data);if(ANT.io)await ANT.io.write(m)}
+async function antInit(){
+ const w=ms=>new Promise(r=>setTimeout(r,ms));
+ await antSend(0x4A,[0]);await w(600);
+ await antSend(0x46,[0,0xB9,0xA5,0x21,0xFB,0xBD,0x72,0xC3,0x45]);await w(50);
+ for(let ch=0;ch<ANT.chans.length;ch++){const c=ANT.chans[ch];
+  await antSend(0x42,[ch,0x00,0]);await w(30);await antSend(0x51,[ch,0,0,c.t,0]);await w(30);
+  await antSend(0x45,[ch,57]);await w(30);await antSend(0x43,[ch,c.p&255,c.p>>8]);await w(30);await antSend(0x44,[ch,30]);await w(30);await antSend(0x4B,[ch]);await w(50)}
+ $('#senSt').textContent='ANT+ 接收器已啟動，正在搜尋附近的功率計、心率帶與訓練台（約 10 秒）。請踩踏板喚醒功率計。';
+}
+async function antSerial(){
+ if(!navigator.serial){$('#senSt').textContent='這個瀏覽器不支援 ANT+ 接收器連接，請用電腦版 Chrome 或 Edge 開啟網址版。';return}
+ try{
+  const port=await navigator.serial.requestPort({filters:[{usbVendorId:0x0fcf}]});
+  await port.open({baudRate:115200});
+  const wr=port.writable.getWriter();ANT.io={write:d=>wr.write(d)};
+  (async()=>{const rd=port.readable.getReader();try{while(true){const {value,done}=await rd.read();if(done)break;ANT.buf.push(...value);antParse()}}catch(e){}$('#senSt').textContent='ANT+ 接收器已中斷。';ANT.io=null})();
+  await antInit();
+ }catch(e){$('#senSt').textContent=e.name==='NotFoundError'?'清單中沒有看到接收器：請確認已插上；若是舊款 USB2 接收器，請改按「舊款 ANT USB2 接收器」。':'ANT+ 連接失敗：'+(e.name==='InvalidStateError'?'接收器正被其他程式使用（例如 Zwift、Garmin Express），請先關閉。':(e.message||e.name))}
+}
+async function antWebUsb(){
+ if(!navigator.usb){$('#senSt').textContent='這個瀏覽器不支援 USB 連接，請用電腦版 Chrome 或 Edge。';return}
+ try{
+  const dev=await navigator.usb.requestDevice({filters:[{vendorId:0x0fcf}]});
+  await dev.open();if(!dev.configuration)await dev.selectConfiguration(1);await dev.claimInterface(0);
+  const eps=dev.configuration.interfaces[0].alternate.endpoints,epIn=eps.find(e=>e.direction==='in').endpointNumber,epOut=eps.find(e=>e.direction==='out').endpointNumber;
+  ANT.io={write:d=>dev.transferOut(epOut,d)};
+  (async()=>{try{while(dev.opened){const r=await dev.transferIn(epIn,64);if(r.data){ANT.buf.push(...new Uint8Array(r.data.buffer));antParse()}}}catch(e){}$('#senSt').textContent='ANT+ 接收器已中斷。';ANT.io=null})();
+  await antInit();
+ }catch(e){$('#senSt').textContent=e.name==='NotFoundError'?'已取消或沒有找到接收器。':'ANT USB2 連接失敗：'+(e.name==='SecurityError'||/access/i.test(e.message||'')?'Windows 上舊款 USB2 接收器需先用 Zadig 安裝 WinUSB 驅動，或改用 USB-m 新款接收器。':(e.message||e.name))}
+}
+$('#bAnt').addEventListener('click',antSerial);
+$('#bAntUsb').addEventListener('click',antWebUsb);
 /* ---------- self-fit guide ---------- */
 let gStep=0;
 const G=[
