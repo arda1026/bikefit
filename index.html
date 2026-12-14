@@ -51,7 +51,7 @@ textarea{width:100%;min-height:100px}
 @media(min-width:901px){.an>aside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}}
 #msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#e8e9ec;text-align:center;font-size:16px}
 #msg b{display:block;font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:28px;margin-bottom:6px;color:#fff}
-#vid{display:none}
+#vid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 .st{font-size:14px;color:var(--mut)}
 #seek{flex:1 1 160px;padding:0}
 .mlist{display:grid;gap:10px}
@@ -193,6 +193,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <button id="bEdit" disabled>手動校正</button>
     <button id="bLevel" disabled>水平檢查</button>
     <button id="b2Cam">＋ 第二鏡頭（正面分析）</button>
+    <button id="bVrec">● 錄下分析畫面</button>
    </div>
    <div id="lvBar" class="editbar" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:var(--soft)">
     <div class="note" id="lvHelp"></div>
@@ -507,11 +508,14 @@ const BUILTIN=/integrated|built-?in|internal|facetime|front|user facing|前置|�
 async function pickCam(){
  try{let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
   if(!ds.some(d=>d.label)){const t=await navigator.mediaDevices.getUserMedia({video:true});t.getTracks().forEach(x=>x.stop());ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}
+  const back=ds.find(d=>/^(back camera|後置相機|後鏡頭)$/i.test(d.label.trim()));if(back)return back.deviceId;
   const ext=ds.filter(d=>!BUILTIN.test(d.label));const c=ext.length?ext[ext.length-1]:ds[ds.length-1];return c?c.deviceId:'';
  }catch(e){return ''}
 }
 async function listCams(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');const cur=$('#camSel').value;$('#camSel').innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||'攝影機 '+(i+1))+'</option>').join('')||'<option value="">預設攝影機</option>';if(cur)$('#camSel').value=cur;else if(stream){const id=stream.getVideoTracks()[0].getSettings().deviceId;if(id)$('#camSel').value=id}}catch(e){}}
 function hl(sel){['#bRec','#bFull'].forEach(x=>$(x).classList.remove('pri'));$(sel).classList.add('pri');$(sel).scrollIntoView({block:'nearest',behavior:'smooth'})}
+let wakeL=null;async function keepAwake(){try{if('wakeLock' in navigator&&!wakeL){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stream)keepAwake()});
 async function startCam(){
  stopRec(false);
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showMsg('無法使用攝影機','這個頁面所在的環境不允許開啟鏡頭（例如嵌在 Claude 裡的預覽）。請用本機版（在 Chrome 或 Edge 開啟 index.html），或改用「上傳側拍影片」。');return}
@@ -519,18 +523,18 @@ async function startCam(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
   let id=camManual?$('#camSel').value:(S.camManual&&S.camId)||'';
   if(!id)id=await pickCam();
-  const gum=i=>navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:i?{exact:i}:undefined,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
+  const gum=i=>navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:i?{exact:i}:undefined,facingMode:i?undefined:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
   try{stream=await gum(id)}catch(e){if(e.name==='OverconstrainedError'||e.name==='NotFoundError'){S.camId='';S.camManual=false;id=await pickCam();stream=await gum(id)}else throw e}
   if(vid.src){URL.revokeObjectURL(vid.src);vid.removeAttribute('src')}
   vid.srcObject=stream;srcKind='cam';await vid.play();$('#bCam').textContent='關閉攝影機';
   hideMsg();camLbl('side',stream);$('#bRec').disabled=false;$('#bFull').disabled=true;hl('#bRec');setSt('攝影機已開啟：開始穩定踩踏後，按下方紅色「開始記錄」，踩約 30 秒再按「停止記錄」。');$('#bPlay').disabled=false;$('#seek').disabled=true;
-  listCams();await loadModel();start();
+  listCams();keepAwake();await loadModel();start();
  }catch(e){const f=location.protocol==='file:',emb=/claude/.test(location.hostname)||window.top!==window.self;
   showMsg('攝影機開啟失敗',e.name==='NotAllowedError'?(emb?'在 Claude 裡開啟的頁面不能使用鏡頭。請到桌面 BikeFit 資料夾雙擊 Start-BikeFit.bat，用瀏覽器開啟本機版。':f?'瀏覽器不允許直接開啟的檔案使用鏡頭。請改為雙擊同資料夾的 Start-BikeFit.bat 啟動。':'鏡頭權限被拒絕。請點網址列左側的鎖頭圖示，把「攝影機」改為允許後重新整理；也請確認 Windows 設定 > 隱私權與安全性 > 相機 中已允許「讓應用程式存取相機」與「讓桌面應用程式存取相機」。'):e.name==='NotReadableError'?'攝影機正被其他程式使用（例如視訊會議或相機 App），請先關閉該程式再試。':e.name==='NotFoundError'||e.name==='OverconstrainedError'?'找不到攝影機，請確認已接上並在上方選單選擇正確的攝影機。':(e.message||e.name))}
 }
 function showMsg(t,b){$('#msg').style.display='grid';$('#msg').innerHTML='<div><b>'+esc(t)+'</b>'+esc(b)+'</div>'}
 function hideMsg(){$('#msg').style.display='none'}
-function stopCam(){if(rec)stopRec(true);if(edit)endEdit();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;srcKind=null;lastM=null;
+function stopCam(){if(wakeL){wakeL.release().catch(()=>{});wakeL=null}if(rec)stopRec(true);if(edit)endEdit();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;srcKind=null;lastM=null;
  $('#bCam').textContent='開啟攝影機';['#bRec','#bPlay','#bEdit','#bLevel'].forEach(x=>$(x).disabled=true);if(lv)lvEnd();$('#mkSt').textContent='';
  cx.clearRect(0,0,cv.width,cv.height);showMsg('攝影機已關閉','按「開啟攝影機」重新開始，或上傳側拍影片。');setSt('攝影機已關閉。')}
 $('#bCam').addEventListener('click',()=>{if(srcKind==='cam'&&stream)stopCam();else startCam()});
@@ -541,7 +545,9 @@ $('#fVid').addEventListener('change',async e=>{
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('#bCam').textContent='開啟攝影機'}
  vid.srcObject=null;if(vid.src)URL.revokeObjectURL(vid.src);
  vid.src=URL.createObjectURL(f);srcKind='file';vid.loop=false;vid.playbackRate=+$('#rate').value;
- await new Promise(r=>vid.addEventListener('loadeddata',r,{once:true}));
+ vid.preload='auto';vid.muted=true;vid.setAttribute('playsinline','');
+ const ok=await new Promise(r=>{const t=setTimeout(()=>r(vid.readyState>=1),8000);vid.addEventListener('loadeddata',()=>{clearTimeout(t);r(true)},{once:true});vid.addEventListener('error',()=>{clearTimeout(t);r(false)},{once:true});vid.load()});
+ if(!ok||!vid.videoWidth){showMsg('這段影片無法播放','瀏覽器解不開這個影片格式。iPhone 拍的 .mov 常用 HEVC 編碼：可在 iPhone「設定 > 相機 > 格式」改成「最相容」後重拍，或直接在 iPhone 上用 Safari 開啟網站分析；電腦上也可以先用 Edge 試試。');setSt('影片無法播放：'+f.name);e.target.value='';return}
  hideMsg();['#bRec','#bFull','#bPlay','#seek'].forEach(s=>$(s).disabled=false);hl('#bFull');setSt('影片已載入：按下方「分析整段影片」，跑完會自動出結果。');
  vid.currentTime=0;lastT=-1;
  try{await loadModel()}catch(e){return}
@@ -966,7 +972,7 @@ function setHr(h){SEN.hr=h;SEN.tH=Date.now();if(rec)recS.hr.push(h)}
 function onHr(dv){pk('心率',dv);const fl=dv.getUint8(0);setHr(fl&1?dv.getUint16(1,true):dv.getUint8(1))}
 function onCsc(dv){pk('踏頻',dv);const fl=dv.getUint8(0);let o=1;if(fl&1)o+=6;if(fl&2)crankCad(dv.getUint16(o,true),dv.getUint16(o+2,true),'c')}
 async function connectBt(kind){
- if(!navigator.bluetooth){$('#senSt').textContent='這個瀏覽器或環境不支援藍牙，請用 Chrome 或 Edge 開啟網址版（iPhone 不支援）。';return}
+ if(!navigator.bluetooth){$('#senSt').textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'iPhone 的 Safari／Chrome 都不支援網頁藍牙。可以改用支援 Web Bluetooth 的 Bluefy 瀏覽器（App Store 免費）開啟本網址，或用電腦連感測器、iPhone 只負責拍攝。':'這個瀏覽器或環境不支援藍牙，請用 Chrome 或 Edge 開啟網址版。';return}
  const ALL=[0x1818,0x1826,0x180d,0x1816,0x180f];
  const cfg={pow:{filters:[{services:[0x1818]},{services:[0x1826]}],opt:ALL},hr:{filters:[{services:[0x180d]}],opt:ALL},cad:{filters:[{services:[0x1816]}],opt:ALL},all:{opt:ALL}}[kind];
  try{
@@ -992,6 +998,18 @@ $('#bCad').addEventListener('click',()=>connectBt('cad'));
 $('#bAll').addEventListener('click',()=>connectBt('all'));
 senTiles();
 function lbShow(){$('#livebar').hidden=!($('#senTiles').innerHTML||$('#angTiles').innerHTML||$('#frTiles').innerHTML)}
+/* ---------- screen recording (canvas + skeleton) ---------- */
+let vrec=null,vChunks=[];
+function vMime(){if(!window.MediaRecorder)return null;return ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||''}
+$('#bVrec').addEventListener('click',()=>{
+ if(vrec){vrec.stop();return}
+ const mt=vMime();if(mt===null||!cv.captureStream){setSt('這個瀏覽器不支援錄下畫面。');return}
+ if(!srcKind){setSt('請先開啟攝影機或載入影片，再錄下分析畫面。');return}
+ try{const st=cv.captureStream(30);vChunks=[];vrec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:6e6}:undefined)}catch(e){setSt('錄影啟動失敗：'+(e.message||e.name));vrec=null;return}
+ vrec.ondataavailable=e=>{if(e.data&&e.data.size)vChunks.push(e.data)};
+ vrec.onstop=()=>{const type=(vrec.mimeType||mt||'video/webm').split(';')[0],ext=type.includes('mp4')?'mp4':'webm',b=new Blob(vChunks,{type}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='bikefit-'+stamp().replace(/[: ]/g,'-')+'.'+ext;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);vrec=null;$('#bVrec').textContent='● 錄下分析畫面';$('#bVrec').classList.remove('pri');setSt('已存下分析畫面影片（'+Math.round(b.size/1e6*10)/10+' MB）。')};
+ vrec.start(1000);$('#bVrec').textContent='■ 停止錄影';$('#bVrec').classList.add('pri');setSt('正在錄下分析畫面（含骨架與角度），再按一次停止並存檔。');
+});
 /* ---------- second camera ---------- */
 let stream2=null;
 async function open2(){
