@@ -123,7 +123,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <header>
  <div class="hin">
-  <div><h1>Bike fitting 工作台</h1><p>側拍 AI 姿勢分析 · 單車尺寸 · 身材推算 · Fit 報告</p></div>
+  <div><h1>Bike fitting 工作台</h1><p>側拍 AI 姿勢分析 · 單車尺寸 · 身材推算 · Fit 報告</p><p class="noprint" id="views" style="margin-top:4px"></p></div>
   <div class="hctl">
    <label for="mode">模式</label>
    <select id="mode"><option value="pro">專業 fitter</option><option value="guide">Self-fit 引導</option></select>
@@ -831,6 +831,7 @@ function renderReport(){
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
 const APPV='2026.12.14';
+if(/github\.io$/.test(location.hostname)){const im=new Image();im.alt='瀏覽人次';im.referrerPolicy='no-referrer';im.style.cssText='height:20px;vertical-align:middle';im.onerror=()=>$('#views').remove();im.src='https://visitor-badge.laobi.icu/badge?page_id=arda1026.bikefit&left_text='+encodeURIComponent('瀏覽人次')+'&left_color=%23111111&right_color=%23e1262d';$('#views').appendChild(im)}
 function feedbackUrl(){const ua=navigator.userAgent,br=(ua.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||[''])[0],os=(ua.match(/Windows NT [\d.]+|Mac OS X [\d_]+|Android [\d.]+|iPhone OS [\d_]+|Linux/)||[''])[0];
  const env=['版本：'+APPV,'瀏覽器：'+br+'（'+os+'）','模式：'+(S.mode==='guide'?'Self-fit':'專業 fitter')+'・'+(DISC[S.disc]||''),'標記：'+(S.mk==='green'?'螢光綠貼紙':'AI'),'攝影機：'+(equipTxt(S.equip)||'未記錄'),'感測器：'+(Object.values(SEN.devs||{}).join('、')||'無')].join('\n');
  return 'https://github.com/arda1026/bikefit/issues/new?template=feedback.yml&env='+encodeURIComponent(env)}
