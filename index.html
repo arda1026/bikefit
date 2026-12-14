@@ -193,8 +193,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
      <button id="bPow">連接功率計／智慧訓練台</button>
      <button id="bHr">連接心率帶</button>
      <button id="bCad">連接踏頻器</button>
+     <button id="bAll">找不到裝置？顯示全部藍牙裝置</button>
     </div>
     <div class="sen" id="senTiles"></div>
+    <p class="note" id="senDbg" style="margin:6px 0 0;overflow-wrap:anywhere"></p>
     <p class="note" style="margin:6px 0 0">使用 Chrome 或 Edge，電腦需有藍牙。支援 BLE 標準的功率計、智慧訓練台（FTMS）、心率帶與踏頻器；只有 ANT+ 的裝置無法連接。記錄時會一起統計平均值。</p>
    </div>
   </div>
@@ -772,21 +774,25 @@ $('#editBar').addEventListener('click',e=>{const k=e.target.dataset.set;if(!k||!
  save();renderMetrics(a,false);$('#editSt').textContent='已套用：'+msg+'。';
 });
 /* ---------- bluetooth sensors ---------- */
+const PK={};const pk=(n,dv)=>{const b=[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(x=>x.toString(16).padStart(2,'0')).join(' ');PK[n]={c:(PK[n]?PK[n].c:0)+1,b,t:Date.now()}};
 const SEN={power:NaN,hr:NaN,cad:NaN,bal:NaN,balRef:0,pBuf:[],tP:0,tH:0,tC:0,crank:null,devs:{}};
 function senTiles(){const now=Date.now(),f=(v,t)=>now-t<5000&&Number.isFinite(v)?Math.round(v):'–';
  const p3=SEN.pBuf.filter(x=>now-x.t<3000).map(x=>x.v),pa=p3.length?p3.reduce((a,b)=>a+b,0)/p3.length:NaN;
  const bal=Number.isFinite(SEN.bal)&&now-SEN.tP<5000?(SEN.balRef?'左 '+Math.round(SEN.bal)+' / 右 '+Math.round(100-SEN.bal):Math.round(SEN.bal)+'%'):'–';
- $('#senTiles').innerHTML='<div><span>功率（3 秒平均）</span><b>'+f(pa,SEN.tP)+'</b><small> W</small></div><div><span>心率</span><b>'+f(SEN.hr,SEN.tH)+'</b><small> bpm</small></div><div><span>踏頻</span><b>'+f(SEN.cad,SEN.tC)+'</b><small> rpm</small></div><div><span>左右平衡</span><b style="font-size:22px">'+bal+'</b></div>';
- const names=Object.values(SEN.devs);$('#senSt').textContent=names.length?'已連接：'+names.join('、'):'未連接';}
+ $('#senTiles').innerHTML='<div><span>功率（3 秒平均）</span><b>'+f(Number.isFinite(pa)?pa:SEN.power,SEN.tP)+'</b><small> W</small></div><div><span>心率</span><b>'+f(SEN.hr,SEN.tH)+'</b><small> bpm</small></div><div><span>踏頻</span><b>'+f(SEN.cad,SEN.tC)+'</b><small> rpm</small></div><div><span>左右平衡</span><b style="font-size:22px">'+bal+'</b></div>';
+ const names=Object.values(SEN.devs);if(names.length)$('#senSt').textContent='已連接：'+names.join('、');
+ const ks=Object.keys(PK);let dbg=ks.map(k=>k+' 封包 '+PK[k].c+' 個，最後 '+Math.round((now-PK[k].t)/1000)+' 秒前：'+PK[k].b).join('｜');
+ if(names.length&&(!ks.length||ks.every(k=>now-PK[k].t>5000)))dbg='已連接但沒收到數據：請踩幾圈踏板喚醒功率計；若仍沒有，先關掉碼錶、手機 App 或 Zwift 對它的連線再重連。'+(dbg?'｜'+dbg:'');
+ $('#senDbg').textContent=dbg;}
 setInterval(senTiles,1000);
 function crankCad(revs,time){const c=SEN.crank;SEN.crank={revs,time,at:Date.now()};if(!c)return;let dr=(revs-c.revs+65536)%65536,dt=((time-c.time+65536)%65536)/1024;
  if(dr>0&&dt>0){const v=dr/dt*60;if(v<220){SEN.cad=v;SEN.tC=Date.now();if(rec)recS.cad.push(v)}}else if(Date.now()-c.at>2500){SEN.cad=0;SEN.tC=Date.now();SEN.crank.at=Date.now()}else SEN.crank=c;}
-function onPower(dv){const fl=dv.getUint16(0,true);let o=4;const pw=dv.getInt16(2,true);
+function onPower(dv){pk('功率',dv);const fl=dv.getUint16(0,true);let o=4;const pw=dv.getInt16(2,true);
  if(fl&1){SEN.bal=dv.getUint8(o)/2;SEN.balRef=fl&2?1:0;o+=1;if(rec)recS.bal.push(SEN.bal)}
  if(fl&4)o+=2;if(fl&16)o+=6;if(fl&32&&dv.byteLength>=o+4)crankCad(dv.getUint16(o,true),dv.getUint16(o+2,true));
  setPow(pw)}
 function setPow(pw){SEN.power=pw;SEN.tP=Date.now();SEN.pBuf.push({t:SEN.tP,v:pw});if(SEN.pBuf.length>60)SEN.pBuf.shift();if(rec)recS.p.push(pw)}
-function onFtms(dv){const fl=dv.getUint16(0,true);let o=2;
+function onFtms(dv){pk('訓練台',dv);const fl=dv.getUint16(0,true);let o=2;
  if(!(fl&1))o+=2;if(fl&2)o+=2;
  if(fl&4){const c=dv.getUint16(o,true)/2;o+=2;SEN.cad=c;SEN.tC=Date.now();if(rec&&c>0)recS.cad.push(c)}
  if(fl&8)o+=2;if(fl&16)o+=3;if(fl&32)o+=2;
@@ -794,29 +800,31 @@ function onFtms(dv){const fl=dv.getUint16(0,true);let o=2;
  if(fl&128)o+=2;if(fl&256)o+=5;
  if(fl&512&&dv.byteLength>o){const h=dv.getUint8(o);if(h>0)setHr(h)}}
 function setHr(h){SEN.hr=h;SEN.tH=Date.now();if(rec)recS.hr.push(h)}
-function onHr(dv){const fl=dv.getUint8(0);setHr(fl&1?dv.getUint16(1,true):dv.getUint8(1))}
-function onCsc(dv){const fl=dv.getUint8(0);let o=1;if(fl&1)o+=6;if(fl&2)crankCad(dv.getUint16(o,true),dv.getUint16(o+2,true))}
+function onHr(dv){pk('心率',dv);const fl=dv.getUint8(0);setHr(fl&1?dv.getUint16(1,true):dv.getUint8(1))}
+function onCsc(dv){pk('踏頻',dv);const fl=dv.getUint8(0);let o=1;if(fl&1)o+=6;if(fl&2)crankCad(dv.getUint16(o,true),dv.getUint16(o+2,true))}
 async function connectBt(kind){
  if(!navigator.bluetooth){$('#senSt').textContent='這個瀏覽器或環境不支援藍牙，請用 Chrome 或 Edge 開啟網址版（iPhone 不支援）。';return}
- const cfg={pow:{filters:[{services:[0x1818]},{services:[0x1826]}],opt:[0x1818,0x1826,0x180d]},hr:{filters:[{services:[0x180d]}],opt:[0x180d]},cad:{filters:[{services:[0x1816]}],opt:[0x1816]}}[kind];
+ const ALL=[0x1818,0x1826,0x180d,0x1816];
+ const cfg={pow:{filters:[{services:[0x1818]},{services:[0x1826]}],opt:ALL},hr:{filters:[{services:[0x180d]}],opt:ALL},cad:{filters:[{services:[0x1816]}],opt:ALL},all:{opt:ALL}}[kind];
  try{
-  const dev=await navigator.bluetooth.requestDevice({filters:cfg.filters,optionalServices:cfg.opt});
+  const dev=await navigator.bluetooth.requestDevice(cfg.filters?{filters:cfg.filters,optionalServices:cfg.opt}:{acceptAllDevices:true,optionalServices:cfg.opt});
   $('#senSt').textContent='連接中：'+(dev.name||'裝置')+'…';
   const gatt=await dev.gatt.connect();
   const sub=async(svc,ch,fn)=>{try{const s=await gatt.getPrimaryService(svc),c=await s.getCharacteristic(ch);c.addEventListener('characteristicvaluechanged',e=>fn(e.target.value));await c.startNotifications();return true}catch(e){return false}};
-  let ok=false;
-  if(kind==='pow'){ok=await sub(0x1818,0x2a63,onPower);if(!ok)ok=await sub(0x1826,0x2ad2,onFtms)}
-  if(kind==='hr')ok=await sub(0x180d,0x2a37,onHr);
-  if(kind==='cad')ok=await sub(0x1816,0x2a5b,onCsc);
-  if(!ok)throw new Error('裝置沒有提供對應的數據');
-  const id=dev.id||dev.name;SEN.devs[id]=dev.name||kind;
-  dev.addEventListener('gattserverdisconnected',()=>{delete SEN.devs[id];senTiles()});
+  const got=[];
+  if(kind==='pow'||kind==='all'){if(await sub(0x1818,0x2a63,onPower))got.push('功率');else if(await sub(0x1826,0x2ad2,onFtms))got.push('訓練台')}
+  if(kind==='hr'||kind==='all'){if(await sub(0x180d,0x2a37,onHr))got.push('心率')}
+  if(kind==='cad'||(kind==='all'&&!got.length)){if(await sub(0x1816,0x2a5b,onCsc))got.push('踏頻')}
+  if(!got.length){let sv='';try{sv=(await gatt.getPrimaryServices()).map(x=>x.uuid.slice(4,8)).join(', ')}catch(e){}throw new Error('這個裝置沒有提供標準的功率／心率／踏頻藍牙服務'+(sv?'（服務：'+sv+'）':'')+'。可能只支援 ANT+，或需要在原廠 App 開啟藍牙功能。')}
+  const id=dev.id||dev.name;SEN.devs[id]=(dev.name||'裝置')+'（'+got.join('、')+'）';
+  dev.addEventListener('gattserverdisconnected',()=>{delete SEN.devs[id];$('#senSt').textContent=(dev.name||'裝置')+' 已斷線，請重新連接。';senTiles()});
   senTiles();
  }catch(e){if(e.name==='NotFoundError')$('#senSt').textContent='已取消選擇裝置。';else $('#senSt').textContent='連接失敗：'+(e.name==='SecurityError'||e.name==='NotAllowedError'?'此環境不允許藍牙，請用 Chrome／Edge 開啟網址版。':(e.message||e.name))}
 }
 $('#bPow').addEventListener('click',()=>connectBt('pow'));
 $('#bHr').addEventListener('click',()=>connectBt('hr'));
 $('#bCad').addEventListener('click',()=>connectBt('cad'));
+$('#bAll').addEventListener('click',()=>connectBt('all'));
 senTiles();
 /* ---------- self-fit guide ---------- */
 let gStep=0;
