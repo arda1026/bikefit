@@ -16,16 +16,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Noto 
 h1,h2,h3{font-family:"Barlow Condensed","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.1;margin:0}
 .scroll{overflow-x:auto}
 header{background:var(--red);color:#fff}
-.hin{max-width:1240px;margin:auto;padding:18px 16px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(30px,4.5vw,46px);font-weight:700}
+.hin{max-width:1240px;margin:auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(24px,3vw,34px);font-weight:700}
 header p{margin:2px 0 0;opacity:.9;font-size:15px}
 .hctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hctl label{font-size:14px;opacity:.95}
 header select{background:#fff;color:#15171b;border:0}
-nav{max-width:1240px;margin:auto;padding:12px 16px 0;display:flex;gap:4px;overflow-x:auto}
+nav{max-width:1240px;margin:auto;padding:6px 16px 0;display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;opacity:.85;min-height:44px}
 nav a.on{background:var(--bg);color:var(--ink);opacity:1}
-main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+main{max-width:1240px;margin:auto;padding:12px 16px 60px}
 section{display:none}section.on{display:block}
 button,.btn,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:600}
@@ -39,8 +39,15 @@ textarea{width:100%;min-height:100px}
 .an{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 @media(max-width:900px){.an{grid-template-columns:minmax(0,1fr)}}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.stage{position:relative;background:#0c0d10;border-radius:14px;overflow:hidden;margin:10px 0;min-height:300px;display:grid;place-items:center}
-.stage canvas{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
+.stage{position:relative;background:#0c0d10;border-radius:14px;overflow:hidden;margin:8px 0;min-height:300px;display:grid;place-items:center}
+.stage canvas{display:block;width:100%;height:auto;max-height:max(240px,calc(100vh - 300px));object-fit:contain}
+.livebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:6px;background:#0c0d10;border-radius:14px}.livebar[hidden]{display:none}.hud{display:flex;flex-wrap:wrap;gap:6px}.hud:empty{display:none}
+.stages{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.stages.split{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.stages.split{grid-template-columns:minmax(0,1fr)}}
+.an.split{grid-template-columns:minmax(0,1fr)}.an.split>aside{position:static;max-height:none}
+#stage2[hidden]{display:none}#vid2{display:block;width:100%;max-height:max(240px,calc(100vh - 300px));object-fit:contain}.s2bar{position:absolute;right:8px;top:8px;display:flex;gap:6px}.s2bar select,.s2bar button{background:rgba(12,13,16,.8);color:#fff;border-color:#444}
+.hud div{background:#1d2026;color:#fff;border-radius:10px;padding:4px 12px;min-width:92px}.hud span{display:block;font-size:12px;color:#c8ccd2}.hud b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.05}.hud small{font-size:13px;color:#c8ccd2}
+#msg{z-index:1}summary::-webkit-details-marker{display:none}summary{list-style:none}
+@media(min-width:901px){.an>aside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}}
 #msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#e8e9ec;text-align:center;font-size:16px}
 #msg b{display:block;font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:28px;margin-bottom:6px;color:#fff}
 #vid{display:none}
@@ -163,10 +170,17 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     </select>
     <span class="st" id="mkSt"></span>
    </div>
+   <div class="livebar" id="livebar" hidden><div class="hud" id="angTiles"></div><div class="hud" id="senTiles"></div></div>
+   <div class="stages" id="stages">
    <div class="stage" id="stage">
     <canvas id="cv" width="1280" height="720"></canvas>
     <video id="vid" playsinline muted></video>
     <div id="msg"><div><b>開始一次動態 fitting</b>開啟攝影機做即時分析，或上傳一段側拍踩踏影片（10–30 秒、穩定踏頻）。<br>AI 會自動找出下死點、上死點與 3 點鐘位置。</div></div>
+   </div>
+   <div class="stage" id="stage2" hidden>
+    <video id="vid2" playsinline muted autoplay></video>
+    <div class="s2bar"><select id="cam2Sel" aria-label="第二鏡頭"></select><button id="b2Close">關閉</button></div>
+   </div>
    </div>
    <div class="bar">
     <button id="bRec" class="rec" disabled>開始記錄</button>
@@ -176,6 +190,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="影片位置">
     <button id="bEdit" disabled>手動校正</button>
     <button id="bLevel" disabled>水平檢查</button>
+    <button id="b2Cam">＋ 第二鏡頭（正面）</button>
    </div>
    <div id="lvBar" class="editbar" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:var(--soft)">
     <div class="note" id="lvHelp"></div>
@@ -195,8 +210,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <div class="st" id="editSt" style="margin-top:6px"></div>
    </div>
    <p class="st" id="status">AI 模型尚未載入，開啟影像時會自動載入（第一次約 20 MB）。</p>
-   <div class="card" style="margin-top:8px">
-    <div class="mh"><h2 style="font-size:22px">藍牙感測器</h2><span class="st" id="senSt">未連接</span></div>
+   <details class="card" id="senBox" open style="margin-top:8px">
+    <summary class="mh" style="cursor:pointer;min-height:44px;align-items:center"><h2 style="font-size:22px">感測器連接（藍牙／ANT+）</h2><span class="st" id="senSt">未連接</span></summary>
     <div class="bar" style="margin:8px 0">
      <button id="bPow">連接功率計／智慧訓練台</button>
      <button id="bHr">連接心率帶</button>
@@ -207,11 +222,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
      <button id="bAnt" class="pri">ANT+ 接收器（搜尋功率計／心率／訓練台）</button>
      <button id="bAntUsb">舊款 ANT USB2 接收器</button>
     </div>
-    <div class="sen" id="senTiles"></div>
     <p id="senBat" style="margin:6px 0 0;font-size:15px"></p>
     <p class="note" id="senDbg" style="margin:6px 0 0;overflow-wrap:anywhere"></p>
     <p class="note" style="margin:6px 0 0">使用 Chrome 或 Edge。藍牙支援 BLE 標準的功率計、智慧訓練台（FTMS）、心率帶與踏頻器；ANT+ 需要插上 ANT+ USB 接收器（Garmin USB-m、Wahoo、CycPlus 等），會自動配對附近的功率計、心率帶和 FE-C 訓練台。記錄時會一起統計平均值。</p>
-   </div>
+   </details>
   </div>
   <aside class="card">
    <div class="mh"><h2 style="font-size:26px">踩踏量測</h2><span class="tag" id="mtag">尚無資料</span></div>
@@ -650,6 +664,7 @@ function loop(){
  if(rec&&S.mode==='guide'&&srcKind==='cam'&&now-T.t0>30000)stopRec(true);
  if(now-lastRender>200){lastRender=now;
   live={knee:m.knee,hip:m.hip,torso:m.torso,shoulder:m.shoulder,elbow:m.elbow};
+  $('#angTiles').innerHTML=[['膝角',m.knee],['髖角',m.hip],['軀幹',m.torso],['肩角',m.shoulder],['肘角',m.elbow]].map(x=>'<div><span>'+x[0]+'（即時）</span><b>'+r0(x[1])+'</b><small>°</small></div>').join('');lbShow();
   if(rec){const s=summarize(T.cycles);if(s){renderMetrics(s,false);$('#mtag').textContent='記錄中 '+s.n+' 圈'}else{renderMetrics(null,true);$('#mtag').textContent='記錄中'}setSt('記錄中… '+(m.side==='L'?'左':'右')+'側・已完成 '+T.cycles.length+' 圈')}
   else if(!S.analysis||S.analysis.sample)renderMetrics(null,true);
  }
@@ -853,7 +868,9 @@ const SEN={bat:{},power:NaN,hr:NaN,cad:NaN,bal:NaN,balRef:0,pBuf:[],tP:0,tH:0,tC
 function senTiles(){const now=Date.now(),f=(v,t)=>now-t<5000&&Number.isFinite(v)?Math.round(v):'–';
  const p3=SEN.pBuf.filter(x=>now-x.t<3000).map(x=>x.v),pa=p3.length?p3.reduce((a,b)=>a+b,0)/p3.length:NaN;
  const bal=SEN.single&&!(Number.isFinite(SEN.bal)&&now-SEN.tP<5000)?'<span style="font-size:16px">單邊（左腿 ×2）</span>':Number.isFinite(SEN.bal)&&now-SEN.tP<5000?(SEN.balRef?'左 '+Math.round(SEN.bal)+' / 右 '+Math.round(100-SEN.bal):Math.round(SEN.bal)+'%'):'–';
- $('#senTiles').innerHTML='<div><span>功率（即時）</span><b>'+f(SEN.power,SEN.tP)+'</b><small> W・3 秒平均 '+f(pa,SEN.tP)+'</small></div><div><span>心率</span><b>'+f(SEN.hr,SEN.tH)+'</b><small> bpm</small></div><div><span>踏頻</span><b>'+f(SEN.cad,SEN.tC)+'</b><small> rpm</small></div><div><span>左右平衡</span><b style="font-size:22px">'+bal+'</b></div>';
+ const hud=$('#senTiles'),hasS=Object.keys(SEN.devs).length||Object.keys(PK).length;if(!hasS){hud.innerHTML='';lbShow();return}
+lbShow();
+ hud.innerHTML='<div><span>功率・3 秒 '+f(pa,SEN.tP)+' W</span><b>'+f(SEN.power,SEN.tP)+'</b><small> W</small></div><div><span>踏頻</span><b>'+f(SEN.cad,SEN.tC)+'</b><small> rpm</small></div><div><span>心率</span><b>'+f(SEN.hr,SEN.tH)+'</b><small> bpm</small></div><div><span>左右平衡</span><b style="font-size:20px">'+bal+'</b></div>';
  const bk=Object.keys(SEN.bat);$('#senBat').textContent=bk.length?'電量：'+bk.map(k=>k+' '+SEN.bat[k]).join('、'):'';
  const names=Object.values(SEN.devs);if(names.length)$('#senSt').textContent='已連接：'+names.join('、');
  const ks=Object.keys(PK);let dbg=ks.map(k=>{const n=(PK[k].ts||[]).filter(x=>now-x<10000).length;return k+' 每秒約 '+(n/10).toFixed(1)+' 個（共 '+PK[k].c+'，最後 '+Math.round((now-PK[k].t)/1000)+' 秒前）：'+PK[k].b}).join('｜');
@@ -905,6 +922,21 @@ $('#bHr').addEventListener('click',()=>connectBt('hr'));
 $('#bCad').addEventListener('click',()=>connectBt('cad'));
 $('#bAll').addEventListener('click',()=>connectBt('all'));
 senTiles();
+function lbShow(){$('#livebar').hidden=!($('#senTiles').innerHTML||$('#angTiles').innerHTML)}
+/* ---------- second camera ---------- */
+let stream2=null;
+async function open2(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setSt('此環境不允許使用攝影機。');return}
+ try{if(stream2)stream2.getTracks().forEach(t=>t.stop());const id=$('#cam2Sel').value;
+  stream2=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720}}});
+  $('#vid2').srcObject=stream2;await $('#vid2').play();$('#stage2').hidden=false;$('#stages').classList.add('split');document.querySelector('.an').classList.add('split');$('#b2Cam').disabled=true;
+  const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),cur=stream2.getVideoTracks()[0].getSettings().deviceId;
+  $('#cam2Sel').innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||'攝影機 '+(i+1))+'</option>').join('');if(cur)$('#cam2Sel').value=cur;
+  if(ds.length<2)setSt('只偵測到一台攝影機。接上第二台後，在第二畫面右上角選擇它。');
+ }catch(e){setSt('第二鏡頭開啟失敗：'+(e.name==='NotReadableError'?'這台攝影機正被使用，請在右上角選另一台。':(e.message||e.name)))}
+}
+function close2(){if(stream2){stream2.getTracks().forEach(t=>t.stop());stream2=null}$('#vid2').srcObject=null;$('#stage2').hidden=true;$('#stages').classList.remove('split');document.querySelector('.an').classList.remove('split');$('#b2Cam').disabled=false}
+$('#b2Cam').addEventListener('click',open2);$('#b2Close').addEventListener('click',close2);$('#cam2Sel').addEventListener('change',open2);
 /* ---------- ANT+ ---------- */
 const ANT={io:null,buf:[],ids:{},chans:[{t:11,p:8182,n:'功率計'},{t:120,p:8070,n:'心率帶'},{t:17,p:8192,n:'訓練台'}]};
 const antMsg=(id,data)=>{const m=[0xA4,data.length,id,...data];m.push(m.reduce((a,b)=>a^b,0));return new Uint8Array(m)};
