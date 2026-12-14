@@ -290,6 +290,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <button id="bSave">儲存到紀錄</button>
   <input id="stName" placeholder="工作室名稱" aria-label="工作室名稱" style="width:11em">
   <input id="stFitter" placeholder="Fitter" aria-label="Fitter 名稱" style="width:8em">
+  <input id="eqSide" placeholder="側面攝影機型號" aria-label="側面攝影機型號" style="width:12em">
+  <input id="eqFront" placeholder="正面攝影機型號" aria-label="正面攝影機型號" style="width:12em">
   <span class="st" id="repSt"></span>
  </div>
  <div class="rep" id="rep"></div>
@@ -374,7 +376,10 @@ const getCl=()=>{try{return JSON.parse(localStorage.getItem('bf.clients'))||[]}c
 const putCl=c=>{try{localStorage.setItem('bf.clients',JSON.stringify(c))}catch(e){}};
 function syncClient(){if(!S.clientId)S.clientId='c'+Date.now();const c=getCl(),e={id:S.clientId,name:S.rider.name||'未命名客戶',rider:S.rider,bike:S.bike,flex:S.flex,notes:S.notes,disc:S.disc,upd:Date.now()},i=c.findIndex(x=>x.id===e.id);if(i>=0)c[i]=e;else c.push(e);putCl(c)}
 const save=()=>{try{syncClient();localStorage.setItem('bf.state',JSON.stringify(S))}catch(e){}};
-if(!S.studio)S.studio={};
+if(!S.studio)S.studio={};if(!S.equip)S.equip={side:'',front:'',man:{}};
+const camName=st=>{try{return (st.getVideoTracks()[0].label||'').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,'').trim().replace(/^.*(PW ?315|AVerMedia.*315|CAM ?315).*$/i,'圓剛 AVerMedia PW315')}catch(e){return ''}};
+function camLbl(k,st){const n=camName(st);if(n&&!S.equip.man[k]){S.equip[k]=n;save();const el=document.getElementById(k==='side'?'eqSide':'eqFront');if(el)el.value=n}}
+const equipTxt=e=>e?[e.side?'側面：'+e.side:'',e.front?'正面：'+e.front:''].filter(Boolean).join('　'):'';
 
 /* ---------- routing ---------- */
 const VIEWS=['analyze','bike','body','report','history'];
@@ -456,7 +461,7 @@ function renderMetrics(d,isLive){
  const tag=$('#mtag'),note=$('#mnote');
  if(isLive&&live.knee!=null){tag.textContent='即時';note.textContent='目前畫面的瞬時角度。按「開始記錄」逐圈統計下死點、上死點與 KOPS。'}
  else if(d&&d.sample){tag.textContent='範例數據';note.textContent='這是示範用的範例數據，完成第一次記錄後就會取代。'}
- else if(d){tag.textContent=d.n?d.n+' 圈':'手動標點';note.textContent=(d.markers?'貼紙模式・':'AI 模式（膝、髖誤差約 ±3–6°）・')+'記錄時間 '+(d.ts||d.date||'')+(d.secs?'（'+d.secs+' 秒）':'')+'・'+(d.src||'')+(d.n?'・下死點膝角一致性 ±'+r1(d.consist)+'°'+(d.n<8?'・圈數偏少，建議記錄 10 圈以上':''):'')+(d.manual&&d.manual.length?'・手動校正：'+d.manual.join('、'):'')}
+ else if(d){tag.textContent=d.n?d.n+' 圈':'手動標點';note.textContent=(d.markers?'貼紙模式・':'AI 模式（膝、髖誤差約 ±3–6°）・')+'記錄時間 '+(d.ts||d.date||'')+(d.secs?'（'+d.secs+' 秒）':'')+(equipTxt(d.equip)?'・'+equipTxt(d.equip):'')+'・'+(d.src||'')+(d.n?'・下死點膝角一致性 ±'+r1(d.consist)+'°'+(d.n<8?'・圈數偏少，建議記錄 10 圈以上':''):'')+(d.manual&&d.manual.length?'・手動校正：'+d.manual.join('、'):'')}
  else{tag.textContent='尚無資料';note.textContent=''}
  const list=isLive?[['knee','膝角（即時）'],['hip','髖角（即時）'],['torso','軀幹角'],['shoulder','肩角'],['elbow','肘角']].map(x=>({k:x[0],n:x[1],u:'°',rk:x[0]==='knee'||x[0]==='hip'?null:x[0]})):MET.map(m=>({...m,rk:m.k}));
  $('#metrics').innerHTML=list.map(m=>{
@@ -516,7 +521,7 @@ async function startCam(){
   try{stream=await gum(id)}catch(e){if(e.name==='OverconstrainedError'||e.name==='NotFoundError'){S.camId='';S.camManual=false;id=await pickCam();stream=await gum(id)}else throw e}
   if(vid.src){URL.revokeObjectURL(vid.src);vid.removeAttribute('src')}
   vid.srcObject=stream;srcKind='cam';await vid.play();$('#bCam').textContent='關閉攝影機';
-  hideMsg();$('#bRec').disabled=false;$('#bFull').disabled=true;hl('#bRec');setSt('攝影機已開啟：開始穩定踩踏後，按下方紅色「開始記錄」，踩約 30 秒再按「停止記錄」。');$('#bPlay').disabled=false;$('#seek').disabled=true;
+  hideMsg();camLbl('side',stream);$('#bRec').disabled=false;$('#bFull').disabled=true;hl('#bRec');setSt('攝影機已開啟：開始穩定踩踏後，按下方紅色「開始記錄」，踩約 30 秒再按「停止記錄」。');$('#bPlay').disabled=false;$('#seek').disabled=true;
   listCams();await loadModel();start();
  }catch(e){const f=location.protocol==='file:',emb=/claude/.test(location.hostname)||window.top!==window.self;
   showMsg('攝影機開啟失敗',e.name==='NotAllowedError'?(emb?'在 Claude 裡開啟的頁面不能使用鏡頭。請到桌面 BikeFit 資料夾雙擊 Start-BikeFit.bat，用瀏覽器開啟本機版。':f?'瀏覽器不允許直接開啟的檔案使用鏡頭。請改為雙擊同資料夾的 Start-BikeFit.bat 啟動。':'鏡頭權限被拒絕。請點網址列左側的鎖頭圖示，把「攝影機」改為允許後重新整理；也請確認 Windows 設定 > 隱私權與安全性 > 相機 中已允許「讓應用程式存取相機」與「讓桌面應用程式存取相機」。'):e.name==='NotReadableError'?'攝影機正被其他程式使用（例如視訊會議或相機 App），請先關閉該程式再試。':e.name==='NotFoundError'||e.name==='OverconstrainedError'?'找不到攝影機，請確認已接上並在上方選單選擇正確的攝影機。':(e.message||e.name))}
@@ -669,6 +674,7 @@ function stopRec(commit){
  const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
  s.power=av(recS.p);s.hr=av(recS.hr);s.sCad=av(recS.cad.filter(x=>x>0));s.bal=av(recS.bal);s.balRef=SEN.balRef;s.single=!!SEN.single;s.markers=S.mk==='green';
  if(recS.p.length)s.pMax=Math.max(...recS.p);if(recS.hr.length)s.hrMax=Math.max(...recS.hr);
+ s.equip={side:S.equip.side||'',front:stream2?(S.equip.front||''):''};
  if(stream2&&lmk2){s.front=summarizeFront();if(s.front)s.secsF=Math.round((performance.now()-F.t0)/1000)}
  S.analysis=s;snaps={};SNAPK.forEach(k=>{if(snapC[k].width>1)snaps[k]=snapC[k].toDataURL('image/jpeg',.82)});if(s.front&&cv2.width>1){const c=document.createElement('canvas'),w=Math.min(640,cv2.width);c.width=w;c.height=Math.round(cv2.height*w/cv2.width);c.getContext('2d').drawImage(cv2,0,0,c.width,c.height);snaps.front=c.toDataURL('image/jpeg',.82)}
  save();renderMetrics(S.analysis,false);setSt('完成：分析 '+s.n+' 圈'+(s.front?'＋正面 '+s.front.n+' 格':'')+'。到「Fit 報告」查看調整建議。');
@@ -794,7 +800,7 @@ const refsHtml=()=>'<ul class="note" style="padding-left:18px">'+REFS.map(r=>'<l
 function renderReport(){
  const a=S.analysis,R=RANGES[S.disc],{out,dlt}=recommend(),rd=S.rider,B=S.bike;
  let h='<h2>Bike fit report</h2><div class="note">'+esc(DISC[S.disc])+' · 動態姿勢分析'+(a&&a.sample?' · 目前顯示範例數據':'')+'</div>';
- h+='<div class="rhead"><div><span>騎士</span><strong>'+esc(rd.name||'—')+'</strong></div><div><span>報告日期</span><strong>'+esc(rd.date||today())+'</strong></div><div><span>騎乘項目</span><strong>'+esc(DISC[S.disc])+'</strong></div><div><span>分析</span><strong>'+(a?esc(a.src)+(a.n?' · '+a.n+' 圈':''):'尚未分析')+'</strong></div>'+(a&&a.ts?'<div><span>記錄時間</span><strong>'+esc(a.ts)+'</strong></div>':'')+(S.studio.name||S.studio.fitter?'<div><span>Fitting 執行</span><strong>'+esc([S.studio.name,S.studio.fitter].filter(Boolean).join(' · '))+'</strong></div>':'')+'</div>';
+ h+='<div class="rhead"><div><span>騎士</span><strong>'+esc(rd.name||'—')+'</strong></div><div><span>報告日期</span><strong>'+esc(rd.date||today())+'</strong></div><div><span>騎乘項目</span><strong>'+esc(DISC[S.disc])+'</strong></div><div><span>分析</span><strong>'+(a?esc(a.src)+(a.n?' · '+a.n+' 圈':''):'尚未分析')+'</strong></div>'+(a&&a.ts?'<div><span>記錄時間</span><strong>'+esc(a.ts)+'</strong></div>':'')+(a&&!a.sample&&equipTxt(a.equip||S.equip)?'<div><span>量測設備</span><strong>'+esc(equipTxt(a.equip||S.equip))+'</strong></div>':'')+(S.studio.name||S.studio.fitter?'<div><span>Fitting 執行</span><strong>'+esc([S.studio.name,S.studio.fitter].filter(Boolean).join(' · '))+'</strong></div>':'')+'</div>';
  h+='<h3>動態關節角度</h3>';
  if(a){h+='<table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th class="num">建議範圍</th><th>判定</th></tr></thead><tbody>'+MET.map(m=>{const v=a[m.k],r=R[m.k],st=r?status(m.k,v):null;return '<tr><td>'+m.n+'</td><td class="num">'+(m.k==='kops'||m.k==='cad'?r0(v):r1(v))+' '+m.u+'</td><td class="num">'+(r?r[0]+'–'+r[1]+' '+m.u:'—')+'</td><td class="'+(st?st[0]:'')+'">'+(st?st[1]:'—')+'</td></tr>'}).join('')+'</tbody></table>';
   if(Number.isFinite(a.kopsJC))h+='<p class="note">KOPS：AI 抓到的是膝關節中心（'+sgn(r0(a.kopsJC))+' mm），傳統 KOPS 是從膝蓋前緣（髕骨下方脛骨粗隆）垂線量，已用小腿長 ×0.11（約 '+r0(a.kops-a.kopsJC)+' mm）換算成膝蓋前緣。</p>';
@@ -856,6 +862,8 @@ $('#clients').addEventListener('click',e=>{const o=e.target.dataset.open,d=e.tar
  if(d){if(e.target.dataset.armed){putCl(getCl().filter(c=>c.id!==d));putRecs(getRecs().filter(r=>r.clientId!==d));renderHist()}else{e.target.dataset.armed=1;e.target.textContent='確定刪除？';e.target.classList.add('pri')}}});
 $('#bAddClient').addEventListener('click',()=>{const n=$('#newClient').value.trim();if(!n){$('#newClient').focus();return}save();loadClient({id:'c'+Date.now(),rider:{name:n,date:today()},bike:{U:S.bike.U||170},flex:'mid',notes:'',disc:S.disc});$('#newClient').value=''});
 /* ---------- studio ---------- */
+$('#eqSide').value=S.equip.side||'';$('#eqFront').value=S.equip.front||'';
+[['eqSide','side'],['eqFront','front']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{S.equip[k]=e.target.value.trim();S.equip.man[k]=!!S.equip[k];if(S.analysis&&!S.analysis.sample){S.analysis.equip={...(S.analysis.equip||{side:S.equip.side,front:S.equip.front}),[k]:S.equip[k]}}save();renderReport()}));
 $('#stName').value=S.studio.name||'';$('#stFitter').value=S.studio.fitter||'';
 $('#stName').addEventListener('input',e=>{S.studio.name=e.target.value;save();renderReport()});
 $('#stFitter').addEventListener('input',e=>{S.studio.fitter=e.target.value;save();renderReport()});
@@ -984,7 +992,7 @@ async function open2(){
  try{if(stream2)stream2.getTracks().forEach(t=>t.stop());const id=$('#cam2Sel').value;
   let id2=id;if(!id2){const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),main=stream&&stream.getVideoTracks()[0].getSettings().deviceId,o=ds.filter(d=>d.deviceId!==main);if(o.length)id2=(o.find(d=>!BUILTIN.test(d.label))||o[0]).deviceId}
   stream2=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id2?{exact:id2}:undefined,width:{ideal:1280},height:{ideal:720}}});
-  $('#vid2').srcObject=stream2;await $('#vid2').play();$('#stage2').hidden=false;$('#stages').classList.add('split');document.querySelector('.an').classList.add('split');$('#b2Cam').disabled=true;
+  $('#vid2').srcObject=stream2;await $('#vid2').play();camLbl('front',stream2);$('#stage2').hidden=false;$('#stages').classList.add('split');document.querySelector('.an').classList.add('split');$('#b2Cam').disabled=true;
   getLmk2().then(()=>{if(stream2)$('#stage2').classList.add('ana')}).catch(e=>setSt('正面分析模型載入失敗：'+(e.message||e)));
   const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),cur=stream2.getVideoTracks()[0].getSettings().deviceId;
   $('#cam2Sel').innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||'攝影機 '+(i+1))+'</option>').join('');if(cur)$('#cam2Sel').value=cur;
