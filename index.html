@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bike fitting 工作台</title>
-<meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，可暫停畫面手動拖曳關節點校正，支援螢光綠貼紙標記點，並可用藍牙連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
+<meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，含計時車 TT 與鐵人三項模式及 UCI 規則檢查，可暫停畫面手動拖曳關節點校正，支援螢光綠貼紙標記點，並可用藍牙連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -123,7 +123,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
    <select id="disc">
     <option value="race">公路・競賽</option>
     <option value="endu">公路・耐力／休閒</option>
-    <option value="tt">TT／鐵人三項</option>
+    <option value="tt">計時車 TT（UCI）</option>
+    <option value="tri">鐵人三項</option>
     <option value="mtb">登山車／礫石</option>
    </select>
   </div>
@@ -286,11 +287,12 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const DEG=180/Math.PI;
 
 /* ---------- reference data ---------- */
-const DISC={race:'公路・競賽',endu:'公路・耐力／休閒',tt:'TT／鐵人三項',mtb:'登山車／礫石'};
+const DISC={race:'公路・競賽',endu:'公路・耐力／休閒',tt:'計時車 TT（UCI）',tri:'鐵人三項',mtb:'登山車／礫石'};
 const RANGES={
  race:{kneeExt:[140,150],kneeFlex:[65,80],hipMin:[45,60],torso:[30,42],shoulder:[80,95],elbow:[145,165],ankRom:[15,30],kops:[-15,15]},
  endu:{kneeExt:[140,150],kneeFlex:[65,80],hipMin:[50,65],torso:[42,55],shoulder:[78,92],elbow:[145,165],ankRom:[15,30],kops:[-15,15]},
  tt:{kneeExt:[140,150],kneeFlex:[65,80],hipMin:[42,55],torso:[10,25],shoulder:[80,100],elbow:[85,110],ankRom:[15,30],kops:[0,40]},
+ tri:{kneeExt:[140,150],kneeFlex:[65,80],hipMin:[45,58],torso:[15,30],shoulder:[80,100],elbow:[85,115],ankRom:[15,30],kops:[10,50]},
  mtb:{kneeExt:[138,148],kneeFlex:[65,80],hipMin:[52,70],torso:[45,60],shoulder:[70,90],elbow:[145,165],ankRom:[15,30],kops:[-20,10]}
 };
 const MET=[
@@ -310,7 +312,11 @@ const BIKE=[
  {g:'把手',f:[['R','把手 Reach（自坐墊）',''],['E','把手 Drop（坐墊高於把手）',''],['K','把手直線距離（自坐墊鼻）',''],['S','把手 Reach（自 BB）',''],['T','把手 Stack（自 BB）','']]},
  {g:'握把',f:[['L','把手寬度',''],['P','握把 Reach（自 BB）',''],['Q','握把 Reach（自坐墊）',''],['J','握把直線距離（自坐墊中心）',''],['D','握把 Drop',''],['O','握把 Reach（自把手）','']]}
 ];
-const BIKELBL={};BIKE.forEach(g=>g.f.forEach(f=>BIKELBL[f[0]]=f[1]));
+const BIKE_TT={g:'計時車／鐵人休息把',f:[['PS','墊肘 Stack（BB 至墊肘中心，垂直）',''],['PR','墊肘 Reach（BB 至墊肘中心，水平）',''],['XR','延伸把前端距 BB（水平，UCI 量法）',''],['XH','延伸把最高點高於墊肘',''],['XA','延伸把上揚角度','°'],['PW','墊肘寬度（中到中）',''],['SN','坐墊鼻端在 BB 垂線後方',''],['SD','坐墊高於墊肘（落差）','']]};
+const isTT=()=>S.disc==='tt'||S.disc==='tri';
+const bikeGroups=()=>isTT()?[...BIKE,BIKE_TT]:BIKE;
+const BIKELBL={};[...BIKE,BIKE_TT].forEach(g=>g.f.forEach(f=>BIKELBL[f[0]]=f[1]));
+const uciCat=h=>!h?null:h<180?{c:1,x:800,r:100}:h<190?{c:2,x:830,r:120}:{c:3,x:850,r:140};
 const RIDER=[['name','姓名','text'],['date','量測日期','date'],['height','身高','cm'],['weight','體重','kg'],['inseam','跨高（胯下到地面）','cm'],['torso','軀幹長（胸骨上緣到胯下）','cm'],['arm','手臂長（肩峰到握拳中心）','cm'],['shoulder','肩寬（左右肩峰）','cm'],['sit','坐骨寬','cm'],['foot','腳長','cm']];
 
 /* ---------- state ---------- */
@@ -334,11 +340,11 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);
 
 $('#disc').value=S.disc;
-$('#disc').addEventListener('change',e=>{S.disc=e.target.value;save();renderMetrics(currentData(),!S.analysis);renderBodyOut()});
+$('#disc').addEventListener('change',e=>{S.disc=e.target.value;save();renderBikeForm();renderMetrics(currentData(),!S.analysis);renderBodyOut()});
 
 /* ---------- bike form + diagram ---------- */
 function renderBikeForm(){
- $('#bikeForm').innerHTML=BIKE.map(g=>'<div class="grp"><h3>'+g.g+'</h3>'+g.f.map(f=>'<div class="fr"><span class="k">'+f[0]+'</span><label for="b_'+f[0]+'">'+f[1]+(f[2]==='°'?'（°）':'')+'</label><input id="b_'+f[0]+'" data-k="'+f[0]+'" type="number" step="0.5" inputmode="decimal" '+(f[2]==='auto'?'readonly':'')+' value="'+esc(S.bike[f[0]]??'')+'"></div>').join('')+'</div>').join('');
+ $('#bikeForm').innerHTML=bikeGroups().map(g=>'<div class="grp"><h3>'+g.g+'</h3>'+g.f.map(f=>'<div class="fr"><span class="k">'+f[0]+'</span><label for="b_'+f[0]+'">'+f[1]+(f[2]==='°'?'（°）':'')+'</label><input id="b_'+f[0]+'" data-k="'+f[0]+'" type="number" step="0.5" inputmode="decimal" '+(f[2]==='auto'?'readonly':'')+' value="'+esc(S.bike[f[0]]??'')+'"></div>').join('')+'</div>').join('');
 }
 $('#bikeForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.bike[k]=e.target.value===''?null:+e.target.value;S.bike.H=(+S.bike.C||0)+(+S.bike.U||0);$('#b_H').value=S.bike.H;$('#crankEcho').textContent=S.bike.U??'–';save()});
 function drawBike(){
@@ -390,7 +396,7 @@ function bodyCalc(){
  if(R.sit)o.push({n:'坐墊寬度',v:Math.round(R.sit*10+20)+'–'+Math.round(R.sit*10+30)+' mm',c:'坐骨寬＋20–30 mm；姿勢越前傾可越窄'});
  const drop={low:[0,30],mid:[30,60],high:[60,100]}[S.flex];
  if(S.disc!=='mtb')o.push({n:'坐墊與把手落差',v:drop[0]+'–'+drop[1]+' mm',c:'依柔軟度的起始值，目前 Drop E＝'+(S.bike.E??'–')+' mm'});
- if(R.foot)o.push({n:'卡踏位置',v:S.disc==='tt'?'較後置':'腳掌球下',c:'第一蹠骨球位於踏板軸正上方或略前'+(S.disc==='tt'?'；TT 常把卡踏後移以減輕小腿負擔':'')});
+ if(R.foot)o.push({n:'卡踏位置',v:isTT()?'較後置':'腳掌球下',c:'第一蹠骨球位於踏板軸正上方或略前'+(isTT()?'；TT 常把卡踏後移以減輕小腿負擔':'')});
  return o;
 }
 function renderBodyOut(){const o=bodyCalc();$('#bodyOut').innerHTML=o.length?o.map(x=>'<div><div class="n">'+esc(x.n)+'</div><div class="v">'+esc(x.v)+'</div><div class="c">'+esc(x.c)+'</div></div>').join(''):'<p class="note">輸入跨高、軀幹、手臂、肩寬後，這裡會顯示起始尺寸。</p>'}
@@ -637,7 +643,7 @@ function loop(){
 function recommend(){
  const a=S.analysis,R=RANGES[S.disc],B=S.bike,out=[],dlt={};
  if(!a)return {out,dlt};
- const mid=k=>(R[k][0]+R[k][1])/2;
+ const mid0=k=>(R[k][0]+R[k][1])/2,mid=k=>{const v=a[k],r=R[k],q=(r[1]-r[0])/4;return !Number.isFinite(v)?mid0(k):v<r[0]?r[0]+q:v>r[1]?r[1]-q:mid0(k)};
  const add=(k,v)=>{dlt[k]=(dlt[k]||0)+v};
  const T_=a.thigh||440,S_=a.shank||430,est=!a.thigh;
  const dk=th=>Math.sqrt(T_*T_+S_*S_-2*T_*S_*Math.cos(th/DEG));
@@ -647,19 +653,20 @@ function recommend(){
   if(st[0]!=='ok'){
    const d=Math.round(dk(mid('kneeExt'))-dk(a.kneeExt));
    add('C',d);
-   out.push({t:'坐墊高度 '+(d<0?'降低':'升高')+' 約 '+Math.abs(d)+' mm',w:'下死點膝角 '+r1(a.kneeExt)+'°，建議 '+R.kneeExt[0]+'–'+R.kneeExt[1]+'°。',a:'以 '+mid('kneeExt')+'° 為目標換算'+(est?'（用一般腿長估算）':'')+'。每次調整不超過 5 mm，騎 2–3 次再複測。'});
+   out.push({t:'坐墊高度 '+(d<0?'降低':'升高')+' 約 '+Math.abs(d)+' mm',w:'下死點膝角 '+r1(a.kneeExt)+'°，建議 '+R.kneeExt[0]+'–'+R.kneeExt[1]+'°。',a:'以 '+r1(mid('kneeExt'))+'° 為目標換算'+(est?'（用一般腿長估算）':'')+'。每次調整不超過 5 mm，騎 2–3 次再複測。'});
   } else out.push({ok:1,t:'坐墊高度合適',w:'下死點膝角 '+r1(a.kneeExt)+'°，在建議範圍內。'});
  }
  // TDC knee / hip
  const kf=status('kneeFlex',a.kneeFlex),hp=status('hipMin',a.hipMin);
  if(kf&&kf[1].includes('低')&&!(dlt.C>0))out.push({t:'上死點膝蓋偏擠',w:'上死點膝角 '+r1(a.kneeFlex)+'°（建議 ≥'+R.kneeFlex[0]+'°）。',a:'若坐墊高度已合適，代表曲柄相對偏長，可考慮再短 2.5–5 mm（目前 '+(B.U??'–')+' mm）。'});
- if(hp&&hp[1].includes('低'))out.push({t:'髖角過度閉合',w:'最小髖角 '+r1(a.hipMin)+'°（建議 ≥'+R.hipMin[0]+'°）。',a:'優先升高把手或縮短 reach；'+(S.disc==='tt'?'TT 可把坐墊前移並同步升高，維持髖角開放。':'也可考慮更短的曲柄。')});
+ if(hp&&hp[1].includes('低'))out.push({t:'髖角過度閉合',w:'最小髖角 '+r1(a.hipMin)+'°（建議 ≥'+R.hipMin[0]+'°）。',a:(isTT()?'':'優先升高把手或縮短 reach；')+(isTT()?'可把墊肘升高、或坐墊前移並同步升高，維持髖角開放'+(S.disc==='tt'?'（注意 UCI 坐墊後移 50 mm 規定）':'')+'。':'也可考慮更短的曲柄。')});
  // setback / KOPS
  if(Number.isFinite(a.kops)){
   const st=status('kops',a.kops);
   if(st[0]!=='ok'){
    const d=Math.round(a.kops-mid('kops'));
-   add('G',d);add('F',d);add('R',d);add('Q',d);add('K',d);add('J',d);
+   add('G',d);add('F',d);add('R',d);add('Q',d);add('K',d);add('J',d);if(isTT()){add('SN',d);add('PR',0)}
+   if(S.disc==='tt'&&S.bike.SN!=null&&+S.bike.SN+d<50)out.push({t:'注意 UCI 坐墊後移限制',w:'建議前移後坐墊鼻端只在 BB 垂線後方 '+(+S.bike.SN+d)+' mm，低於 UCI 規定的 50 mm。',a:'可改用短鼻 TT 坐墊、申請身材特例，或只前移到 50 mm 並把卡踏後移。'});
    out.push({t:'坐墊'+(d>0?'後移':'前移')+' 約 '+Math.abs(d)+' mm',w:'3 點鐘時膝蓋在踏板軸'+(a.kops>0?'前方 ':'後方 ')+Math.abs(r0(a.kops))+' mm，建議 '+R.kops[0]+' 至 '+R.kops[1]+' mm。',a:'KOPS 只是起始參考，最終以舒適與出力為準。坐墊移動後到把手的距離也會跟著改變，已計入下方建議值。'});
   } else out.push({ok:1,t:'坐墊前後位置合適',w:'KOPS '+sgn(r0(a.kops))+' mm，在建議範圍內。'});
  }
@@ -667,16 +674,23 @@ function recommend(){
  let dR=0,dS=0;const notes=[];
  const ts=status('torso',a.torso);
  if(ts&&ts[0]!=='ok'){const L=a.trunk||560,t0=a.torso/DEG,t1=mid('torso')/DEG;dS+=L*(Math.sin(t1)-Math.sin(t0));dR+=L*(Math.cos(t1)-Math.cos(t0));notes.push('軀幹角 '+r1(a.torso)+'°（建議 '+R.torso[0]+'–'+R.torso[1]+'°）')}
- const es=status('elbow',a.elbow);
- if(es&&es[0]!=='ok'){const u=a.ua||300,f=a.fa||265,dsw=th=>Math.sqrt(u*u+f*f-2*u*f*Math.cos(th/DEG));dR+=dsw(mid('elbow'))-dsw(a.elbow);notes.push('肘角 '+r1(a.elbow)+'°（建議 '+R.elbow[0]+'–'+R.elbow[1]+'°）')}
+ const es=status('elbow',a.elbow),ssT=status('shoulder',a.shoulder);
+ if(isTT()){if(ssT&&ssT[0]!=='ok'){const u=a.ua||300,mid_=mid('shoulder');dR+=u*Math.sin((mid_-a.shoulder)/DEG);notes.push('肩角 '+r1(a.shoulder)+'°（建議 '+R.shoulder[0]+'–'+R.shoulder[1]+'°，上臂接近垂直）')}
+  if(es&&es[0]!=='ok')notes.push('肘角 '+r1(a.elbow)+'°（建議 '+R.elbow[0]+'–'+R.elbow[1]+'°，可調延伸把角度或長度）')}
+ else if(es&&es[0]!=='ok'){const u=a.ua||300,f=a.fa||265,dsw=th=>Math.sqrt(u*u+f*f-2*u*f*Math.cos(th/DEG));dR+=dsw(mid('elbow'))-dsw(a.elbow);notes.push('肘角 '+r1(a.elbow)+'°（建議 '+R.elbow[0]+'–'+R.elbow[1]+'°）')}
  const ss=status('shoulder',a.shoulder);
- if(ss&&ss[0]==='bad')notes.push('肩角 '+r1(a.shoulder)+'°（建議 '+R.shoulder[0]+'–'+R.shoulder[1]+'°）');
+ if(!isTT()&&ss&&ss[0]==='bad')notes.push('肩角 '+r1(a.shoulder)+'°（建議 '+R.shoulder[0]+'–'+R.shoulder[1]+'°）');
  dR=Math.round(dR);dS=Math.round(dS);
- if(dR||dS){
+ if(isTT()&&(dR||dS)){
+  add('PS',dS);add('SD',-dS);add('PR',dR);add('XR',dR);
+  const parts=[];if(dS)parts.push('墊肘'+(dS>0?'升高':'降低')+' 約 '+Math.abs(dS)+' mm');if(dR)parts.push('墊肘'+(dR>0?'前移':'後移')+' 約 '+Math.abs(dR)+' mm');
+  out.push({t:parts.join('，'),w:notes.join('；')+'。',a:'TT 姿勢以墊肘 stack／reach 調整為主（墊片、墊肘座前後孔位）；延伸把會跟著移動，調整後請確認 UCI 長度限制。'});
+ } else if(isTT()&&notes.length){out.push({t:'休息把姿勢建議',w:notes.join('；')+'。',a:'肘角主要由延伸把角度與長度決定。'})}
+ else if(dR||dS){
   add('R',dR);add('S',dR);add('P',dR);add('Q',dR);add('K',dR);add('J',dR);add('I',dR);add('T',dS);add('E',-dS);add('D',-dS);
   const parts=[];if(dS)parts.push('把手'+(dS>0?'升高':'降低')+' 約 '+Math.abs(dS)+' mm（墊圈或龍頭角度）');if(dR)parts.push('reach '+(dR>0?'加長':'縮短')+' 約 '+Math.abs(dR)+' mm（龍頭長度）');
   out.push({t:parts.join('，'),w:notes.join('；')+'。',a:'龍頭每 10 mm 長度約改變 reach 10 mm；換負角度龍頭也會同時改變高度，請一併確認。'});
- } else if(ts) out.push({ok:1,t:'把手位置合適',w:'軀幹角 '+r1(a.torso)+'°、肘角 '+r1(a.elbow)+'° 都在建議範圍內。'});
+ } else if(ts&&!notes.length) out.push({ok:1,t:isTT()?'休息把位置合適':'把手位置合適',w:'軀幹角 '+r1(a.torso)+'°、肘角 '+r1(a.elbow)+'° 都在建議範圍內。'});
  // ankle
  const an=status('ankRom',a.ankRom);
  if(an&&an[1].includes('高'))out.push({t:'腳踝動作偏大',w:'踝關節活動 '+r1(a.ankRom)+'°。',a:'常見於坐墊偏高時用腳尖補償，或卡踏太前。先處理坐墊高度，再複測。'});
@@ -686,6 +700,15 @@ function recommend(){
  return {out,dlt};
 }
 
+function uciCheck(dlt){
+ if(S.disc!=='tt')return null;const B=S.bike,cat=uciCat(S.rider.height),rows=[];
+ const nv=k=>B[k]==null||B[k]===''?null:+B[k]+(dlt[k]||0);
+ const row=(n,lim,cur,ok)=>rows.push({n,lim,cur,ok});
+ const sn=nv('SN');row('坐墊鼻端在 BB 垂線後方','≥ 50 mm（身材特例可申請放寬）',sn,sn==null?null:sn>=50);
+ const xr=nv('XR');row('延伸把前端距 BB（水平）',cat?'≤ '+cat.x+' mm（身高類別 '+cat.c+'）':'需填身高',xr,xr==null||!cat?null:xr<=cat.x);
+ const xh=nv('XH');row('延伸把最高點高於墊肘',cat?'≤ '+cat.r+' mm（身高類別 '+cat.c+'）':'需填身高',xh,xh==null||!cat?null:xh<=cat.r);
+ return rows;
+}
 /* ---------- report ---------- */
 function renderReport(){
  const a=S.analysis,R=RANGES[S.disc],{out,dlt}=recommend(),rd=S.rider,B=S.bike;
@@ -699,8 +722,10 @@ function renderReport(){
   h+='<h3>騎乘數據（記錄期間）</h3><table class="stack"><thead><tr><th>平均功率</th><th>最大功率</th><th>平均心率</th><th>最大心率</th><th>踏頻</th><th>左右平衡</th></tr></thead><tbody><tr><td>'+r0(a.power)+' W</td><td>'+r0(a.pMax)+' W</td><td>'+r0(a.hr)+' bpm</td><td>'+r0(a.hrMax)+' bpm</td><td>'+r0(a.sCad)+' rpm</td><td>'+bl+'</td></tr></tbody></table><p class="note">調整前後在相同功率或心率下比較角度，結果最有意義。</p>'}
  if(snaps.bdc||snaps.tdc||snaps.kops)h+='<h3>關鍵位置截圖</h3><div class="snaps">'+[['bdc','下死點（膝角最大）'],['tdc','上死點（膝角最小）'],['kops','3 點鐘（KOPS）']].filter(x=>snaps[x[0]]).map(x=>'<figure><img src="'+snaps[x[0]]+'" alt="'+x[1]+'"><figcaption>'+x[1]+'</figcaption></figure>').join('')+'</div>';
  h+='<h3>調整建議</h3>'+(out.length?'<ul class="recs">'+out.map(o=>'<li class="'+(o.ok?'good':'')+'"><b>'+esc(o.t)+'</b><p>'+esc(o.w)+'</p>'+(o.a?'<p class="note">'+esc(o.a)+'</p>':'')+'</li>').join('')+'</ul>':'<p class="note">完成動態分析後產生。</p>');
+ const uci=uciCheck(dlt);
+ if(uci){h+='<h3>UCI 計時車規則檢查（以建議值計算）</h3><table class="stack"><thead><tr><th>項目</th><th>限制</th><th class="num">數值</th><th>判定</th></tr></thead><tbody>'+uci.map(r=>'<tr><td>'+r.n+'</td><td>'+r.lim+'</td><td class="num">'+(r.cur==null?'未填':r.cur+' mm')+'</td><td class="'+(r.ok==null?'':r.ok?'ok':'bad')+'">'+(r.ok==null?'—':r.ok?'符合':'超出')+'</td></tr>').join('')+'</tbody></table><p class="note">依 UCI 技術規則（身高類別：未滿 180、180–189.9、190 cm 以上）。比賽前請以 UCI 最新規則與裁判量測為準；身高請填在「騎士身材」。</p>'}
  h+='<h3>單車尺寸：目前與建議</h3><table class="stack"><thead><tr><th>代號</th><th>項目</th><th class="num">目前</th><th class="num">調整</th><th class="num">建議值</th></tr></thead><tbody>';
- BIKE.forEach(g=>g.f.forEach(([k,n,u])=>{const v=B[k];if(v==null||v==='')return;let d=dlt[k]||0;if(k==='H')d=dlt.C||0;const unit=u==='°'?'°':'mm';h+='<tr><td><b>'+k+'</b></td><td>'+n+'</td><td class="num">'+esc(v)+' '+unit+'</td><td class="num chg '+(d?'bad':'')+'">'+(d?sgn(d):'')+'</td><td class="num">'+(d?'<b>'+(+v+d)+' '+unit+'</b>':'')+'</td></tr>'}));
+ bikeGroups().forEach(g=>g.f.forEach(([k,n,u])=>{const v=B[k];if(v==null||v==='')return;let d=dlt[k]||0;if(k==='H')d=dlt.C||0;const unit=u==='°'?'°':'mm';h+='<tr><td><b>'+k+'</b></td><td>'+n+'</td><td class="num">'+esc(v)+' '+unit+'</td><td class="num chg '+(d?'bad':'')+'">'+(d?sgn(d):'')+'</td><td class="num">'+(d?'<b>'+(+v+d)+' '+unit+'</b>':'')+'</td></tr>'}));
  h+='</tbody></table><p class="note">建議值由關節角度與身體比例幾何推算，屬估計值；請分次調整並複測。</p>';
  const bo=bodyCalc();if(bo.length)h+='<h3>身材推算參考</h3><table class="stack"><thead><tr><th>項目</th><th>數值</th><th>說明</th></tr></thead><tbody>'+bo.map(x=>'<tr><td>'+esc(x.n)+'</td><td><b>'+esc(x.v)+'</b></td><td class="note">'+esc(x.c)+'</td></tr>').join('')+'</tbody></table>';
  h+='<h3>Fitter 備註</h3><textarea id="repNotes" aria-label="Fitter 備註">'+esc(S.notes)+'</textarea>';
