@@ -45,7 +45,7 @@ textarea{width:100%;min-height:100px}
 .livebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:6px;background:#0c0d10;border-radius:14px}.livebar[hidden]{display:none}.hud{display:flex;flex-wrap:wrap;gap:6px}.hud:empty{display:none}
 .stages{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.stages.split{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.stages.split{grid-template-columns:minmax(0,1fr)}}
 .an.split{grid-template-columns:minmax(0,1fr)}.an.split>aside{position:static;max-height:none}
-#stage2[hidden]{display:none}#vid2{display:block;width:100%;max-height:max(240px,calc(100vh - 300px));object-fit:contain}.s2bar{position:absolute;right:8px;top:8px;display:flex;gap:6px}.s2bar select,.s2bar button{background:rgba(12,13,16,.8);color:#fff;border-color:#444}
+#stage2[hidden]{display:none}#stage2.ana #vid2{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}#stage2:not(.ana) #cv2{display:none}#vid2{display:block;width:100%;max-height:max(240px,calc(100vh - 300px));object-fit:contain}.s2bar{position:absolute;right:8px;top:8px;display:flex;gap:6px}.s2bar select,.s2bar button{background:rgba(12,13,16,.8);color:#fff;border-color:#444}
 .hud div{background:#1d2026;color:#fff;border-radius:10px;padding:4px 12px;min-width:92px}.hud span{display:block;font-size:12px;color:#c8ccd2}.hud b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.05}.hud small{font-size:13px;color:#c8ccd2}
 #msg{z-index:1}summary::-webkit-details-marker{display:none}summary{list-style:none}
 @media(min-width:901px){.an>aside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}}
@@ -171,7 +171,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     </select>
     <span class="st" id="mkSt"></span>
    </div>
-   <div class="livebar" id="livebar" hidden><div class="hud" id="angTiles"></div><div class="hud" id="senTiles"></div></div>
+   <div class="livebar" id="livebar" hidden><div class="hud" id="angTiles"></div><div class="hud" id="frTiles"></div><div class="hud" id="senTiles"></div></div>
    <div class="stages" id="stages">
    <div class="stage" id="stage">
     <canvas id="cv" width="1280" height="720"></canvas>
@@ -179,7 +179,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <div id="msg"><div><b>開始一次動態 fitting</b>① 按「開啟攝影機」或「上傳側拍影片」（10–30 秒、穩定踏頻）。<br>② 攝影機：按下方「開始記錄」，踩約 30 秒後按「停止記錄」。影片：按「分析整段影片」。<br>AI 會自動找出下死點、上死點與 3 點鐘位置。</div></div>
    </div>
    <div class="stage" id="stage2" hidden>
-    <video id="vid2" playsinline muted autoplay></video>
+    <canvas id="cv2" width="1280" height="720"></canvas><video id="vid2" playsinline muted autoplay></video>
     <div class="s2bar"><select id="cam2Sel" aria-label="第二鏡頭"></select><button id="b2Close">關閉</button></div>
    </div>
    </div>
@@ -191,7 +191,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="影片位置">
     <button id="bEdit" disabled>手動校正</button>
     <button id="bLevel" disabled>水平檢查</button>
-    <button id="b2Cam">＋ 第二鏡頭（正面）</button>
+    <button id="b2Cam">＋ 第二鏡頭（正面分析）</button>
    </div>
    <div id="lvBar" class="editbar" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:var(--soft)">
     <div class="note" id="lvHelp"></div>
@@ -468,6 +468,7 @@ const MODEL_CDN='https://storage.googleapis.com/mediapipe-models/pose_landmarker
 const vid=$('#vid'),cv=$('#cv'),cx=cv.getContext('2d');
 let lmk=null,loading=null,srcKind=null,stream=null,lastT=-1,running=false;
 const setSt=t=>$('#status').textContent=t;
+let mkLmk=null;
 async function loadModel(){
  if(lmk)return lmk;if(loading)return loading;
  loading=(async()=>{
@@ -481,7 +482,8 @@ async function loadModel(){
     let mb=null;
     if(m.endsWith('.b64.txt')){const r=await fetch(m);if(!r.ok)throw new Error('model '+r.status);const t=(await r.text()).trim();const bin=atob(t);mb=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)mb[i]=bin.charCodeAt(i)}
     const opt=d=>({baseOptions:mb?{modelAssetBuffer:mb,delegate:d}:{modelAssetPath:m,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
-    try{lmk=await V.PoseLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){lmk=await V.PoseLandmarker.createFromOptions(fs,opt('CPU'))}
+    mkLmk=async()=>{try{return await V.PoseLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){return await V.PoseLandmarker.createFromOptions(fs,opt('CPU'))}};
+    lmk=await mkLmk();
     setSt('AI 模型就緒。');return lmk;
    }catch(e){err=e;console.warn(e)}
   }
@@ -614,7 +616,7 @@ let rec=false,recSrc='',T,edit=false,lastM=null,recS={p:[],hr:[],cad:[],bal:[]};
 const mkCanvas=()=>{const c=document.createElement('canvas');c.width=1;c.height=1;return c};
 const SNAPK=['bdc','tdc','kops'];
 let snapW={},snapC={};
-function resetTracker(){recS={p:[],hr:[],cad:[],bal:[]};T={cx:null,cy:null,n:0,prevDx:null,lastB:0,cur:null,cycles:[],t0:performance.now()};trail.length=0;SNAPK.forEach(k=>{snapW[k]=mkCanvas();snapC[k]=mkCanvas()})}
+function resetTracker(){if(typeof resetFront==='function')resetFront();recS={p:[],hr:[],cad:[],bal:[]};T={cx:null,cy:null,n:0,prevDx:null,lastB:0,cur:null,cycles:[],t0:performance.now()};trail.length=0;SNAPK.forEach(k=>{snapW[k]=mkCanvas();snapC[k]=mkCanvas()})}
 resetTracker();
 function grab(k){const c=snapW[k],w=Math.min(640,cv.width),h=Math.round(cv.height*w/cv.width);c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h)}
 const newCycle=t=>({t,kneeMax:-1,kneeMin:999,hipMin:999,torso:[],shoulder:[],elbow:[],ankMin:999,ankMax:-1,fwd:-1e9,kopsPx:NaN,bxMin:1e9,bxMax:-1e9,thigh:[],shank:[],ua:[],fa:[],trunk:[]});
@@ -662,8 +664,9 @@ function stopRec(commit){
  const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
  s.power=av(recS.p);s.hr=av(recS.hr);s.sCad=av(recS.cad.filter(x=>x>0));s.bal=av(recS.bal);s.balRef=SEN.balRef;s.single=!!SEN.single;s.markers=S.mk==='green';
  if(recS.p.length)s.pMax=Math.max(...recS.p);if(recS.hr.length)s.hrMax=Math.max(...recS.hr);
- S.analysis=s;snaps={};SNAPK.forEach(k=>{if(snapC[k].width>1)snaps[k]=snapC[k].toDataURL('image/jpeg',.82)});
- save();renderMetrics(S.analysis,false);setSt('完成：分析 '+s.n+' 圈。到「Fit 報告」查看調整建議。');
+ if(stream2&&lmk2){s.front=summarizeFront();if(s.front)s.secsF=Math.round((performance.now()-F.t0)/1000)}
+ S.analysis=s;snaps={};SNAPK.forEach(k=>{if(snapC[k].width>1)snaps[k]=snapC[k].toDataURL('image/jpeg',.82)});if(s.front&&cv2.width>1){const c=document.createElement('canvas'),w=Math.min(640,cv2.width);c.width=w;c.height=Math.round(cv2.height*w/cv2.width);c.getContext('2d').drawImage(cv2,0,0,c.width,c.height);snaps.front=c.toDataURL('image/jpeg',.82)}
+ save();renderMetrics(S.analysis,false);setSt('完成：分析 '+s.n+' 圈'+(s.front?'＋正面 '+s.front.n+' 格':'')+'。到「Fit 報告」查看調整建議。');
  if(S.mode==='guide'){gStep=4;renderGuide()}
 }
 
@@ -794,6 +797,7 @@ function renderReport(){
  if(a&&(Number.isFinite(a.power)||Number.isFinite(a.hr)||Number.isFinite(a.sCad))){const bl=Number.isFinite(a.bal)?(a.balRef?'左 '+r0(a.bal)+'% / 右 '+r0(100-a.bal)+'%':r0(a.bal)+'%'):a.single?'單邊功率計（左腿 ×2），無左右平衡':'–';
   h+='<h3>騎乘數據（記錄期間）</h3><table class="stack"><thead><tr><th>平均功率</th><th>最大功率</th><th>平均心率</th><th>最大心率</th><th>踏頻</th><th>左右平衡</th></tr></thead><tbody><tr><td>'+r0(a.power)+' W</td><td>'+r0(a.pMax)+' W</td><td>'+r0(a.hr)+' bpm</td><td>'+r0(a.hrMax)+' bpm</td><td>'+r0(a.sCad)+' rpm</td><td>'+bl+'</td></tr></tbody></table><p class="note">調整前後在相同功率或心率下比較角度，結果最有意義。</p>'}
  if(snaps.bdc||snaps.tdc||snaps.kops)h+='<h3>關鍵位置截圖</h3><div class="snaps">'+[['bdc','下死點（膝角最大）'],['tdc','上死點（膝角最小）'],['kops','3 點鐘（KOPS）']].filter(x=>snaps[x[0]]).map(x=>'<figure><img src="'+snaps[x[0]]+'" alt="'+x[1]+'"><figcaption>'+x[1]+'</figcaption></figure>').join('')+'</div>';
+ h+=frontReport(a);
  h+='<h3>調整建議</h3>'+(out.length?'<ul class="recs">'+out.map(o=>'<li class="'+(o.ok?'good':'')+'"><b>'+esc(o.t)+'</b><p>'+esc(o.w)+'</p>'+(o.a?'<p class="note">'+esc(o.a)+'</p>':'')+'</li>').join('')+'</ul>':'<p class="note">完成動態分析後產生。</p>');
  const uci=uciCheck(dlt);
  if(uci){h+='<h3>UCI 計時車規則檢查（以建議值計算）</h3><table class="stack"><thead><tr><th>項目</th><th>限制</th><th class="num">數值</th><th>判定</th></tr></thead><tbody>'+uci.map(r=>'<tr><td>'+r.n+'</td><td>'+r.lim+'</td><td class="num">'+(r.cur==null?'未填':r.cur+' mm')+'</td><td class="'+(r.ok==null?'':r.ok?'ok':'bad')+'">'+(r.ok==null?'—':r.ok?'符合':'超出')+'</td></tr>').join('')+'</tbody></table><p class="note">依 UCI 技術規則（身高類別：未滿 180、180–189.9、190 cm 以上）。比賽前請以 UCI 最新規則與裁判量測為準；身高請填在「騎士身材」。</p>'}
@@ -965,7 +969,7 @@ $('#bHr').addEventListener('click',()=>connectBt('hr'));
 $('#bCad').addEventListener('click',()=>connectBt('cad'));
 $('#bAll').addEventListener('click',()=>connectBt('all'));
 senTiles();
-function lbShow(){$('#livebar').hidden=!($('#senTiles').innerHTML||$('#angTiles').innerHTML)}
+function lbShow(){$('#livebar').hidden=!($('#senTiles').innerHTML||$('#angTiles').innerHTML||$('#frTiles').innerHTML)}
 /* ---------- second camera ---------- */
 let stream2=null;
 async function open2(){
@@ -974,13 +978,107 @@ async function open2(){
   let id2=id;if(!id2){const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),main=stream&&stream.getVideoTracks()[0].getSettings().deviceId,o=ds.filter(d=>d.deviceId!==main);if(o.length)id2=(o.find(d=>!BUILTIN.test(d.label))||o[0]).deviceId}
   stream2=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id2?{exact:id2}:undefined,width:{ideal:1280},height:{ideal:720}}});
   $('#vid2').srcObject=stream2;await $('#vid2').play();$('#stage2').hidden=false;$('#stages').classList.add('split');document.querySelector('.an').classList.add('split');$('#b2Cam').disabled=true;
+  getLmk2().then(()=>{if(stream2)$('#stage2').classList.add('ana')}).catch(e=>setSt('正面分析模型載入失敗：'+(e.message||e)));
   const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),cur=stream2.getVideoTracks()[0].getSettings().deviceId;
   $('#cam2Sel').innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||'攝影機 '+(i+1))+'</option>').join('');if(cur)$('#cam2Sel').value=cur;
   if(ds.length<2)setSt('只偵測到一台攝影機。接上第二台後，在第二畫面右上角選擇它。');
  }catch(e){setSt('第二鏡頭開啟失敗：'+(e.name==='NotReadableError'?'這台攝影機正被使用，請在右上角選另一台。':(e.message||e.name)))}
 }
-function close2(){if(stream2){stream2.getTracks().forEach(t=>t.stop());stream2=null}$('#vid2').srcObject=null;$('#stage2').hidden=true;$('#stages').classList.remove('split');document.querySelector('.an').classList.remove('split');$('#b2Cam').disabled=false}
+function close2(){if(stream2){stream2.getTracks().forEach(t=>t.stop());stream2=null}$('#vid2').srcObject=null;$('#stage2').hidden=true;$('#stage2').classList.remove('ana');$('#frTiles').innerHTML='';fRoll={kL:[],kR:[],pel:[]};lbShow();$('#stages').classList.remove('split');document.querySelector('.an').classList.remove('split');$('#b2Cam').disabled=false}
 $('#b2Cam').addEventListener('click',open2);$('#b2Close').addEventListener('click',close2);$('#cam2Sel').addEventListener('change',open2);
+/* ---------- front view analysis (second camera) ---------- */
+var F=null,lmk2=null,lmk2L=null,fLastT=-1,fLastTs=0,fLastUi=0,fRoll={kL:[],kR:[],pel:[]};
+const cv2=$('#cv2'),cx2=cv2.getContext('2d');
+function resetFront(){F={t0:performance.now(),n:0,pel:[],shT:[],head:[],headUp:[],kL:[],kR:[],shW:[],elW:[],wrW:[],hipW:[],area:[]}}
+resetFront();
+async function getLmk2(){if(lmk2)return lmk2;if(!lmk2L)lmk2L=(async()=>{await loadModel();lmk2=await mkLmk();return lmk2})();return lmk2L}
+const fPct=(a,p)=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return NaN;return a[Math.min(a.length-1,Math.max(0,Math.round((a.length-1)*p)))]};
+const fDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function hullArea(ps){ps=ps.slice().sort((a,b)=>a.x-b.x||a.y-b.y);if(ps.length<3)return NaN;const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x),lo=[],up=[];
+ for(const p of ps){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(const p of ps.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ const h=lo.slice(0,-1).concat(up.slice(0,-1));let s=0;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length];s+=a.x*b.y-b.x*a.y}return Math.abs(s)/2}
+// tilt in degrees, positive = rider's left side lower
+const tiltLR=(L,R)=>Math.atan2(L.y-R.y,Math.abs(L.x-R.x))*DEG;
+function fCompute(lm,W,H){
+ const p=i=>({x:lm[i].x*W,y:lm[i].y*H,v:lm[i].visibility??1});
+ const P={nose:p(0),eL:p(7),eR:p(8),sL:p(11),sR:p(12),elL:p(13),elR:p(14),wL:p(15),wR:p(16),hL:p(23),hR:p(24),kL:p(25),kR:p(26),aL:p(27),aR:p(28)};
+ const shW=fDist(P.sL,P.sR),hipW=fDist(P.hL,P.hR),mid=(P.hL.x+P.hR.x)/2,shMid={x:(P.sL.x+P.sR.x)/2,y:(P.sL.y+P.sR.y)/2};
+ const knee=(h,k,a)=>{const dy=a.y-h.y;if(Math.abs(dy)<5)return NaN;const lx=h.x+(a.x-h.x)*(k.y-h.y)/dy,dx=k.x-lx;return dx*Math.sign(mid-h.x)}; // + = toward midline
+ return {P,shW,hipW,elW:fDist(P.elL,P.elR),wrW:fDist(P.wL,P.wR),pel:tiltLR(P.hL,P.hR),shT:tiltLR(P.sL,P.sR),
+  head:shW?((P.nose.x-shMid.x)/shW)*100:NaN,headUp:shW?((shMid.y-P.nose.y)/shW)*100:NaN,
+  kL:knee(P.hL,P.kL,P.aL),kR:knee(P.hR,P.kR,P.aR),
+  area:hullArea(['nose','eL','eR','sL','sR','elL','elR','wL','wR','hL','hR','kL','kR','aL','aR'].map(k=>P[k]).filter(q=>q.v>.3)),
+  ok:P.sL.v>.5&&P.sR.v>.5&&P.hL.v>.4&&P.hR.v>.4};
+}
+function fDraw(f,W){
+ const P=f.P,lw=Math.max(2,W/320),c=cx2;c.lineCap='round';
+ c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=lw;c.setLineDash([lw*3,lw*3]);const mx=(P.hL.x+P.hR.x)/2;c.beginPath();c.moveTo(mx,0);c.lineTo(mx,cv2.height);c.stroke();c.setLineDash([]);
+ c.strokeStyle='#e1262d';c.lineWidth=lw*2;c.beginPath();
+ [['sL','sR'],['hL','hR'],['sL','elL'],['elL','wL'],['sR','elR'],['elR','wR'],['sL','hL'],['sR','hR'],['hL','kL'],['kL','aL'],['hR','kR'],['kR','aR']].forEach(([a,b])=>{c.moveTo(P[a].x,P[a].y);c.lineTo(P[b].x,P[b].y)});c.stroke();
+ c.fillStyle='#fff';Object.values(P).forEach(q=>{c.beginPath();c.arc(q.x,q.y,lw*2.2,0,7);c.fill()});
+ c.fillStyle='#7aa8ff';[P.kL,P.kR].forEach(q=>{c.beginPath();c.arc(q.x,q.y,lw*3,0,7);c.fill()});
+ const lab=(x,y,t)=>{c.font='700 '+Math.round(lw*8)+'px Barlow,sans-serif';const w=c.measureText(t).width+lw*4;c.fillStyle='rgba(12,13,16,.75)';c.fillRect(x-lw*2,y-lw*8,w,lw*10);c.fillStyle='#fff';c.fillText(t,x,y)};
+ lab(Math.max(P.hL.x,P.hR.x)+lw*6,(P.hL.y+P.hR.y)/2,'骨盆 '+sgn1(f.pel)+'°');
+ lab(Math.max(P.sL.x,P.sR.x)+lw*6,(P.sL.y+P.sR.y)/2,'肩 '+sgn1(f.shT)+'°');
+}
+const sgn1=v=>Number.isFinite(v)?(v>0?'+':'')+(Math.round(v*10)/10).toFixed(1):'–';
+function frontLoop(){
+ requestAnimationFrame(frontLoop);
+ const v=$('#vid2');if(!stream2||!lmk2||v.readyState<2||!v.videoWidth)return;
+ const now=performance.now();if(now-fLastTs<50||v.currentTime===fLastT)return;fLastTs=now;fLastT=v.currentTime;
+ const W=v.videoWidth,H=v.videoHeight;if(cv2.width!==W||cv2.height!==H){cv2.width=W;cv2.height=H}
+ cx2.drawImage(v,0,0,W,H);
+ let res;try{res=lmk2.detectForVideo(v,now)}catch(e){return}
+ const lm=res&&res.landmarks&&res.landmarks[0];
+ if(!lm){if(now-fLastUi>400){fLastUi=now;$('#frTiles').innerHTML='<div><span>正面</span><b style="font-size:16px">找不到騎士</b></div>';lbShow()}return}
+ const f=fCompute(lm,W,H);fDraw(f,W);if(!f.ok)return;
+ ['kL','kR','pel'].forEach(k=>{fRoll[k].push(f[k]);if(fRoll[k].length>60)fRoll[k].shift()});
+ if(rec){F.n++;['pel','shT','head','headUp','kL','kR','shW','elW','wrW','hipW','area'].forEach(k=>F[k].push(f[k]))}
+ if(now-fLastUi>250){fLastUi=now;const rg=k=>fPct(fRoll[k],.95)-fPct(fRoll[k],.05),sc=fScaleLive(f),mm=v=>Number.isFinite(sc)?r0(v*sc)+'<small>mm</small>':r0(v)+'<small>px</small>';
+  $('#frTiles').innerHTML=[['骨盆傾斜',sgn1(f.pel)+'<small>°</small>'],['骨盆擺動',r1(rg('pel'))+'<small>°</small>'],['左膝側擺',mm(rg('kL'))],['右膝側擺',mm(rg('kR'))],['頭部偏移',sgn1(f.head)+'<small>%</small>']].map(x=>'<div><span>'+x[0]+'（正面）</span><b>'+x[1]+'</b></div>').join('');lbShow()}
+}
+function fScaleLive(f){const B=S.bike;if(isTT()&&+B.PW&&f.elW>0)return +B.PW/f.elW;if(!isTT()&&+B.L&&f.wrW>0)return +B.L/f.wrW;return NaN}
+function summarizeFront(){
+ if(!F||F.n<20)return null;
+ const B=S.bike,elW=median(F.elW),wrW=median(F.wrW);let sc=NaN,scSrc='';
+ if(isTT()&&+B.PW&&elW>0){sc=+B.PW/elW;scSrc='墊肘寬度 PW '+B.PW+' mm'}else if(+B.L&&wrW>0){sc=+B.L/wrW;scSrc='把手寬度 L '+B.L+' mm（以握點寬度換算）'}
+ const leg=k=>({mean:median(F[k]),range:fPct(F[k],.95)-fPct(F[k],.05)}),mm=v=>Number.isFinite(sc)?v*sc:NaN;
+ const kL=leg('kL'),kR=leg('kR');
+ return {n:F.n,sc,scSrc,pel:median(F.pel),pelRange:fPct(F.pel,.95)-fPct(F.pel,.05),shT:median(F.shT),head:median(F.head),headUp:median(F.headUp),
+  kL:{mean:mm(kL.mean),range:mm(kL.range),px:kL.range},kR:{mean:mm(kR.mean),range:mm(kR.range),px:kR.range},
+  shW:mm(median(F.shW)),elW:mm(elW),wrW:mm(wrW),hipW:mm(median(F.hipW)),elSh:elW/median(F.shW),area:Number.isFinite(sc)?median(F.area)*sc*sc/1e6:NaN};
+}
+function frontRecs(fr){
+ const o=[];if(!fr)return o;const sc=Number.isFinite(fr.sc);
+ const rL=sc?fr.kL.range:fr.kL.px,rR=sc?fr.kR.range:fr.kR.px,u=sc?' mm':' px';
+ if(Number.isFinite(rL)&&Number.isFinite(rR)){const big=Math.max(rL,rR),sm=Math.min(rL,rR),side=rL>rR?'左':'右';
+  if(sc&&big>25)o.push({t:side+'膝側向擺動偏大（'+r0(big)+u+'）',w:'踩踏時膝蓋左右晃動幅度較大。',a:'常見原因：鞋底板旋轉角或左右位置不合、足弓塌陷、坐墊太高。先檢查鞋底板與鞋墊／楔形墊，再用貼紙模式複測。'});
+  if(big>0&&(big-sm)/big>.35&&(!sc||big-sm>8))o.push({t:'左右膝蓋軌跡不對稱',w:'左 '+r0(rL)+u+' / 右 '+r0(rR)+u+'。',a:'檢查兩腳鞋底板是否一致、長短腳或單側足弓差異；可配合左右功率平衡一起看。'});
+  if(!o.length)o.push({ok:1,t:'膝蓋軌跡左右大致對稱',w:'左 '+r0(rL)+u+' / 右 '+r0(rR)+u+'。'});}
+ if(Math.abs(fr.pel)>3)o.push({t:'骨盆'+(fr.pel>0?'左':'右')+'側偏低 '+r1(Math.abs(fr.pel))+'°',w:'騎乘時骨盆平均傾斜超過 3°。',a:'先確認坐墊是否擺正、相機是否水平；若持續，可能是長短腳或單側柔軟度，可考慮在短腳側加墊片並複測。'});
+ if(fr.pelRange>8)o.push({t:'骨盆左右擺動偏大（'+r1(fr.pelRange)+'°）',w:'踩踏時臀部左右晃動。',a:'常見於坐墊過高或過度伸展；若下死點膝角也偏大，優先降低坐墊。'});
+ if(Math.abs(fr.shT)>3)o.push({t:'肩膀'+(fr.shT>0?'左':'右')+'側偏低 '+r1(Math.abs(fr.shT))+'°',w:'上半身不對稱。',a:'檢查握把／變把位置是否左右一致，以及是否跟骨盆傾斜同側。'});
+ if(Math.abs(fr.head)>6)o.push({t:'頭部偏向'+(fr.head>0?'畫面右':'畫面左')+'側',w:'鼻尖偏離肩膀中線 '+r0(Math.abs(fr.head))+'% 肩寬。',a:'可能是習慣或頸部緊繃，長時間騎乘留意頸肩痠痛。'});
+ if(isTT()&&Number.isFinite(fr.elSh))o.push(fr.elSh>.95?{t:'墊肘可再收窄',w:'手肘寬度約為肩寬的 '+r0(fr.elSh*100)+'%。',a:'手肘收到肩膀內側通常能減少正面面積；每次縮 10–20 mm，確認呼吸與操控仍舒適。'}:{ok:1,t:'手肘寬度在肩膀內側',w:'手肘寬度約為肩寬的 '+r0(fr.elSh*100)+'%。'});
+ return o;
+}
+function frontReport(a){
+ const fr=a&&a.front;if(!fr)return '';const sc=Number.isFinite(fr.sc),mm=v=>sc&&Number.isFinite(v)?r0(v)+' mm':'–';
+ let h='<h3>正面分析（第二鏡頭）</h3><table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th>說明</th></tr></thead><tbody>';
+ [['左膝側向擺動',sc?mm(fr.kL.range):r0(fr.kL.px)+' px','膝蓋偏離髖–踝連線的左右擺動幅度（5–95%）'],['右膝側向擺動',sc?mm(fr.kR.range):r0(fr.kR.px)+' px',''],
+  ['左膝平均位置',mm(fr.kL.mean),'正值＝偏向內側（往車架）'],['右膝平均位置',mm(fr.kR.mean),''],
+  ['骨盆傾斜（平均）',sgn1(fr.pel)+'°','正值＝左側較低'],['骨盆左右擺動',r1(fr.pelRange)+'°','超過約 8° 常代表坐墊偏高'],['肩膀傾斜',sgn1(fr.shT)+'°','正值＝左側較低'],
+  ['頭部左右偏移',sgn1(fr.head)+'%','以肩寬百分比表示'],['頭部高於肩線',r0(fr.headUp)+'%','以肩寬百分比；計時車越低越空力'],
+  ['肩寬',mm(fr.shW),''],['手肘寬度',mm(fr.elW),isTT()?'計時車：對照墊肘寬度 PW':''],['握點寬度',mm(fr.wrW),''],
+  ['正面輪廓面積',sc&&Number.isFinite(fr.area)?(Math.round(fr.area*1000)/1000)+' m²':'–','關節包絡面積，只適合同一人前後比較，不等於 CdA']
+ ].forEach(r=>{h+='<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="note">'+r[2]+'</td></tr>'});
+ h+='</tbody></table><p class="note">正面共 '+fr.n+' 個畫格。'+(sc?'比例尺依 '+esc(fr.scSrc)+'，膝蓋比握把更靠近鏡頭，mm 數值屬估計。':'未填把手寬度 L（或計時車的 PW），長度以像素表示。')+'正面 AI 關節點誤差較大，接近門檻的結果請用貼紙模式複測。</p>';
+ const o=frontRecs(fr);if(o.length)h+='<ul class="recs">'+o.map(x=>'<li class="'+(x.ok?'good':'')+'"><b>'+esc(x.t)+'</b><p>'+esc(x.w)+'</p>'+(x.a?'<p class="note">'+esc(x.a)+'</p>':'')+'</li>').join('')+'</ul>';
+ if(snaps.front)h+='<div class="snaps"><figure><img src="'+snaps.front+'" alt="正面"><figcaption>正面視角</figcaption></figure></div>';
+ return h;
+}
+requestAnimationFrame(frontLoop);
 /* ---------- ANT+ ---------- */
 const ANT={io:null,buf:[],ids:{},chans:[{t:11,p:8182,n:'功率計'},{t:120,p:8070,n:'心率帶'},{t:17,p:8192,n:'訓練台'}]};
 const antMsg=(id,data)=>{const m=[0xA4,data.length,id,...data];m.push(m.reduce((a,b)=>a^b,0));return new Uint8Array(m)};
