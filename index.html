@@ -853,7 +853,7 @@ const SEN={bat:{},power:NaN,hr:NaN,cad:NaN,bal:NaN,balRef:0,pBuf:[],tP:0,tH:0,tC
 function senTiles(){const now=Date.now(),f=(v,t)=>now-t<5000&&Number.isFinite(v)?Math.round(v):'–';
  const p3=SEN.pBuf.filter(x=>now-x.t<3000).map(x=>x.v),pa=p3.length?p3.reduce((a,b)=>a+b,0)/p3.length:NaN;
  const bal=SEN.single&&!(Number.isFinite(SEN.bal)&&now-SEN.tP<5000)?'<span style="font-size:16px">單邊（左腿 ×2）</span>':Number.isFinite(SEN.bal)&&now-SEN.tP<5000?(SEN.balRef?'左 '+Math.round(SEN.bal)+' / 右 '+Math.round(100-SEN.bal):Math.round(SEN.bal)+'%'):'–';
- $('#senTiles').innerHTML='<div><span>功率（3 秒平均）</span><b>'+f(Number.isFinite(pa)?pa:SEN.power,SEN.tP)+'</b><small> W</small></div><div><span>心率</span><b>'+f(SEN.hr,SEN.tH)+'</b><small> bpm</small></div><div><span>踏頻</span><b>'+f(SEN.cad,SEN.tC)+'</b><small> rpm</small></div><div><span>左右平衡</span><b style="font-size:22px">'+bal+'</b></div>';
+ $('#senTiles').innerHTML='<div><span>功率（即時）</span><b>'+f(SEN.power,SEN.tP)+'</b><small> W・3 秒平均 '+f(pa,SEN.tP)+'</small></div><div><span>心率</span><b>'+f(SEN.hr,SEN.tH)+'</b><small> bpm</small></div><div><span>踏頻</span><b>'+f(SEN.cad,SEN.tC)+'</b><small> rpm</small></div><div><span>左右平衡</span><b style="font-size:22px">'+bal+'</b></div>';
  const bk=Object.keys(SEN.bat);$('#senBat').textContent=bk.length?'電量：'+bk.map(k=>k+' '+SEN.bat[k]).join('、'):'';
  const names=Object.values(SEN.devs);if(names.length)$('#senSt').textContent='已連接：'+names.join('、');
  const ks=Object.keys(PK);let dbg=ks.map(k=>{const n=(PK[k].ts||[]).filter(x=>now-x<10000).length;return k+' 每秒約 '+(n/10).toFixed(1)+' 個（共 '+PK[k].c+'，最後 '+Math.round((now-PK[k].t)/1000)+' 秒前）：'+PK[k].b}).join('｜');
@@ -861,7 +861,7 @@ function senTiles(){const now=Date.now(),f=(v,t)=>now-t<5000&&Number.isFinite(v)
  $('#senDbg').textContent=dbg;}
 setInterval(senTiles,250);
 function crankCad(revs,time,key){SEN.cr=SEN.cr||{};const c=SEN.cr[key];SEN.cr[key]={revs,time,at:Date.now()};if(!c)return;let dr=(revs-c.revs+65536)%65536,dt=((time-c.time+65536)%65536)/1024;
- if(dr>0&&dt>0){const v=dr/dt*60;if(v<220)setCad(v,1)}else if(Date.now()-c.at>2500){setCad(0,1);SEN.cr[key].at=Date.now()}else SEN.cr[key]=c;}
+ if(dr>0&&dt>0){const v=dr/dt*60;if(v<220)setCad(v,1)}else if(Date.now()-c.at>2000){setCad(0,1);SEN.cr[key].at=Date.now()}else SEN.cr[key]=c;}
 function onPower(dv){pk('功率',dv);const fl=dv.getUint16(0,true);let o=4;const pw=dv.getInt16(2,true);
  if(fl&1){SEN.bal=dv.getUint8(o)/2;SEN.balRef=fl&2?1:0;o+=1;if(rec)recS.bal.push(SEN.bal)}
  if(fl&4)o+=2;if(fl&16)o+=6;if(fl&32&&dv.byteLength>=o+4)crankCad(dv.getUint16(o,true),dv.getUint16(o+2,true),'p');
