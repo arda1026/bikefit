@@ -343,7 +343,7 @@ const MET=[
  {k:'shoulder',n:'肩角（軀幹–上臂）',u:'°',lo:'手臂太收，reach 偏短',hi:'手臂前伸過多，reach 偏長'},
  {k:'elbow',n:'肘角',u:'°',lo:'手肘彎太多，reach 偏短',hi:'手臂太直，reach 偏長或把手太低'},
  {k:'ankRom',n:'踝關節活動範圍',u:'°',lo:'腳踝很少動作',hi:'腳踝動作過大，可能在補償坐墊高度'},
- {k:'kops',n:'KOPS：膝蓋相對踏板軸（3 點鐘）',u:'mm',lo:'膝蓋在踏板軸後方',hi:'膝蓋在踏板軸前方'},
+ {k:'kops',n:'KOPS：膝蓋前緣相對踏板軸（3 點鐘）',u:'mm',lo:'膝蓋在踏板軸後方',hi:'膝蓋在踏板軸前方'},
  {k:'cad',n:'踏頻',u:'rpm'}
 ];
 const BIKE=[
@@ -366,6 +366,10 @@ try{S=JSON.parse(localStorage.getItem('bf.state'))||null}catch(e){S=null}
 if(!S){S=structuredClone(DEF);S.analysis={sample:true,date:today(),src:'範例',n:18,kneeExt:152.4,kneeFlex:69.8,hipMin:47.9,torso:37.6,shoulder:88.2,elbow:158.1,ankRom:24.3,kops:8,cad:88,consist:2.1,thigh:452,shank:438,ua:300,fa:265,trunk:560}}
 S.bike.H=(+S.bike.C||0)+(+S.bike.U||0);
 let snaps={};
+// KOPS is measured from the knee joint centre; classic KOPS plumbs from the front of the knee (≈0.11 × shank ahead)
+const KFRONT=sh=>Number.isFinite(sh)&&sh>250&&sh<600?Math.round(sh*.11):45;
+const kopsFix=a=>{if(a&&!a.sample&&Number.isFinite(a.kops)&&a.kopsJC===undefined){a.kopsJC=a.kops;a.kops=a.kops+KFRONT(a.shank)}return a};
+kopsFix(S.analysis);try{const rr=JSON.parse(localStorage.getItem('bf.records'))||[];if(rr.some(x=>x.a&&x.a.kopsJC===undefined&&Number.isFinite(x.a.kops))){rr.forEach(x=>kopsFix(x.a));localStorage.setItem('bf.records',JSON.stringify(rr))}}catch(e){}
 const getCl=()=>{try{return JSON.parse(localStorage.getItem('bf.clients'))||[]}catch(e){return[]}};
 const putCl=c=>{try{localStorage.setItem('bf.clients',JSON.stringify(c))}catch(e){}};
 function syncClient(){if(!S.clientId)S.clientId='c'+Date.now();const c=getCl(),e={id:S.clientId,name:S.rider.name||'未命名客戶',rider:S.rider,bike:S.bike,flex:S.flex,notes:S.notes,disc:S.disc,upd:Date.now()},i=c.findIndex(x=>x.id===e.id);if(i>=0)c[i]=e;else c.push(e);putCl(c)}
@@ -654,7 +658,7 @@ function summarize(cs){
  if(!cs.length)return null;
  const md=k=>median(cs.map(c=>c[k]));
  const span=md('span'),U=+S.bike.U||170,sc=span>0?U/(span/2):NaN;
- return {date:today(),ts:stamp(),at:Date.now(),secs:Math.round((performance.now()-T.t0)/1000),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kops:md('kopsPx')*sc,cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc};
+ return {date:today(),ts:stamp(),at:Date.now(),secs:Math.round((performance.now()-T.t0)/1000),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kopsJC:md('kopsPx')*sc,kops:md('kopsPx')*sc+KFRONT(md('shank')*sc),cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc};
 }
 $('#bRec').addEventListener('click',()=>{if(rec)stopRec(true);else{resetTracker();rec=true;recSrc=srcKind==='cam'?'攝影機即時':'影片分析';$('#bRec').textContent='停止記錄';if(srcKind==='file'&&vid.paused)vid.play()}});
 function stopRec(commit){
@@ -793,6 +797,7 @@ function renderReport(){
  h+='<div class="rhead"><div><span>騎士</span><strong>'+esc(rd.name||'—')+'</strong></div><div><span>報告日期</span><strong>'+esc(rd.date||today())+'</strong></div><div><span>騎乘項目</span><strong>'+esc(DISC[S.disc])+'</strong></div><div><span>分析</span><strong>'+(a?esc(a.src)+(a.n?' · '+a.n+' 圈':''):'尚未分析')+'</strong></div>'+(a&&a.ts?'<div><span>記錄時間</span><strong>'+esc(a.ts)+'</strong></div>':'')+(S.studio.name||S.studio.fitter?'<div><span>Fitting 執行</span><strong>'+esc([S.studio.name,S.studio.fitter].filter(Boolean).join(' · '))+'</strong></div>':'')+'</div>';
  h+='<h3>動態關節角度</h3>';
  if(a){h+='<table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th class="num">建議範圍</th><th>判定</th></tr></thead><tbody>'+MET.map(m=>{const v=a[m.k],r=R[m.k],st=r?status(m.k,v):null;return '<tr><td>'+m.n+'</td><td class="num">'+(m.k==='kops'||m.k==='cad'?r0(v):r1(v))+' '+m.u+'</td><td class="num">'+(r?r[0]+'–'+r[1]+' '+m.u:'—')+'</td><td class="'+(st?st[0]:'')+'">'+(st?st[1]:'—')+'</td></tr>'}).join('')+'</tbody></table>';
+  if(Number.isFinite(a.kopsJC))h+='<p class="note">KOPS：AI 抓到的是膝關節中心（'+sgn(r0(a.kopsJC))+' mm），傳統 KOPS 是從膝蓋前緣（髕骨下方脛骨粗隆）垂線量，已用小腿長 ×0.11（約 '+r0(a.kops-a.kopsJC)+' mm）換算成膝蓋前緣。</p>';
   if(a.scale)h+='<p class="note">比例尺依曲柄 '+esc(B.U)+' mm 換算：約 '+r1(a.scale)+' mm／像素。下死點膝角逐圈一致性 ±'+r1(a.consist)+'°，踏頻 '+r0(a.cad)+' rpm。</p>';}
  else h+='<p class="note">尚未分析。先到「動態分析」錄影或上傳影片。</p>';
  if(a&&(Number.isFinite(a.power)||Number.isFinite(a.hr)||Number.isFinite(a.sCad))){const bl=Number.isFinite(a.bal)?(a.balRef?'左 '+r0(a.bal)+'% / 右 '+r0(100-a.bal)+'%':r0(a.bal)+'%'):a.single?'單邊功率計（左腿 ×2），無左右平衡':'–';
@@ -905,7 +910,7 @@ $('#editBar').addEventListener('click',e=>{const k=e.target.dataset.set;if(!k||!
  const a=S.analysis;a.manual=a.manual||[];const sc=a.scale,P=em.pts;let msg='';
  if(k==='bdc'){a.kneeExt=em.knee;snaps.bdc=snapNow();msg='下死點膝角 '+r1(em.knee)+'°';if(sc){a.thigh=em.thigh*sc;a.shank=em.shank*sc}}
  if(k==='tdc'){a.kneeFlex=em.knee;a.hipMin=em.hip;snaps.tdc=snapNow();msg='上死點膝角 '+r1(em.knee)+'°、髖角 '+r1(em.hip)+'°'}
- if(k==='kops'){if(!sc){$('#editSt').textContent='KOPS 需要比例尺：請先自動分析一次（用曲柄長度換算），再手動校正。';return}a.kops=(P.kn.x-P.ball.x)*em.dir*sc;snaps.kops=snapNow();msg='KOPS '+sgn(r0(a.kops))+' mm'}
+ if(k==='kops'){if(!sc){$('#editSt').textContent='KOPS 需要比例尺：請先自動分析一次（用曲柄長度換算），再手動校正。';return}a.kopsJC=(P.kn.x-P.ball.x)*em.dir*sc;a.kops=a.kopsJC+KFRONT(a.shank);snaps.kops=snapNow();msg='KOPS '+sgn(r0(a.kops))+' mm'}
  if(k==='upper'){a.torso=em.torso;a.shoulder=em.shoulder;a.elbow=em.elbow;msg='軀幹 '+r1(em.torso)+'°、肩 '+r1(em.shoulder)+'°、肘 '+r1(em.elbow)+'°';if(sc){a.ua=em.ua*sc;a.fa=em.fa*sc;a.trunk=em.trunk*sc}}
  const lbl={bdc:'下死點',tdc:'上死點',kops:'KOPS',upper:'上半身'}[k];if(!a.manual.includes(lbl))a.manual.push(lbl);
  if(!/手動/.test(a.src))a.src+='＋手動校正';
