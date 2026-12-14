@@ -175,6 +175,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <select id="rate" aria-label="播放速度"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select>
     <input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="影片位置">
     <button id="bEdit" disabled>手動校正</button>
+    <button id="bLevel" disabled>水平檢查</button>
+   </div>
+   <div id="lvBar" class="editbar" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:var(--soft)">
+    <div class="note" id="lvHelp"></div>
+    <div class="gbig" id="lvRes" style="margin:6px 0"></div>
+    <div class="note" id="lvAdv"></div>
+    <div class="bar" style="margin-top:8px"><button id="lvSkip">略過地面參考</button><button id="lvReset">重新點選</button><button id="lvDone" class="rec">完成</button></div>
    </div>
    <div id="editBar">
     <div class="note" style="margin-bottom:8px">拖曳畫面上的白色關節點到正確位置（可用骨盆大轉子、膝蓋外側、外踝等骨性標記）。角度會即時更新，再把這個畫面設為對應位置。</div>
@@ -466,7 +473,7 @@ async function startCam(){
 function showMsg(t,b){$('#msg').style.display='grid';$('#msg').innerHTML='<div><b>'+esc(t)+'</b>'+esc(b)+'</div>'}
 function hideMsg(){$('#msg').style.display='none'}
 function stopCam(){if(rec)stopRec(true);if(edit)endEdit();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;srcKind=null;lastM=null;
- $('#bCam').textContent='開啟攝影機';['#bRec','#bPlay','#bEdit'].forEach(x=>$(x).disabled=true);$('#mkSt').textContent='';
+ $('#bCam').textContent='開啟攝影機';['#bRec','#bPlay','#bEdit','#bLevel'].forEach(x=>$(x).disabled=true);if(lv)lvEnd();$('#mkSt').textContent='';
  cx.clearRect(0,0,cv.width,cv.height);showMsg('攝影機已關閉','按「開啟攝影機」重新開始，或上傳側拍影片。');setSt('攝影機已關閉。')}
 $('#bCam').addEventListener('click',()=>{if(srcKind==='cam'&&stream)stopCam();else startCam()});
 $('#camSel').addEventListener('change',()=>{if(srcKind==='cam')startCam()});
@@ -483,7 +490,8 @@ $('#fVid').addEventListener('change',async e=>{
  e.target.value='';
 });
 $('#bPlay').addEventListener('click',()=>{if(vid.paused)vid.play();else vid.pause()});
-vid.addEventListener('play',()=>{$('#bPlay').textContent='暫停';if(edit)endEdit()});
+vid.addEventListener('play',()=>{$('#bPlay').textContent='暫停';if(edit)endEdit();if(lv)lvEnd()});
+vid.addEventListener('loadeddata',()=>$('#bLevel').disabled=false);
 vid.addEventListener('pause',()=>$('#bPlay').textContent='播放');
 $('#rate').addEventListener('change',e=>vid.playbackRate=+e.target.value);
 $('#seek').addEventListener('input',e=>{if(vid.duration){vid.currentTime=e.target.value/1000*vid.duration;T.cur=null;T.prevDx=null}});
@@ -619,7 +627,7 @@ function start(){if(running)return;running=true;requestAnimationFrame(loop)}
 let lastRender=0;
 function loop(){
  requestAnimationFrame(loop);
- if(edit||!lmk||vid.readyState<2)return;
+ if(edit||lv||!lmk||vid.readyState<2)return;
  const W=vid.videoWidth,H=vid.videoHeight;if(!W)return;
  if(vid.currentTime===lastT)return;lastT=vid.currentTime;
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
@@ -785,6 +793,39 @@ function endEdit(){edit=false;em=null;$('#editBar').classList.remove('on');$('#b
 $('#bEdit').addEventListener('click',()=>{if(!lastM)return;if(!vid.paused)vid.pause();edit=true;em=JSON.parse(JSON.stringify(lastM));$('#editBar').classList.add('on');$('#bEdit').disabled=true;redrawEdit()});
 $('#bEditDone').addEventListener('click',()=>{endEdit()});
 const cpos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height,k:cv.width/b.width}};
+/* ---------- level check ---------- */
+let lv=null;
+const LVSTEP=['點「後輪軸心」','點「前輪軸心」','點地面或牆角的一條水平線：第 1 點（可略過）','點同一條水平線：第 2 點'];
+function lvCalc(){
+ const P=lv.pts;if(P.length<2)return null;const [r,f]=P,front=f.x>r.x?1:-1;
+ const bike=Math.atan2(r.y-f.y,Math.abs(f.x-r.x))*DEG;let cam=0,ref=false;
+ if(P.length>=4){let t=Math.atan2(P[3].y-P[2].y,P[3].x-P[2].x)*DEG;if(t>90)t-=180;if(t<-90)t+=180;cam=-t*front;ref=true}
+ const net=bike-cam,wbPx=Math.hypot(f.x-r.x,f.y-r.y),sc=S.analysis&&!S.analysis.sample&&S.analysis.scale,wb=sc?wbPx*sc:1000;
+ return {bike,cam,net,ref,mm:Math.sin(net/DEG)*wb,wb,est:!sc};
+}
+function lvDraw(){
+ cx.drawImage(vid,0,0,cv.width,cv.height);const lw=Math.max(2,cv.width/320),P=lv.pts;
+ cx.lineWidth=lw;
+ if(P.length>=2){cx.strokeStyle='#39ff14';cx.beginPath();cx.moveTo(P[0].x,P[0].y);cx.lineTo(P[1].x,P[1].y);cx.stroke();cx.setLineDash([lw*3,lw*3]);cx.strokeStyle='rgba(255,255,255,.7)';cx.beginPath();cx.moveTo(P[0].x,P[0].y);cx.lineTo(P[1].x,P[0].y);cx.stroke();cx.setLineDash([])}
+ if(P.length>=4){cx.strokeStyle='#7aa8ff';cx.beginPath();cx.moveTo(P[2].x,P[2].y);cx.lineTo(P[3].x,P[3].y);cx.stroke()}
+ P.forEach((q,i)=>{cx.fillStyle=i<2?'#39ff14':'#7aa8ff';cx.beginPath();cx.arc(q.x,q.y,lw*4,0,7);cx.fill()});
+ const done=P.length>=4||(P.length>=2&&lv.skip);
+ $('#lvHelp').textContent=done?'完成。可點「重新點選」再量一次。':'步驟 '+(P.length+1)+'：'+LVSTEP[P.length]+(P.length===2?'。這條線用來扣除鏡頭本身的傾斜，沒有可按「略過」。':'');
+ $('#lvSkip').style.display=P.length===2&&!lv.skip?'':'none';
+ const r=lvCalc();
+ if(!r){$('#lvRes').textContent='';$('#lvAdv').textContent='';return}
+ const a=Math.abs(r.net),mm=Math.abs(Math.round(r.mm));
+ $('#lvRes').textContent=a<0.3?'水平（'+r1(r.net)+'°）':(r.net>0?'前高後低 ':'前低後高 ')+r1(a)+'°・約 '+mm+' mm';
+ $('#lvAdv').textContent=(a<0.3?'前後輪軸高度差在 ±0.3° 內，可以了。':r.net>0?'前輪墊太高，墊塊要降低約 '+mm+' mm。':'前輪要再墊高約 '+mm+' mm（例如換成固定高度的前輪墊塊，比紙盒穩定）。')+
+  (r.ref?' 已扣除鏡頭傾斜 '+r1(r.cam)+'°。':done?' 沒有地面參考，結果包含鏡頭本身的傾斜；手機可先用水平儀 App 擺正。':'')+(r.est?' 毫米數以軸距 1000 mm 估算，完成一次動態分析後會用曲柄比例尺換算。':' 軸距約 '+Math.round(r.wb)+' mm。')+
+  ' 車子不水平時，軀幹角與髖角也會跟著偏，建議先調水平再錄影。';
+}
+function lvEnd(){lv=null;$('#lvBar').style.display='none';$('#bLevel').disabled=!vid.readyState;lastT=-1}
+$('#bLevel').addEventListener('click',()=>{if(edit)endEdit();if(!vid.paused)vid.pause();lv={pts:[],skip:false};$('#lvBar').style.display='block';$('#bLevel').disabled=true;lvDraw()});
+$('#lvSkip').addEventListener('click',()=>{if(lv){lv.skip=true;lvDraw()}});
+$('#lvReset').addEventListener('click',()=>{if(lv){lv.pts=[];lv.skip=false;lvDraw()}});
+$('#lvDone').addEventListener('click',lvEnd);
+cv.addEventListener('click',e=>{if(!lv)return;if(lv.pts.length>=4||(lv.pts.length>=2&&lv.skip))return;const p=cpos(e);lv.pts.push({x:p.x,y:p.y});lvDraw()});
 cv.addEventListener('pointerdown',e=>{if(!edit)return;const p=cpos(e);let best=null,bd=28*p.k;for(const k in em.pts){if(k==='ball')continue;const d=Math.hypot(em.pts[k].x-p.x,em.pts[k].y-p.y);if(d<bd){bd=d;best=k}}if(best){drag=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
 cv.addEventListener('pointermove',e=>{if(!edit||!drag)return;const p=cpos(e),P=em.pts;P[drag]={x:p.x,y:p.y};P.ball={x:P.he.x+(P.to.x-P.he.x)*.7,y:P.he.y+(P.to.y-P.he.y)*.7};redrawEdit()});
 cv.addEventListener('pointerup',()=>drag=null);
