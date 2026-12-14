@@ -847,14 +847,14 @@ $('#editBar').addEventListener('click',e=>{const k=e.target.dataset.set;if(!k||!
  save();renderMetrics(a,false);$('#editSt').textContent='已套用：'+msg+'。';
 });
 /* ---------- bluetooth sensors ---------- */
-const PK={};const pk=(n,dv)=>{const b=[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(x=>x.toString(16).padStart(2,'0')).join(' ');PK[n]={c:(PK[n]?PK[n].c:0)+1,b,t:Date.now()}};
+const PK={};const pk=(n,dv)=>{const b=[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(x=>x.toString(16).padStart(2,'0')).join(' ');const ts=(PK[n]&&PK[n].ts||[]).filter(x=>Date.now()-x<10000);ts.push(Date.now());PK[n]={c:(PK[n]?PK[n].c:0)+1,b,t:Date.now(),ts}};
 const SEN={power:NaN,hr:NaN,cad:NaN,bal:NaN,balRef:0,pBuf:[],tP:0,tH:0,tC:0,crank:null,devs:{}};
 function senTiles(){const now=Date.now(),f=(v,t)=>now-t<5000&&Number.isFinite(v)?Math.round(v):'–';
  const p3=SEN.pBuf.filter(x=>now-x.t<3000).map(x=>x.v),pa=p3.length?p3.reduce((a,b)=>a+b,0)/p3.length:NaN;
  const bal=SEN.single&&!(Number.isFinite(SEN.bal)&&now-SEN.tP<5000)?'<span style="font-size:16px">單邊（左腿 ×2）</span>':Number.isFinite(SEN.bal)&&now-SEN.tP<5000?(SEN.balRef?'左 '+Math.round(SEN.bal)+' / 右 '+Math.round(100-SEN.bal):Math.round(SEN.bal)+'%'):'–';
  $('#senTiles').innerHTML='<div><span>功率（3 秒平均）</span><b>'+f(Number.isFinite(pa)?pa:SEN.power,SEN.tP)+'</b><small> W</small></div><div><span>心率</span><b>'+f(SEN.hr,SEN.tH)+'</b><small> bpm</small></div><div><span>踏頻</span><b>'+f(SEN.cad,SEN.tC)+'</b><small> rpm</small></div><div><span>左右平衡</span><b style="font-size:22px">'+bal+'</b></div>';
  const names=Object.values(SEN.devs);if(names.length)$('#senSt').textContent='已連接：'+names.join('、');
- const ks=Object.keys(PK);let dbg=ks.map(k=>k+' 封包 '+PK[k].c+' 個，最後 '+Math.round((now-PK[k].t)/1000)+' 秒前：'+PK[k].b).join('｜');
+ const ks=Object.keys(PK);let dbg=ks.map(k=>{const n=(PK[k].ts||[]).filter(x=>now-x<10000).length;return k+' 每秒約 '+(n/10).toFixed(1)+' 個（共 '+PK[k].c+'，最後 '+Math.round((now-PK[k].t)/1000)+' 秒前）：'+PK[k].b}).join('｜');
  if(names.length&&(!ks.length||ks.every(k=>now-PK[k].t>5000)))dbg='已連接但沒收到數據：請踩幾圈踏板喚醒功率計；若仍沒有，先關掉碼錶、手機 App 或 Zwift 對它的連線再重連。'+(dbg?'｜'+dbg:'');
  $('#senDbg').textContent=dbg;}
 setInterval(senTiles,1000);
@@ -904,7 +904,7 @@ senTiles();
 const ANT={io:null,buf:[],ids:{},chans:[{t:11,p:8182,n:'功率計'},{t:120,p:8070,n:'心率帶'},{t:17,p:8192,n:'訓練台'}]};
 const antMsg=(id,data)=>{const m=[0xA4,data.length,id,...data];m.push(m.reduce((a,b)=>a^b,0));return new Uint8Array(m)};
 function antData(ch,d){
- const c=ANT.chans[ch];if(!c)return;PK['ANT+ '+c.n]={c:(PK['ANT+ '+c.n]?PK['ANT+ '+c.n].c:0)+1,b:[...d].map(x=>x.toString(16).padStart(2,'0')).join(' '),t:Date.now()};
+ const c=ANT.chans[ch];if(!c)return;pk('ANT+ '+c.n,new DataView(Uint8Array.from(d).buffer));
  if(!ANT.ids[ch]){ANT.ids[ch]='…';antSend(0x4D,[ch,0x51])}
  if(c.t===11&&d[0]===0x10){const bal=d[2];if(bal===0xFF)SEN.single=true;if(bal!==0xFF){const v=bal&0x7F;SEN.bal=bal&0x80?100-v:v;SEN.balRef=bal&0x80?1:0;if(rec)recS.bal.push(SEN.bal)}
   if(d[3]!==0xFF){SEN.cad=d[3];SEN.tC=Date.now();if(rec&&d[3]>0)recS.cad.push(d[3])}setPow(d[6]|d[7]<<8)}
