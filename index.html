@@ -619,7 +619,7 @@ function stopRec(commit){
  const s=summarize(T.cycles);
  if(!s||s.n<3){setSt('偵測到的完整踩踏圈數不足（'+(s?s.n:0)+' 圈），請確認整個腳與踏板都在畫面中，並記錄更久一點。');return}
  const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
- s.power=av(recS.p);s.hr=av(recS.hr);s.sCad=av(recS.cad.filter(x=>x>0));s.bal=av(recS.bal);s.balRef=SEN.balRef;
+ s.power=av(recS.p);s.hr=av(recS.hr);s.sCad=av(recS.cad.filter(x=>x>0));s.bal=av(recS.bal);s.balRef=SEN.balRef;s.single=!!SEN.single;
  if(recS.p.length)s.pMax=Math.max(...recS.p);if(recS.hr.length)s.hrMax=Math.max(...recS.hr);
  S.analysis=s;snaps={};SNAPK.forEach(k=>{if(snapC[k].width>1)snaps[k]=snapC[k].toDataURL('image/jpeg',.82)});
  save();renderMetrics(S.analysis,false);setSt('完成：分析 '+s.n+' 圈。到「Fit 報告」查看調整建議。');
@@ -733,7 +733,7 @@ function renderReport(){
  if(a){h+='<table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th class="num">建議範圍</th><th>判定</th></tr></thead><tbody>'+MET.map(m=>{const v=a[m.k],r=R[m.k],st=r?status(m.k,v):null;return '<tr><td>'+m.n+'</td><td class="num">'+(m.k==='kops'||m.k==='cad'?r0(v):r1(v))+' '+m.u+'</td><td class="num">'+(r?r[0]+'–'+r[1]+' '+m.u:'—')+'</td><td class="'+(st?st[0]:'')+'">'+(st?st[1]:'—')+'</td></tr>'}).join('')+'</tbody></table>';
   if(a.scale)h+='<p class="note">比例尺依曲柄 '+esc(B.U)+' mm 換算：約 '+r1(a.scale)+' mm／像素。下死點膝角逐圈一致性 ±'+r1(a.consist)+'°，踏頻 '+r0(a.cad)+' rpm。</p>';}
  else h+='<p class="note">尚未分析。先到「動態分析」錄影或上傳影片。</p>';
- if(a&&(Number.isFinite(a.power)||Number.isFinite(a.hr)||Number.isFinite(a.sCad))){const bl=Number.isFinite(a.bal)?(a.balRef?'左 '+r0(a.bal)+'% / 右 '+r0(100-a.bal)+'%':r0(a.bal)+'%'):'–';
+ if(a&&(Number.isFinite(a.power)||Number.isFinite(a.hr)||Number.isFinite(a.sCad))){const bl=Number.isFinite(a.bal)?(a.balRef?'左 '+r0(a.bal)+'% / 右 '+r0(100-a.bal)+'%':r0(a.bal)+'%'):a.single?'單邊功率計（左腿 ×2），無左右平衡':'–';
   h+='<h3>騎乘數據（記錄期間）</h3><table class="stack"><thead><tr><th>平均功率</th><th>最大功率</th><th>平均心率</th><th>最大心率</th><th>踏頻</th><th>左右平衡</th></tr></thead><tbody><tr><td>'+r0(a.power)+' W</td><td>'+r0(a.pMax)+' W</td><td>'+r0(a.hr)+' bpm</td><td>'+r0(a.hrMax)+' bpm</td><td>'+r0(a.sCad)+' rpm</td><td>'+bl+'</td></tr></tbody></table><p class="note">調整前後在相同功率或心率下比較角度，結果最有意義。</p>'}
  if(snaps.bdc||snaps.tdc||snaps.kops)h+='<h3>關鍵位置截圖</h3><div class="snaps">'+[['bdc','下死點（膝角最大）'],['tdc','上死點（膝角最小）'],['kops','3 點鐘（KOPS）']].filter(x=>snaps[x[0]]).map(x=>'<figure><img src="'+snaps[x[0]]+'" alt="'+x[1]+'"><figcaption>'+x[1]+'</figcaption></figure>').join('')+'</div>';
  h+='<h3>調整建議</h3>'+(out.length?'<ul class="recs">'+out.map(o=>'<li class="'+(o.ok?'good':'')+'"><b>'+esc(o.t)+'</b><p>'+esc(o.w)+'</p>'+(o.a?'<p class="note">'+esc(o.a)+'</p>':'')+'</li>').join('')+'</ul>':'<p class="note">完成動態分析後產生。</p>');
@@ -851,7 +851,7 @@ const PK={};const pk=(n,dv)=>{const b=[...new Uint8Array(dv.buffer,dv.byteOffset
 const SEN={power:NaN,hr:NaN,cad:NaN,bal:NaN,balRef:0,pBuf:[],tP:0,tH:0,tC:0,crank:null,devs:{}};
 function senTiles(){const now=Date.now(),f=(v,t)=>now-t<5000&&Number.isFinite(v)?Math.round(v):'–';
  const p3=SEN.pBuf.filter(x=>now-x.t<3000).map(x=>x.v),pa=p3.length?p3.reduce((a,b)=>a+b,0)/p3.length:NaN;
- const bal=Number.isFinite(SEN.bal)&&now-SEN.tP<5000?(SEN.balRef?'左 '+Math.round(SEN.bal)+' / 右 '+Math.round(100-SEN.bal):Math.round(SEN.bal)+'%'):'–';
+ const bal=SEN.single&&!(Number.isFinite(SEN.bal)&&now-SEN.tP<5000)?'<span style="font-size:16px">單邊（左腿 ×2）</span>':Number.isFinite(SEN.bal)&&now-SEN.tP<5000?(SEN.balRef?'左 '+Math.round(SEN.bal)+' / 右 '+Math.round(100-SEN.bal):Math.round(SEN.bal)+'%'):'–';
  $('#senTiles').innerHTML='<div><span>功率（3 秒平均）</span><b>'+f(Number.isFinite(pa)?pa:SEN.power,SEN.tP)+'</b><small> W</small></div><div><span>心率</span><b>'+f(SEN.hr,SEN.tH)+'</b><small> bpm</small></div><div><span>踏頻</span><b>'+f(SEN.cad,SEN.tC)+'</b><small> rpm</small></div><div><span>左右平衡</span><b style="font-size:22px">'+bal+'</b></div>';
  const names=Object.values(SEN.devs);if(names.length)$('#senSt').textContent='已連接：'+names.join('、');
  const ks=Object.keys(PK);let dbg=ks.map(k=>k+' 封包 '+PK[k].c+' 個，最後 '+Math.round((now-PK[k].t)/1000)+' 秒前：'+PK[k].b).join('｜');
@@ -889,6 +889,7 @@ async function connectBt(kind){
   if(kind==='hr'||kind==='all'){if(await sub(0x180d,0x2a37,onHr))got.push('心率')}
   if(kind==='cad'||(kind==='all'&&!got.length)){if(await sub(0x1816,0x2a5b,onCsc))got.push('踏頻')}
   if(!got.length){let sv='';try{sv=(await gatt.getPrimaryServices()).map(x=>x.uuid.slice(4,8)).join(', ')}catch(e){}throw new Error('這個裝置沒有提供標準的功率／心率／踏頻藍牙服務'+(sv?'（服務：'+sv+'）':'')+'。可能只支援 ANT+，或需要在原廠 App 開啟藍牙功能。')}
+  if(/stages/i.test(dev.name||''))SEN.single=true;
   const id=dev.id||dev.name;SEN.devs[id]=(dev.name||'裝置')+'（'+got.join('、')+'）';
   dev.addEventListener('gattserverdisconnected',()=>{delete SEN.devs[id];$('#senSt').textContent=(dev.name||'裝置')+' 已斷線，請重新連接。';senTiles()});
   senTiles();
@@ -905,7 +906,7 @@ const antMsg=(id,data)=>{const m=[0xA4,data.length,id,...data];m.push(m.reduce((
 function antData(ch,d){
  const c=ANT.chans[ch];if(!c)return;PK['ANT+ '+c.n]={c:(PK['ANT+ '+c.n]?PK['ANT+ '+c.n].c:0)+1,b:[...d].map(x=>x.toString(16).padStart(2,'0')).join(' '),t:Date.now()};
  if(!ANT.ids[ch]){ANT.ids[ch]='…';antSend(0x4D,[ch,0x51])}
- if(c.t===11&&d[0]===0x10){const bal=d[2];if(bal!==0xFF){const v=bal&0x7F;SEN.bal=bal&0x80?100-v:v;SEN.balRef=bal&0x80?1:0;if(rec)recS.bal.push(SEN.bal)}
+ if(c.t===11&&d[0]===0x10){const bal=d[2];if(bal===0xFF)SEN.single=true;if(bal!==0xFF){const v=bal&0x7F;SEN.bal=bal&0x80?100-v:v;SEN.balRef=bal&0x80?1:0;if(rec)recS.bal.push(SEN.bal)}
   if(d[3]!==0xFF){SEN.cad=d[3];SEN.tC=Date.now();if(rec&&d[3]>0)recS.cad.push(d[3])}setPow(d[6]|d[7]<<8)}
  if(c.t===120)setHr(d[7]);
  if(c.t===17&&d[0]===0x19){if(d[2]!==0xFF){SEN.cad=d[2];SEN.tC=Date.now();if(rec&&d[2]>0)recS.cad.push(d[2])}setPow(d[5]|(d[6]&0x0F)<<8)}
