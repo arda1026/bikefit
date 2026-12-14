@@ -457,7 +457,7 @@ async function startCam(){
   const id=$('#camSel').value;
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
   if(vid.src){URL.revokeObjectURL(vid.src);vid.removeAttribute('src')}
-  vid.srcObject=stream;srcKind='cam';await vid.play();
+  vid.srcObject=stream;srcKind='cam';await vid.play();$('#bCam').textContent='關閉攝影機';
   hideMsg();$('#bRec').disabled=false;$('#bFull').disabled=true;$('#bPlay').disabled=false;$('#seek').disabled=true;
   listCams();await loadModel();start();
  }catch(e){const f=location.protocol==='file:',emb=/claude/.test(location.hostname)||window.top!==window.self;
@@ -465,11 +465,14 @@ async function startCam(){
 }
 function showMsg(t,b){$('#msg').style.display='grid';$('#msg').innerHTML='<div><b>'+esc(t)+'</b>'+esc(b)+'</div>'}
 function hideMsg(){$('#msg').style.display='none'}
-$('#bCam').addEventListener('click',startCam);
+function stopCam(){if(rec)stopRec(true);if(edit)endEdit();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;srcKind=null;lastM=null;
+ $('#bCam').textContent='開啟攝影機';['#bRec','#bPlay','#bEdit'].forEach(x=>$(x).disabled=true);$('#mkSt').textContent='';
+ cx.clearRect(0,0,cv.width,cv.height);showMsg('攝影機已關閉','按「開啟攝影機」重新開始，或上傳側拍影片。');setSt('攝影機已關閉。')}
+$('#bCam').addEventListener('click',()=>{if(srcKind==='cam'&&stream)stopCam();else startCam()});
 $('#camSel').addEventListener('change',()=>{if(srcKind==='cam')startCam()});
 $('#fVid').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;stopRec(false);
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('#bCam').textContent='開啟攝影機'}
  vid.srcObject=null;if(vid.src)URL.revokeObjectURL(vid.src);
  vid.src=URL.createObjectURL(f);srcKind='file';vid.loop=false;vid.playbackRate=+$('#rate').value;
  await new Promise(r=>vid.addEventListener('loadeddata',r,{once:true}));
