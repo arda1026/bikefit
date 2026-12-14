@@ -31,6 +31,7 @@ button,.btn,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:600}
 button.pri{background:var(--red);border-color:var(--red);color:#fff}
 button.rec{background:var(--ink);color:var(--bg)}
+button.rec.pri{background:var(--red);border-color:var(--red);color:#fff}
 button:disabled{opacity:.45;cursor:default}
 select,input,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px}
 textarea{width:100%;min-height:100px}
@@ -175,7 +176,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
    <div class="stage" id="stage">
     <canvas id="cv" width="1280" height="720"></canvas>
     <video id="vid" playsinline muted></video>
-    <div id="msg"><div><b>開始一次動態 fitting</b>開啟攝影機做即時分析，或上傳一段側拍踩踏影片（10–30 秒、穩定踏頻）。<br>AI 會自動找出下死點、上死點與 3 點鐘位置。</div></div>
+    <div id="msg"><div><b>開始一次動態 fitting</b>① 按「開啟攝影機」或「上傳側拍影片」（10–30 秒、穩定踏頻）。<br>② 攝影機：按下方「開始記錄」，踩約 30 秒後按「停止記錄」。影片：按「分析整段影片」。<br>AI 會自動找出下死點、上死點與 3 點鐘位置。</div></div>
    </div>
    <div class="stage" id="stage2" hidden>
     <video id="vid2" playsinline muted autoplay></video>
@@ -495,6 +496,7 @@ async function pickCam(){
  }catch(e){return ''}
 }
 async function listCams(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');const cur=$('#camSel').value;$('#camSel').innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||'攝影機 '+(i+1))+'</option>').join('')||'<option value="">預設攝影機</option>';if(cur)$('#camSel').value=cur;else if(stream){const id=stream.getVideoTracks()[0].getSettings().deviceId;if(id)$('#camSel').value=id}}catch(e){}}
+function hl(sel){['#bRec','#bFull'].forEach(x=>$(x).classList.remove('pri'));$(sel).classList.add('pri');$(sel).scrollIntoView({block:'nearest',behavior:'smooth'})}
 async function startCam(){
  stopRec(false);
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showMsg('無法使用攝影機','這個頁面所在的環境不允許開啟鏡頭（例如嵌在 Claude 裡的預覽）。請用本機版（在 Chrome 或 Edge 開啟 index.html），或改用「上傳側拍影片」。');return}
@@ -506,7 +508,7 @@ async function startCam(){
   try{stream=await gum(id)}catch(e){if(e.name==='OverconstrainedError'||e.name==='NotFoundError'){S.camId='';S.camManual=false;id=await pickCam();stream=await gum(id)}else throw e}
   if(vid.src){URL.revokeObjectURL(vid.src);vid.removeAttribute('src')}
   vid.srcObject=stream;srcKind='cam';await vid.play();$('#bCam').textContent='關閉攝影機';
-  hideMsg();$('#bRec').disabled=false;$('#bFull').disabled=true;$('#bPlay').disabled=false;$('#seek').disabled=true;
+  hideMsg();$('#bRec').disabled=false;$('#bFull').disabled=true;hl('#bRec');setSt('攝影機已開啟：開始穩定踩踏後，按下方紅色「開始記錄」，踩約 30 秒再按「停止記錄」。');$('#bPlay').disabled=false;$('#seek').disabled=true;
   listCams();await loadModel();start();
  }catch(e){const f=location.protocol==='file:',emb=/claude/.test(location.hostname)||window.top!==window.self;
   showMsg('攝影機開啟失敗',e.name==='NotAllowedError'?(emb?'在 Claude 裡開啟的頁面不能使用鏡頭。請到桌面 BikeFit 資料夾雙擊 Start-BikeFit.bat，用瀏覽器開啟本機版。':f?'瀏覽器不允許直接開啟的檔案使用鏡頭。請改為雙擊同資料夾的 Start-BikeFit.bat 啟動。':'鏡頭權限被拒絕。請點網址列左側的鎖頭圖示，把「攝影機」改為允許後重新整理；也請確認 Windows 設定 > 隱私權與安全性 > 相機 中已允許「讓應用程式存取相機」與「讓桌面應用程式存取相機」。'):e.name==='NotReadableError'?'攝影機正被其他程式使用（例如視訊會議或相機 App），請先關閉該程式再試。':e.name==='NotFoundError'||e.name==='OverconstrainedError'?'找不到攝影機，請確認已接上並在上方選單選擇正確的攝影機。':(e.message||e.name))}
@@ -525,7 +527,7 @@ $('#fVid').addEventListener('change',async e=>{
  vid.srcObject=null;if(vid.src)URL.revokeObjectURL(vid.src);
  vid.src=URL.createObjectURL(f);srcKind='file';vid.loop=false;vid.playbackRate=+$('#rate').value;
  await new Promise(r=>vid.addEventListener('loadeddata',r,{once:true}));
- hideMsg();['#bRec','#bFull','#bPlay','#seek'].forEach(s=>$(s).disabled=false);
+ hideMsg();['#bRec','#bFull','#bPlay','#seek'].forEach(s=>$(s).disabled=false);hl('#bFull');setSt('影片已載入：按下方「分析整段影片」，跑完會自動出結果。');
  vid.currentTime=0;lastT=-1;
  try{await loadModel()}catch(e){return}
  start();setSt('影片已載入：'+f.name+'。按「分析整段影片」自動逐圈分析。');
