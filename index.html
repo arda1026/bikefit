@@ -487,15 +487,25 @@ async function loadModel(){
  })();
  return loading;
 }
+const BUILTIN=/integrated|built-?in|internal|facetime|front|user facing|前置|內建|ir camera/i;
+async function pickCam(){
+ try{let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  if(ds.length>1&&!ds.some(d=>d.label)){const t=await navigator.mediaDevices.getUserMedia({video:true});t.getTracks().forEach(x=>x.stop());ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}
+  const ext=ds.filter(d=>!BUILTIN.test(d.label));const c=ext.length?ext[ext.length-1]:ds[ds.length-1];return c?c.deviceId:'';
+ }catch(e){return ''}
+}
 async function listCams(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');const cur=$('#camSel').value;$('#camSel').innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||'攝影機 '+(i+1))+'</option>').join('')||'<option value="">預設攝影機</option>';if(cur)$('#camSel').value=cur;else if(stream){const id=stream.getVideoTracks()[0].getSettings().deviceId;if(id)$('#camSel').value=id}}catch(e){}}
 async function startCam(){
  stopRec(false);
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showMsg('無法使用攝影機','這個頁面所在的環境不允許開啟鏡頭（例如嵌在 Claude 裡的預覽）。請用本機版（在 Chrome 或 Edge 開啟 index.html），或改用「上傳側拍影片」。');return}
  try{
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  const id=$('#camSel').value;
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
+  let id=$('#camSel').value||S.camId||'';
+  if(!id)id=await pickCam();
+  const gum=i=>navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:i?{exact:i}:undefined,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
+  try{stream=await gum(id)}catch(e){if(e.name==='OverconstrainedError'||e.name==='NotFoundError'){S.camId='';id=await pickCam();stream=await gum(id)}else throw e}
   if(vid.src){URL.revokeObjectURL(vid.src);vid.removeAttribute('src')}
+  {const cid=stream.getVideoTracks()[0].getSettings().deviceId;if(cid&&cid!==S.camId){S.camId=cid;save()}}
   vid.srcObject=stream;srcKind='cam';await vid.play();$('#bCam').textContent='關閉攝影機';
   hideMsg();$('#bRec').disabled=false;$('#bFull').disabled=true;$('#bPlay').disabled=false;$('#seek').disabled=true;
   listCams();await loadModel();start();
@@ -958,7 +968,8 @@ let stream2=null;
 async function open2(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setSt('此環境不允許使用攝影機。');return}
  try{if(stream2)stream2.getTracks().forEach(t=>t.stop());const id=$('#cam2Sel').value;
-  stream2=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720}}});
+  let id2=id;if(!id2){const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),main=stream&&stream.getVideoTracks()[0].getSettings().deviceId,o=ds.filter(d=>d.deviceId!==main);if(o.length)id2=(o.find(d=>!BUILTIN.test(d.label))||o[0]).deviceId}
+  stream2=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id2?{exact:id2}:undefined,width:{ideal:1280},height:{ideal:720}}});
   $('#vid2').srcObject=stream2;await $('#vid2').play();$('#stage2').hidden=false;$('#stages').classList.add('split');document.querySelector('.an').classList.add('split');$('#b2Cam').disabled=true;
   const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),cur=stream2.getVideoTracks()[0].getSettings().deviceId;
   $('#cam2Sel').innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||'攝影機 '+(i+1))+'</option>').join('');if(cur)$('#cam2Sel').value=cur;
