@@ -1,0 +1,31 @@
+name: 意見回饋／問題回報
+description: 回報錯誤、量測數字怪怪的、或想要的新功能
+title: "[回饋] "
+labels: ["feedback"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 類型
+      options:
+        - 錯誤／壞掉了
+        - 量測結果看起來不對
+        - 功能建議
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 發生了什麼？
+      description: 你做了哪些步驟、看到什麼、原本預期什麼。可以直接把截圖貼進來。
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 使用環境（自動帶入，可修改）
+      description: 不要貼上姓名、身高體重等個人資料，這裡是公開的。
+  - type: markdown
+    attributes:
+      value: "這裡是公開頁面，請勿貼上個人資料。維護者會定期查看，合理的問題會直接修正並在這裡回覆。"

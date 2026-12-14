@@ -135,6 +135,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <option value="tri">鐵人三項</option>
     <option value="mtb">登山車／礫石</option>
    </select>
+   <button id="bFb2" class="noprint" style="background:#fff;color:var(--red);border-color:#fff">意見回饋</button>
   </div>
  </div>
  <nav id="nav">
@@ -287,6 +288,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <button id="bPrint" class="pri">列印／存成 PDF</button>
   <button id="bCopy">複製文字摘要</button>
   <button id="bJson">下載原始數據</button>
+  <button id="bFb">意見回饋</button>
   <button id="bSave">儲存到紀錄</button>
   <input id="stName" placeholder="工作室名稱" aria-label="工作室名稱" style="width:11em">
   <input id="stFitter" placeholder="Fitter" aria-label="Fitter 名稱" style="width:8em">
@@ -822,6 +824,11 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
+const APPV='2026.12.14';
+function feedbackUrl(){const ua=navigator.userAgent,br=(ua.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||[''])[0],os=(ua.match(/Windows NT [\d.]+|Mac OS X [\d_]+|Android [\d.]+|iPhone OS [\d_]+|Linux/)||[''])[0];
+ const env=['版本：'+APPV,'瀏覽器：'+br+'（'+os+'）','模式：'+(S.mode==='guide'?'Self-fit':'專業 fitter')+'・'+(DISC[S.disc]||''),'標記：'+(S.mk==='green'?'螢光綠貼紙':'AI'),'攝影機：'+(equipTxt(S.equip)||'未記錄'),'感測器：'+(Object.values(SEN.devs||{}).join('、')||'無')].join('\n');
+ return 'https://github.com/arda1026/bikefit/issues/new?template=feedback.yml&env='+encodeURIComponent(env)}
+['#bFb','#bFb2'].forEach(x=>$(x).addEventListener('click',()=>window.open(feedbackUrl(),'_blank','noopener')));
 $('#bJson').addEventListener('click',()=>{const a=S.analysis;if(!a||a.sample){$('#repSt').textContent='請先完成一次分析。';return}const d={app:'bikefit',exported:stamp(),disc:S.disc,mode:S.mode,rider:S.rider,bike:S.bike,analysis:a,recommend:recommend().out,front:a.front?frontRecs(a.front):null};const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='bikefit-'+(a.ts||today()).replace(/[: ]/g,'-')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#repSt').textContent='已下載原始數據檔。'});
 $('#bPrint').addEventListener('click',()=>{try{window.print()}catch(e){}setTimeout(()=>$('#repSt').textContent='若沒有跳出列印視窗，代表此環境不允許列印，請用本機版或「複製文字摘要」。',800)});
 function textSummary(){
