@@ -490,7 +490,7 @@ async function loadModel(){
 const BUILTIN=/integrated|built-?in|internal|facetime|front|user facing|前置|內建|ir camera/i;
 async function pickCam(){
  try{let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
-  if(ds.length>1&&!ds.some(d=>d.label)){const t=await navigator.mediaDevices.getUserMedia({video:true});t.getTracks().forEach(x=>x.stop());ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}
+  if(!ds.some(d=>d.label)){const t=await navigator.mediaDevices.getUserMedia({video:true});t.getTracks().forEach(x=>x.stop());ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}
   const ext=ds.filter(d=>!BUILTIN.test(d.label));const c=ext.length?ext[ext.length-1]:ds[ds.length-1];return c?c.deviceId:'';
  }catch(e){return ''}
 }
@@ -500,12 +500,11 @@ async function startCam(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showMsg('無法使用攝影機','這個頁面所在的環境不允許開啟鏡頭（例如嵌在 Claude 裡的預覽）。請用本機版（在 Chrome 或 Edge 開啟 index.html），或改用「上傳側拍影片」。');return}
  try{
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  let id=$('#camSel').value||S.camId||'';
+  let id=camManual?$('#camSel').value:(S.camManual&&S.camId)||'';
   if(!id)id=await pickCam();
   const gum=i=>navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:i?{exact:i}:undefined,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
-  try{stream=await gum(id)}catch(e){if(e.name==='OverconstrainedError'||e.name==='NotFoundError'){S.camId='';id=await pickCam();stream=await gum(id)}else throw e}
+  try{stream=await gum(id)}catch(e){if(e.name==='OverconstrainedError'||e.name==='NotFoundError'){S.camId='';S.camManual=false;id=await pickCam();stream=await gum(id)}else throw e}
   if(vid.src){URL.revokeObjectURL(vid.src);vid.removeAttribute('src')}
-  {const cid=stream.getVideoTracks()[0].getSettings().deviceId;if(cid&&cid!==S.camId){S.camId=cid;save()}}
   vid.srcObject=stream;srcKind='cam';await vid.play();$('#bCam').textContent='關閉攝影機';
   hideMsg();$('#bRec').disabled=false;$('#bFull').disabled=true;$('#bPlay').disabled=false;$('#seek').disabled=true;
   listCams();await loadModel();start();
@@ -518,7 +517,8 @@ function stopCam(){if(rec)stopRec(true);if(edit)endEdit();if(stream){stream.getT
  $('#bCam').textContent='開啟攝影機';['#bRec','#bPlay','#bEdit','#bLevel'].forEach(x=>$(x).disabled=true);if(lv)lvEnd();$('#mkSt').textContent='';
  cx.clearRect(0,0,cv.width,cv.height);showMsg('攝影機已關閉','按「開啟攝影機」重新開始，或上傳側拍影片。');setSt('攝影機已關閉。')}
 $('#bCam').addEventListener('click',()=>{if(srcKind==='cam'&&stream)stopCam();else startCam()});
-$('#camSel').addEventListener('change',()=>{if(srcKind==='cam')startCam()});
+let camManual=false;
+$('#camSel').addEventListener('change',e=>{camManual=true;S.camId=e.target.value;S.camManual=!!e.target.value;save();if(srcKind==='cam')startCam()});
 $('#fVid').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;stopRec(false);
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('#bCam').textContent='開啟攝影機'}
