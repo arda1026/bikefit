@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bike fitting 工作台</title>
+<meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，可暫停畫面手動拖曳關節點校正，類似專業動態 fitting 系統。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f3,#111316);--card:light-dark(#fff,#1a1d22);--ink:light-dark(#15171b,#eceef1);--mut:light-dark(#5b626d,#9ca5b0);--line:light-dark(#e1e2e5,#2c3139);--red:#e1262d;--redink:light-dark(#c81e25,#ff6a6f);--ok:light-dark(#1d5fd1,#7aa8ff);--warn:light-dark(#b86e00,#f0a63a);--bad:light-dark(#d01f28,#ff6b6b);--soft:light-dark(#f0f1f3,#22262c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.1;margin:0}
+.scroll{overflow-x:auto}
+header{background:var(--red);color:#fff}
+.hin{max-width:1240px;margin:auto;padding:18px 16px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,4.5vw,46px);font-weight:700}
+header p{margin:2px 0 0;opacity:.9;font-size:15px}
+.hctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hctl label{font-size:14px;opacity:.95}
+header select{background:#fff;color:#15171b;border:0}
+nav{max-width:1240px;margin:auto;padding:12px 16px 0;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;opacity:.85;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+section{display:none}section.on{display:block}
+button,.btn,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.rec{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+select,input,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px}
+textarea{width:100%;min-height:100px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.an{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.an{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage{position:relative;background:#0c0d10;border-radius:14px;overflow:hidden;margin:10px 0;min-height:300px;display:grid;place-items:center}
+.stage canvas{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#e8e9ec;text-align:center;font-size:16px}
+#msg b{display:block;font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:28px;margin-bottom:6px;color:#fff}
+#vid{display:none}
+.st{font-size:14px;color:var(--mut)}
+#seek{flex:1 1 160px;padding:0}
+.mlist{display:grid;gap:10px}
+.m{border-bottom:1px solid var(--line);padding-bottom:10px}
+.m:last-child{border:0}
+.mh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mn{font-size:14px;color:var(--mut)}
+.mv{font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:700;line-height:1}
+.mv small{font-size:16px;font-weight:500;color:var(--mut)}
+.rg{position:relative;height:8px;background:var(--soft);border-radius:4px;margin:8px 0 4px}
+.rg i{position:absolute;top:0;bottom:0;background:light-dark(#cfe0ff,#24406e);border-radius:4px}
+.rg b{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.ms{font-size:13px;display:flex;justify-content:space-between;gap:8px;color:var(--mut)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--mut);font-weight:600}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.tips div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:15px}
+.tips h3{font-size:20px;margin-bottom:4px}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:16px;align-items:start}@media(max-width:900px){.cl{grid-template-columns:minmax(0,1fr)}}
+.citem{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.citem.cur b{color:var(--redink)}.citem small{display:block;color:var(--mut);font-size:13px}
+#editBar{display:none;margin-top:8px;padding:12px;border-radius:12px;background:var(--soft)}#editBar.on{display:block}
+.gck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}.gck input{width:22px;height:22px;min-height:0}
+.gq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.gq label{display:grid;gap:4px;font-size:15px}
+.gbig{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:26px;font-weight:700;line-height:1.2}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.grp h3{font-size:20px;margin:14px 0 6px;color:var(--redink)}
+.fr{display:grid;grid-template-columns:2.2em minmax(0,1fr) 7.5em;gap:8px;align-items:center;padding:3px 0}
+.fr .k{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:14px}
+.fr label{font-size:15px}
+.fr input{width:100%;text-align:right}
+.fr2{grid-template-columns:minmax(0,1fr) 7.5em}
+svg text{font-family:Barlow,sans-serif}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.out div{background:var(--soft);border-radius:12px;padding:12px}
+.out .v{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;line-height:1.1}
+.out .n{font-size:14px;color:var(--mut)}
+.out .c{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.rep{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;max-width:960px}
+.rep h2{font-size:34px;color:var(--redink);font-weight:500}
+.rep h3{font-size:22px;color:var(--redink);margin:22px 0 8px}
+.rhead{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1.5px solid var(--red);border-radius:12px;overflow:hidden;margin-top:12px}
+.rhead div{padding:8px 12px;border-right:1px solid var(--line)}
+.rhead span{display:block;font-size:12px;color:var(--redink)}
+.rhead strong{font-size:18px}
+.snaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.snaps figure{margin:0;background:#0c0d10;border-radius:10px;overflow:hidden}
+.snaps img{display:block;width:100%}
+.snaps figcaption{font-size:13px;color:#ddd;padding:6px 10px}
+.recs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.recs li{border-left:4px solid var(--red);padding:6px 12px;background:var(--soft);border-radius:0 10px 10px 0}
+.recs li.good{border-color:var(--ok)}
+.recs b{display:block}
+.recs p{margin:2px 0;font-size:15px}
+.note{font-size:13px;color:var(--mut)}
+.chg{font-weight:700}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0}section{display:none!important}#v-report{display:block!important}.rep{border:0;padding:0;max-width:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="hin">
+  <div><h1>Bike fitting 工作台</h1><p>側拍 AI 姿勢分析 · 單車尺寸 · 身材推算 · Fit 報告</p></div>
+  <div class="hctl">
+   <label for="mode">模式</label>
+   <select id="mode"><option value="pro">專業 fitter</option><option value="guide">Self-fit 引導</option></select>
+   <label for="disc">騎乘項目</label>
+   <select id="disc">
+    <option value="race">公路・競賽</option>
+    <option value="endu">公路・耐力／休閒</option>
+    <option value="tt">TT／鐵人三項</option>
+    <option value="mtb">登山車／礫石</option>
+   </select>
+  </div>
+ </div>
+ <nav id="nav">
+  <a href="#analyze" data-v="analyze">1 動態分析</a>
+  <a href="#bike" data-v="bike">2 單車尺寸</a>
+  <a href="#body" data-v="body">3 騎士身材</a>
+  <a href="#report" data-v="report">4 Fit 報告</a>
+  <a href="#history" data-v="history">5 客戶與紀錄</a>
+ </nav>
+</header>
+<main>
+
+<section id="v-analyze">
+ <div class="card" id="guide" style="display:none;margin-bottom:16px;border:2px solid var(--red)">
+  <div class="mh"><h2 style="font-size:28px">Self-fit 引導</h2><span class="tag" id="gTag"></span></div>
+  <div id="gBody" style="margin-top:8px"></div>
+  <div class="bar" style="margin-top:12px"><button id="gPrev">上一步</button><button id="gNext" class="pri">下一步</button></div>
+ </div>
+ <div class="an">
+  <div>
+   <div class="bar">
+    <button id="bCam" class="pri">開啟攝影機</button>
+    <select id="camSel" aria-label="選擇攝影機"><option value="">預設攝影機</option></select>
+    <label class="btn" for="fVid">上傳側拍影片</label>
+    <input type="file" id="fVid" accept="video/*" hidden>
+    <select id="side" aria-label="分析側">
+     <option value="auto">自動判斷靠鏡頭側</option>
+     <option value="L">左側靠鏡頭</option>
+     <option value="R">右側靠鏡頭</option>
+    </select>
+   </div>
+   <div class="stage" id="stage">
+    <canvas id="cv" width="1280" height="720"></canvas>
+    <video id="vid" playsinline muted></video>
+    <div id="msg"><div><b>開始一次動態 fitting</b>開啟攝影機做即時分析，或上傳一段側拍踩踏影片（10–30 秒、穩定踏頻）。<br>AI 會自動找出下死點、上死點與 3 點鐘位置。</div></div>
+   </div>
+   <div class="bar">
+    <button id="bRec" class="rec" disabled>開始記錄</button>
+    <button id="bFull" disabled>分析整段影片</button>
+    <button id="bPlay" disabled>播放</button>
+    <select id="rate" aria-label="播放速度"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select>
+    <input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="影片位置">
+    <button id="bEdit" disabled>手動校正</button>
+   </div>
+   <div id="editBar">
+    <div class="note" style="margin-bottom:8px">拖曳畫面上的白色關節點到正確位置（可用骨盆大轉子、膝蓋外側、外踝等骨性標記）。角度會即時更新，再把這個畫面設為對應位置。</div>
+    <div class="bar">
+     <button data-set="bdc">設為下死點</button>
+     <button data-set="tdc">設為上死點</button>
+     <button data-set="kops">設為 3 點鐘（KOPS）</button>
+     <button data-set="upper">設為上半身姿勢</button>
+     <button id="bEditDone" class="rec">完成</button>
+    </div>
+    <div class="st" id="editSt" style="margin-top:6px"></div>
+   </div>
+   <p class="st" id="status">AI 模型尚未載入，開啟影像時會自動載入（第一次約 20 MB）。</p>
+  </div>
+  <aside class="card">
+   <div class="mh"><h2 style="font-size:26px">踩踏量測</h2><span class="tag" id="mtag">尚無資料</span></div>
+   <p class="note" id="mnote" style="margin:4px 0 12px"></p>
+   <div class="mlist" id="metrics"></div>
+  </aside>
+ </div>
+ <div class="tips">
+  <div><h3>架設攝影機</h3>鏡頭放在騎士正側面、與五通（BB）同高，距離 2.5–4 公尺，畫面要拍到整台車與騎士。鏡頭要與車身垂直，不要俯拍或斜拍。</div>
+  <div><h3>騎士準備</h3>穿貼身車衣褲，手放在最常握的位置（公路車通常握變把），用平常的踏頻與力道踩 1–2 分鐘熱身後再記錄。</div>
+  <div><h3>記錄長度</h3>至少 10 圈，建議 20 秒以上。結果取每一圈的中位數，「圈數」與「一致性」越好代表數據越可靠。</div>
+  <div><h3>尺寸換算</h3>KOPS 與調整毫米數用曲柄長度換算比例尺，請先在「單車尺寸」確認曲柄長度（目前 <span id="crankEcho">170</span> mm）。</div>
+ </div>
+</section>
+
+<section id="v-bike">
+ <div class="two">
+  <div class="card">
+   <h2 style="font-size:28px">單車尺寸（目前設定）</h2>
+   <p class="note">代號沿用 3D 動態量測報告的 A–U 標示，單位 mm。分析後的建議值會在 Fit 報告中列出。</p>
+   <svg id="bikeSvg" viewBox="0 0 600 400" role="img" aria-label="單車尺寸示意圖"></svg>
+  </div>
+  <div class="card" id="bikeForm"></div>
+ </div>
+</section>
+
+<section id="v-body">
+ <div class="two">
+  <div class="card">
+   <h2 style="font-size:28px">騎士資料與身材量測</h2>
+   <p class="note">赤腳、背靠牆量測，單位 cm。跨高用書本或水平尺頂住胯下量到地面。</p>
+   <div id="riderForm"></div>
+  </div>
+  <div>
+   <div class="card">
+    <h2 style="font-size:26px">起始尺寸推算</h2>
+    <p class="note">公式只是起點，最後以動態分析的關節角度為準。</p>
+    <div class="out" id="bodyOut"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="v-report">
+ <div class="bar noprint" style="margin-bottom:12px">
+  <button id="bPrint" class="pri">列印／存成 PDF</button>
+  <button id="bCopy">複製文字摘要</button>
+  <button id="bSave">儲存到紀錄</button>
+  <input id="stName" placeholder="工作室名稱" aria-label="工作室名稱" style="width:11em">
+  <input id="stFitter" placeholder="Fitter" aria-label="Fitter 名稱" style="width:8em">
+  <span class="st" id="repSt"></span>
+ </div>
+ <div class="rep" id="rep"></div>
+</section>
+
+<section id="v-history">
+ <div class="cl">
+  <div class="card">
+   <h2 style="font-size:28px">客戶</h2>
+   <p class="note">目前客戶：<b id="curClient"></b>。切換客戶會一起切換身材、單車尺寸與備註。</p>
+   <div class="bar"><input id="newClient" placeholder="新客戶姓名" aria-label="新客戶姓名" style="flex:1 1 140px"><button id="bAddClient" class="pri">新增客戶</button></div>
+   <div id="clients" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+   <h2 style="font-size:28px">Fit 紀錄比較</h2>
+   <p class="note">每次調整後重新分析並在報告頁「儲存到紀錄」，就能比較前後差異。資料只存在這台電腦的瀏覽器中。</p>
+   <label class="note" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="allRec" style="min-height:0;width:20px;height:20px"> 顯示所有客戶的紀錄</label>
+   <div class="scroll" id="hist"></div>
+  </div>
+ </div>
+</section>
+
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r0=v=>Number.isFinite(v)?Math.round(v):'–';
+const r1=v=>Number.isFinite(v)?(Math.round(v*10)/10).toFixed(1):'–';
+const sgn=v=>v>0?'+'+v:''+v;
+const median=a=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return NaN;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const sd=a=>{a=a.filter(Number.isFinite);if(a.length<2)return NaN;const m=a.reduce((s,x)=>s+x,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const DEG=180/Math.PI;
+
+/* ---------- reference data ---------- */
+const DISC={race:'公路・競賽',endu:'公路・耐力／休閒',tt:'TT／鐵人三項',mtb:'登山車／礫石'};
+const RANGES={
+ race:{kneeExt:[140,150],kneeFlex:[65,80],hipMin:[45,60],torso:[30,42],shoulder:[80,95],elbow:[145,165],ankRom:[15,30],kops:[-15,15]},
+ endu:{kneeExt:[140,150],kneeFlex:[65,80],hipMin:[50,65],torso:[42,55],shoulder:[78,92],elbow:[145,165],ankRom:[15,30],kops:[-15,15]},
+ tt:{kneeExt:[140,150],kneeFlex:[65,80],hipMin:[42,55],torso:[10,25],shoulder:[80,100],elbow:[85,110],ankRom:[15,30],kops:[0,40]},
+ mtb:{kneeExt:[138,148],kneeFlex:[65,80],hipMin:[52,70],torso:[45,60],shoulder:[70,90],elbow:[145,165],ankRom:[15,30],kops:[-20,10]}
+};
+const MET=[
+ {k:'kneeExt',n:'膝角・下死點（最大伸展）',u:'°',lo:'膝蓋太彎，坐墊可能偏低',hi:'腿伸太直，坐墊可能偏高'},
+ {k:'kneeFlex',n:'膝角・上死點（最小屈曲）',u:'°',lo:'膝蓋太擠，坐墊偏低或曲柄偏長',hi:'上死點偏開'},
+ {k:'hipMin',n:'髖角・最小（上死點閉合）',u:'°',lo:'髖部太閉合，容易壓迫、出力受限',hi:'髖角開，姿勢偏直立'},
+ {k:'torso',n:'軀幹角（對水平）',u:'°',lo:'姿勢太低，把手可能太低或太遠',hi:'姿勢太高，把手可能太高或太近'},
+ {k:'shoulder',n:'肩角（軀幹–上臂）',u:'°',lo:'手臂太收，reach 偏短',hi:'手臂前伸過多，reach 偏長'},
+ {k:'elbow',n:'肘角',u:'°',lo:'手肘彎太多，reach 偏短',hi:'手臂太直，reach 偏長或把手太低'},
+ {k:'ankRom',n:'踝關節活動範圍',u:'°',lo:'腳踝很少動作',hi:'腳踝動作過大，可能在補償坐墊高度'},
+ {k:'kops',n:'KOPS：膝蓋相對踏板軸（3 點鐘）',u:'mm',lo:'膝蓋在踏板軸後方',hi:'膝蓋在踏板軸前方'},
+ {k:'cad',n:'踏頻',u:'rpm'}
+];
+const BIKE=[
+ {g:'車架與曲柄',f:[['N','有效座管角度','°'],['A','車架 Reach',''],['B','車架 Stack',''],['U','曲柄長度','']]},
+ {g:'坐墊',f:[['C','坐墊高度（BB 至坐墊）',''],['G','坐墊後移',''],['F','坐墊參考點後移',''],['M','坐墊角度（正值＝上仰）','°'],['H','踏板至坐墊最大距離（C＋曲柄）','auto'],['I','坐墊參考點至龍頭距離','']]},
+ {g:'把手',f:[['R','把手 Reach（自坐墊）',''],['E','把手 Drop（坐墊高於把手）',''],['K','把手直線距離（自坐墊鼻）',''],['S','把手 Reach（自 BB）',''],['T','把手 Stack（自 BB）','']]},
+ {g:'握把',f:[['L','把手寬度',''],['P','握把 Reach（自 BB）',''],['Q','握把 Reach（自坐墊）',''],['J','握把直線距離（自坐墊中心）',''],['D','握把 Drop',''],['O','握把 Reach（自把手）','']]}
+];
+const BIKELBL={};BIKE.forEach(g=>g.f.forEach(f=>BIKELBL[f[0]]=f[1]));
+const RIDER=[['name','姓名','text'],['date','量測日期','date'],['height','身高','cm'],['weight','體重','kg'],['inseam','跨高（胯下到地面）','cm'],['torso','軀幹長（胸骨上緣到胯下）','cm'],['arm','手臂長（肩峰到握拳中心）','cm'],['shoulder','肩寬（左右肩峰）','cm'],['sit','坐骨寬','cm'],['foot','腳長','cm']];
+
+/* ---------- state ---------- */
+const DEF={disc:'race',rider:{date:today()},bike:{N:null,U:172.5},flex:'mid',notes:'',analysis:null};
+let S;
+try{S=JSON.parse(localStorage.getItem('bf.state'))||null}catch(e){S=null}
+if(!S){S=structuredClone(DEF);S.analysis={sample:true,date:today(),src:'範例',n:18,kneeExt:152.4,kneeFlex:69.8,hipMin:47.9,torso:37.6,shoulder:88.2,elbow:158.1,ankRom:24.3,kops:8,cad:88,consist:2.1,thigh:452,shank:438,ua:300,fa:265,trunk:560}}
+S.bike.H=(+S.bike.C||0)+(+S.bike.U||0);
+let snaps={};
+const getCl=()=>{try{return JSON.parse(localStorage.getItem('bf.clients'))||[]}catch(e){return[]}};
+const putCl=c=>{try{localStorage.setItem('bf.clients',JSON.stringify(c))}catch(e){}};
+function syncClient(){if(!S.clientId)S.clientId='c'+Date.now();const c=getCl(),e={id:S.clientId,name:S.rider.name||'未命名客戶',rider:S.rider,bike:S.bike,flex:S.flex,notes:S.notes,disc:S.disc,upd:Date.now()},i=c.findIndex(x=>x.id===e.id);if(i>=0)c[i]=e;else c.push(e);putCl(c)}
+const save=()=>{try{syncClient();localStorage.setItem('bf.state',JSON.stringify(S))}catch(e){}};
+if(!S.studio)S.studio={};
+
+/* ---------- routing ---------- */
+const VIEWS=['analyze','bike','body','report','history'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'analyze';
+ VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);$('#nav a[data-v='+x+']').classList.toggle('on',x===v)});
+ if(v==='report')renderReport();if(v==='history')renderHist();if(v==='body')renderBodyOut();}
+addEventListener('hashchange',route);
+
+$('#disc').value=S.disc;
+$('#disc').addEventListener('change',e=>{S.disc=e.target.value;save();renderMetrics(currentData(),!S.analysis);renderBodyOut()});
+
+/* ---------- bike form + diagram ---------- */
+function renderBikeForm(){
+ $('#bikeForm').innerHTML=BIKE.map(g=>'<div class="grp"><h3>'+g.g+'</h3>'+g.f.map(f=>'<div class="fr"><span class="k">'+f[0]+'</span><label for="b_'+f[0]+'">'+f[1]+(f[2]==='°'?'（°）':'')+'</label><input id="b_'+f[0]+'" data-k="'+f[0]+'" type="number" step="0.5" inputmode="decimal" '+(f[2]==='auto'?'readonly':'')+' value="'+esc(S.bike[f[0]]??'')+'"></div>').join('')+'</div>').join('');
+}
+$('#bikeForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.bike[k]=e.target.value===''?null:+e.target.value;S.bike.H=(+S.bike.C||0)+(+S.bike.U||0);$('#b_H').value=S.bike.H;$('#crankEcho').textContent=S.bike.U??'–';save()});
+function drawBike(){
+ const k=0.3,BB=[300,300],a=76/DEG;
+ const sad=[BB[0]-703*k*Math.cos(a),BB[1]-703*k*Math.sin(a)];
+ const bar=[BB[0]+461*k,BB[1]-621*k];
+ const ra=[177,279],fa=[474,279];
+ const L=(p,q,c,w,d)=>'<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+(c||'currentColor')+'" stroke-width="'+(w||6)+'" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';
+ const dim=(p,q,lab,lp)=>L(p,q,'var(--ink)',1.5)+'<circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="11" fill="var(--red)"/><text x="'+lp[0]+'" y="'+(lp[1]+4.5)+'" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">'+lab+'</text>';
+ const st=[259,135];
+ let s='<g style="color:light-dark(#c4c7cc,#4a5059)">';
+ s+='<circle cx="'+ra[0]+'" cy="'+ra[1]+'" r="100" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="'+fa[0]+'" cy="'+fa[1]+'" r="100" fill="none" stroke="currentColor" stroke-width="7"/>';
+ s+=L(BB,st)+L(st,[425,128])+L(BB,[437,168])+L([425,128],[437,168],null,9)+L([437,168],fa)+L(BB,ra)+L(st,ra)+L(st,[sad[0]+3,sad[1]+10],null,4);
+ s+=L([425,128],bar,null,5)+'<path d="M'+bar[0]+' '+bar[1]+' h28 q12 0 12 14 v22 q0 10 -12 10 h-8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>';
+ s+='<path d="M'+(sad[0]-30)+' '+(sad[1]-3)+' q30 -6 66 2 q-30 6 -66 4z" fill="currentColor"/>';
+ s+=L(BB,[322,346],null,5)+'<rect x="314" y="344" width="18" height="5" rx="2" fill="currentColor"/>';
+ s+='</g>';
+ const dd='3 3';
+ s+=L([sad[0],sad[1]],[sad[0],18],'var(--mut)',1,dd)+L([BB[0],BB[1]],[BB[0],18],'var(--mut)',1,dd)+L([bar[0],bar[1]],[bar[0],18],'var(--mut)',1,dd)+L([283,92],[283,60],'var(--mut)',1,dd);
+ s+=dim([sad[0],26],[bar[0],26],'R',[(sad[0]+bar[0])/2,26])+dim([BB[0],44],[bar[0],44],'S',[(BB[0]+bar[0])/2+20,44])+dim([sad[0],62],[BB[0],62],'F',[sad[0]+25,62])+dim([283,78],[BB[0],78],'G',[316,78]);
+ s+=L([sad[0],sad[1]],[560,sad[1]],'var(--mut)',1,dd)+L([bar[0],bar[1]],[560,bar[1]],'var(--mut)',1,dd)+L(BB,[580,BB[1]],'var(--mut)',1,dd);
+ s+=dim([548,sad[1]],[548,bar[1]],'E',[530,(sad[1]+bar[1])/2+2])+dim([572,bar[1]],[572,BB[1]],'T',[572,210]);
+ s+=dim(BB,[sad[0],sad[1]],'C',[262,200])+'<path d="M'+(BB[0]-46)+' '+BB[1]+' A46 46 0 0 1 '+(BB[0]-46*Math.cos(a))+' '+(BB[1]-46*Math.sin(a))+'" fill="none" stroke="var(--red)" stroke-width="2"/><text x="'+(BB[0]-60)+'" y="'+(BB[1]-16)+'" fill="var(--redink)" font-size="14" font-weight="700">N</text>';
+ s+='<circle cx="350" cy="352" r="11" fill="var(--red)"/><text x="350" y="356.5" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">U</text>';
+ $('#bikeSvg').innerHTML=s;
+}
+
+/* ---------- rider form + body formulas ---------- */
+function renderRider(){
+ $('#riderForm').innerHTML=RIDER.map(r=>'<div class="fr fr2"><label for="r_'+r[0]+'">'+r[1]+(r[2]==='cm'||r[2]==='kg'?'（'+r[2]+'）':'')+'</label><input id="r_'+r[0]+'" data-k="'+r[0]+'" type="'+(r[2]==='text'?'text':r[2]==='date'?'date':'number')+'" step="0.1" '+(r[2]==='text'||r[2]==='date'?'':'inputmode="decimal"')+' value="'+esc(S.rider[r[0]]??'')+'"></div>').join('')+
+ '<div class="fr fr2"><label for="r_flex">柔軟度（坐姿體前彎）</label><select id="r_flex"><option value="low">差：碰不到腳尖</option><option value="mid">普通：剛好碰到</option><option value="high">好：手掌可貼地</option></select></div>'+
+ '<label for="r_notes" style="display:block;margin-top:10px;font-size:15px">傷痛、騎乘目標、鞋與卡踏備註</label><textarea id="r_notes">'+esc(S.notes)+'</textarea>';
+ $('#r_flex').value=S.flex;
+}
+$('#riderForm').addEventListener('input',e=>{const t=e.target;if(t.id==='r_flex')S.flex=t.value;else if(t.id==='r_notes')S.notes=t.value;else if(t.dataset.k){S.rider[t.dataset.k]=t.type==='number'?(t.value===''?null:+t.value):t.value}save();renderBodyOut()});
+function crankFor(i){if(!i)return null;return i<74?'165':i<78?'165–167.5':i<82?'167.5–170':i<86?'170–172.5':i<90?'172.5':'172.5–175'}
+function bodyCalc(){
+ const R=S.rider,U=+S.bike.U||170,o=[];
+ if(R.inseam){
+  const lem=R.inseam*8.83,ham=R.inseam*10.9-U;
+  o.push({n:'坐墊高度・LeMond（跨高×0.883）',v:Math.round(lem)+' mm',c:'BB 中心到坐墊頂。目前 '+(S.bike.C??'–')+' mm（差 '+(S.bike.C?sgn(Math.round(S.bike.C-lem)):'–')+'）',k:'lem',x:lem});
+  o.push({n:'坐墊高度・Hamley 109%',v:Math.round(ham)+' mm',c:'跨高×1.09 為踏板到坐墊，再扣曲柄 '+U+' mm 換成 BB 到坐墊'});
+  o.push({n:'坐墊高度・Holmes',v:'膝屈 25–35°',c:'即下死點膝角 145–155°，用動態分析驗證'});
+  o.push({n:'車架尺寸（中心到頂）',v:Math.round(R.inseam*0.665)+' cm',c:'LeMond：跨高×0.665'});
+  o.push({n:'建議曲柄長度',v:crankFor(R.inseam)+' mm',c:'依跨高的傳統參考；髖角太閉合時可再縮短'});
+ }
+ if(R.torso&&R.arm)o.push({n:'上管＋龍頭（LeMond）',v:Math.round(((R.torso+R.arm)/2+4)*10)+' mm',c:'(軀幹＋手臂)÷2＋4 cm，屬傳統水平上管概念'});
+ if(R.shoulder)o.push({n:'把手寬度',v:Math.round(R.shoulder*10)+' mm',c:'約等於肩峰寬，目前 '+(S.bike.L??'–')+' mm（中到中）'});
+ if(R.sit)o.push({n:'坐墊寬度',v:Math.round(R.sit*10+20)+'–'+Math.round(R.sit*10+30)+' mm',c:'坐骨寬＋20–30 mm；姿勢越前傾可越窄'});
+ const drop={low:[0,30],mid:[30,60],high:[60,100]}[S.flex];
+ if(S.disc!=='mtb')o.push({n:'坐墊與把手落差',v:drop[0]+'–'+drop[1]+' mm',c:'依柔軟度的起始值，目前 Drop E＝'+(S.bike.E??'–')+' mm'});
+ if(R.foot)o.push({n:'卡踏位置',v:S.disc==='tt'?'較後置':'腳掌球下',c:'第一蹠骨球位於踏板軸正上方或略前'+(S.disc==='tt'?'；TT 常把卡踏後移以減輕小腿負擔':'')});
+ return o;
+}
+function renderBodyOut(){const o=bodyCalc();$('#bodyOut').innerHTML=o.length?o.map(x=>'<div><div class="n">'+esc(x.n)+'</div><div class="v">'+esc(x.v)+'</div><div class="c">'+esc(x.c)+'</div></div>').join(''):'<p class="note">輸入跨高、軀幹、手臂、肩寬後，這裡會顯示起始尺寸。</p>'}
+
+/* ---------- metrics panel ---------- */
+let live={};
+function currentData(){return S.analysis||null}
+function status(k,v){const r=RANGES[S.disc][k];if(!r||!Number.isFinite(v))return null;const m=k==='kops'?5:3;if(v>=r[0]&&v<=r[1])return['ok','範圍內'];if(v>=r[0]-m&&v<=r[1]+m)return['warn',k==='kops'?(v<r[0]?'略後':'略前'):(v<r[0]?'略低':'略高')];return['bad',k==='kops'?(v<r[0]?'偏後':'偏前'):(v<r[0]?'偏低':'偏高')]}
+function renderMetrics(d,isLive){
+ const src=isLive?live:(d||{});
+ const tag=$('#mtag'),note=$('#mnote');
+ if(isLive&&live.knee!=null){tag.textContent='即時';note.textContent='目前畫面的瞬時角度。按「開始記錄」逐圈統計下死點、上死點與 KOPS。'}
+ else if(d&&d.sample){tag.textContent='範例數據';note.textContent='這是示範用的範例數據，完成第一次記錄後就會取代。'}
+ else if(d){tag.textContent=d.n?d.n+' 圈':'手動標點';note.textContent=(d.date||'')+'・'+(d.src||'')+(d.n?'・下死點膝角一致性 ±'+r1(d.consist)+'°'+(d.n<8?'・圈數偏少，建議記錄 10 圈以上':''):'')+(d.manual&&d.manual.length?'・手動校正：'+d.manual.join('、'):'')}
+ else{tag.textContent='尚無資料';note.textContent=''}
+ const list=isLive?[['knee','膝角（即時）'],['hip','髖角（即時）'],['torso','軀幹角'],['shoulder','肩角'],['elbow','肘角']].map(x=>({k:x[0],n:x[1],u:'°',rk:x[0]==='knee'||x[0]==='hip'?null:x[0]})):MET.map(m=>({...m,rk:m.k}));
+ $('#metrics').innerHTML=list.map(m=>{
+  const v=src[m.k],r=m.rk?RANGES[S.disc][m.rk]:null,stt=m.rk?status(m.rk,v):null;
+  let bar='';
+  if(r){const w=r[1]-r[0],lo=r[0]-w,hi=r[1]+w,p=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));bar='<div class="rg"><i style="left:'+p(r[0])+'%;width:'+(p(r[1])-p(r[0]))+'%"></i>'+(Number.isFinite(v)?'<b style="left:'+p(v)+'%"></b>':'')+'</div><div class="ms"><span>建議 '+r[0]+'–'+r[1]+m.u+'</span><span class="'+(stt?stt[0]:'')+'">'+(stt?stt[1]+(stt[0]!=='ok'&&m.lo?'：'+(v<r[0]?m.lo:m.hi):''):'')+'</span></div>'}
+  return '<div class="m"><div class="mh"><span class="mn">'+m.n+'</span><span class="mv">'+(m.k==='kops'||m.k==='cad'?r0(v):r1(v))+'<small>'+m.u+'</small></span></div>'+bar+'</div>'}).join('');
+}
+
+/* ---------- pose engine ---------- */
+const VER='0.10.34';
+const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER+'/';
+const MODEL_CDN='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task';
+const vid=$('#vid'),cv=$('#cv'),cx=cv.getContext('2d');
+let lmk=null,loading=null,srcKind=null,stream=null,lastT=-1,running=false;
+const setSt=t=>$('#status').textContent=t;
+async function loadModel(){
+ if(lmk)return lmk;if(loading)return loading;
+ loading=(async()=>{
+  setSt('AI 模型載入中…');
+  const tries=location.protocol==='file:'?[[CDN,CDN+'wasm',MODEL_CDN]]:[[new URL('mp/',location.href).href,new URL('mp',location.href).href,new URL('mp/pose_landmarker_full.b64.txt',location.href).href],[CDN,CDN+'wasm',MODEL_CDN]];
+  let err;
+  for(const [b,w,m] of tries){
+   try{
+    const V=await import(b+'vision_bundle.mjs');
+    const fs=await V.FilesetResolver.forVisionTasks(w);
+    let mb=null;
+    if(m.endsWith('.b64.txt')){const r=await fetch(m);if(!r.ok)throw new Error('model '+r.status);const t=(await r.text()).trim();const bin=atob(t);mb=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)mb[i]=bin.charCodeAt(i)}
+    const opt=d=>({baseOptions:mb?{modelAssetBuffer:mb,delegate:d}:{modelAssetPath:m,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+    try{lmk=await V.PoseLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){lmk=await V.PoseLandmarker.createFromOptions(fs,opt('CPU'))}
+    setSt('AI 模型就緒。');return lmk;
+   }catch(e){err=e;console.warn(e)}
+  }
+  setSt('AI 模型載入失敗：'+(err&&err.message||err)+'。請確認網路連線後重新整理。');loading=null;throw err;
+ })();
+ return loading;
+}
+async function listCams(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');const cur=$('#camSel').value;$('#camSel').innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||'攝影機 '+(i+1))+'</option>').join('')||'<option value="">預設攝影機</option>';if(cur)$('#camSel').value=cur;else if(stream){const id=stream.getVideoTracks()[0].getSettings().deviceId;if(id)$('#camSel').value=id}}catch(e){}}
+async function startCam(){
+ stopRec(false);
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showMsg('無法使用攝影機','這個頁面所在的環境不允許開啟鏡頭（例如嵌在 Claude 裡的預覽）。請用本機版（在 Chrome 或 Edge 開啟 index.html），或改用「上傳側拍影片」。');return}
+ try{
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  const id=$('#camSel').value;
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
+  if(vid.src){URL.revokeObjectURL(vid.src);vid.removeAttribute('src')}
+  vid.srcObject=stream;srcKind='cam';await vid.play();
+  hideMsg();$('#bRec').disabled=false;$('#bFull').disabled=true;$('#bPlay').disabled=false;$('#seek').disabled=true;
+  listCams();await loadModel();start();
+ }catch(e){const f=location.protocol==='file:',emb=/claude/.test(location.hostname)||window.top!==window.self;
+  showMsg('攝影機開啟失敗',e.name==='NotAllowedError'?(emb?'在 Claude 裡開啟的頁面不能使用鏡頭。請到桌面 BikeFit 資料夾雙擊 Start-BikeFit.bat，用瀏覽器開啟本機版。':f?'瀏覽器不允許直接開啟的檔案使用鏡頭。請改為雙擊同資料夾的 Start-BikeFit.bat 啟動。':'鏡頭權限被拒絕。請點網址列左側的鎖頭圖示，把「攝影機」改為允許後重新整理；也請確認 Windows 設定 > 隱私權與安全性 > 相機 中已允許「讓應用程式存取相機」與「讓桌面應用程式存取相機」。'):e.name==='NotReadableError'?'攝影機正被其他程式使用（例如視訊會議或相機 App），請先關閉該程式再試。':e.name==='NotFoundError'||e.name==='OverconstrainedError'?'找不到攝影機，請確認已接上並在上方選單選擇正確的攝影機。':(e.message||e.name))}
+}
+function showMsg(t,b){$('#msg').style.display='grid';$('#msg').innerHTML='<div><b>'+esc(t)+'</b>'+esc(b)+'</div>'}
+function hideMsg(){$('#msg').style.display='none'}
+$('#bCam').addEventListener('click',startCam);
+$('#camSel').addEventListener('change',()=>{if(srcKind==='cam')startCam()});
+$('#fVid').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;stopRec(false);
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ vid.srcObject=null;if(vid.src)URL.revokeObjectURL(vid.src);
+ vid.src=URL.createObjectURL(f);srcKind='file';vid.loop=false;vid.playbackRate=+$('#rate').value;
+ await new Promise(r=>vid.addEventListener('loadeddata',r,{once:true}));
+ hideMsg();['#bRec','#bFull','#bPlay','#seek'].forEach(s=>$(s).disabled=false);
+ vid.currentTime=0;lastT=-1;
+ try{await loadModel()}catch(e){return}
+ start();setSt('影片已載入：'+f.name+'。按「分析整段影片」自動逐圈分析。');
+ e.target.value='';
+});
+$('#bPlay').addEventListener('click',()=>{if(vid.paused)vid.play();else vid.pause()});
+vid.addEventListener('play',()=>{$('#bPlay').textContent='暫停';if(edit)endEdit()});
+vid.addEventListener('pause',()=>$('#bPlay').textContent='播放');
+$('#rate').addEventListener('change',e=>vid.playbackRate=+e.target.value);
+$('#seek').addEventListener('input',e=>{if(vid.duration){vid.currentTime=e.target.value/1000*vid.duration;T.cur=null;T.prevDx=null}});
+vid.addEventListener('ended',()=>{if(rec)stopRec(true)});
+$('#bFull').addEventListener('click',()=>{vid.pause();vid.currentTime=0;resetTracker();rec=true;recSrc='影片分析';$('#bRec').textContent='停止記錄';setTimeout(()=>vid.play(),150)});
+
+/* ---------- geometry ---------- */
+const IDX={L:{sh:11,el:13,wr:15,hip:23,kn:25,an:27,he:29,to:31},R:{sh:12,el:14,wr:16,hip:24,kn:26,an:28,he:30,to:32}};
+const angle=(a,b,c)=>{const ux=a.x-b.x,uy=a.y-b.y,vx=c.x-b.x,vy=c.y-b.y,d=Math.hypot(ux,uy)*Math.hypot(vx,vy)||1;return Math.acos(Math.max(-1,Math.min(1,(ux*vx+uy*vy)/d)))*DEG};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+let sm=null,sideAvg=0,dirAvg=1;
+function compute(lm,W,H){
+ const p=lm.map(l=>({x:l.x*W,y:l.y*H,v:l.visibility??1}));
+ if(!sm||sm.length!==p.length)sm=p;else sm=p.map((q,i)=>({x:sm[i].x+(q.x-sm[i].x)*.65,y:sm[i].y+(q.y-sm[i].y)*.65,v:q.v}));
+ const vis=s=>Object.values(IDX[s]).reduce((a,i)=>a+sm[i].v,0);
+ sideAvg=sideAvg*.9+(vis('L')-vis('R'))*.1;
+ const sd=$('#side').value==='auto'?(sideAvg>=0?'L':'R'):$('#side').value;
+ const I=IDX[sd],g=n=>sm[I[n]];
+ const sh=g('sh'),el=g('el'),wr=g('wr'),hip=g('hip'),kn=g('kn'),an=g('an'),he=g('he'),to=g('to');
+ dirAvg=dirAvg*.95+Math.sign(wr.x-hip.x||1)*.05;
+ const dir=dirAvg>=0?1:-1;
+ const ball={x:he.x+(to.x-he.x)*.7,y:he.y+(to.y-he.y)*.7};
+ return metricsFrom({sh,el,wr,hip,kn,an,he,to,ball},dir,sd);
+}
+function metricsFrom(P,dir,sd){
+ const {sh,el,wr,hip,kn,an,to}=P;
+ return {side:sd,dir,pts:P,
+  knee:angle(hip,kn,an),hip:angle(sh,hip,kn),torso:Math.atan2(hip.y-sh.y,Math.abs(sh.x-hip.x))*DEG,shoulder:angle(hip,sh,el),elbow:angle(sh,el,wr),ankle:angle(kn,an,to),
+  thigh:dist(hip,kn),shank:dist(kn,an),ua:dist(sh,el),fa:dist(el,wr),trunk:dist(sh,hip)};
+}
+const trail=[];
+function draw(m,W){
+ const P=m.pts,lw=Math.max(2,W/320);
+ cx.lineCap='round';cx.lineJoin='round';
+ cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=lw;cx.setLineDash([lw*3,lw*3]);
+ cx.beginPath();cx.moveTo(P.kn.x,P.kn.y);cx.lineTo(P.kn.x,P.kn.y+(P.ball.y-P.kn.y)*1.15);cx.stroke();cx.setLineDash([]);
+ if(trail.length>2){cx.strokeStyle='rgba(122,168,255,.8)';cx.lineWidth=lw;cx.beginPath();trail.forEach((t,i)=>i?cx.lineTo(t.x,t.y):cx.moveTo(t.x,t.y));cx.stroke()}
+ cx.strokeStyle='#e1262d';cx.lineWidth=lw*2;
+ const seg=[['sh','el'],['el','wr'],['sh','hip'],['hip','kn'],['kn','an'],['an','he'],['he','to'],['an','to']];
+ cx.beginPath();seg.forEach(([a,b])=>{cx.moveTo(P[a].x,P[a].y);cx.lineTo(P[b].x,P[b].y)});cx.stroke();
+ cx.fillStyle='#fff';Object.keys(P).forEach(k=>{if(k==='ball')return;cx.beginPath();cx.arc(P[k].x,P[k].y,lw*(edit?4.5:2.2),0,7);cx.fill();if(edit){cx.strokeStyle='#e1262d';cx.lineWidth=lw;cx.stroke();cx.strokeStyle='#e1262d';cx.lineWidth=lw*2}});
+ cx.fillStyle='#7aa8ff';cx.beginPath();cx.arc(P.ball.x,P.ball.y,lw*2.6,0,7);cx.fill();
+ const lab=(pt,t,dx,dy)=>{cx.font='700 '+Math.round(lw*8)+'px Barlow,sans-serif';const x=pt.x+dx*lw*6,y=pt.y+dy*lw*6;const w=cx.measureText(t).width+lw*4;cx.fillStyle='rgba(12,13,16,.75)';cx.fillRect(x-lw*2,y-lw*8,w,lw*10);cx.fillStyle='#fff';cx.fillText(t,x,y)};
+ const d=m.dir;
+ lab(P.kn,r0(m.knee)+'°',d,0);lab(P.hip,r0(m.hip)+'°',-d*3,1);lab(P.el,r0(m.elbow)+'°',d,-1);lab(P.sh,r0(m.shoulder)+'°',-d,-2);
+ lab({x:(P.sh.x+P.hip.x)/2,y:(P.sh.y+P.hip.y)/2},'軀幹 '+r0(m.torso)+'°',-d*4,-1);
+}
+
+/* ---------- cycle tracker ---------- */
+let rec=false,recSrc='',T,edit=false,lastM=null;
+const mkCanvas=()=>{const c=document.createElement('canvas');c.width=1;c.height=1;return c};
+const SNAPK=['bdc','tdc','kops'];
+let snapW={},snapC={};
+function resetTracker(){T={cx:null,cy:null,n:0,prevDx:null,lastB:0,cur:null,cycles:[],t0:performance.now()};trail.length=0;SNAPK.forEach(k=>{snapW[k]=mkCanvas();snapC[k]=mkCanvas()})}
+resetTracker();
+function grab(k){const c=snapW[k],w=Math.min(640,cv.width),h=Math.round(cv.height*w/cv.width);c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h)}
+const newCycle=t=>({t,kneeMax:-1,kneeMin:999,hipMin:999,torso:[],shoulder:[],elbow:[],ankMin:999,ankMax:-1,fwd:-1e9,kopsPx:NaN,bxMin:1e9,bxMax:-1e9,thigh:[],shank:[],ua:[],fa:[],trunk:[]});
+function feed(m,now){
+ const b=m.pts.ball;
+ trail.push({x:b.x,y:b.y});if(trail.length>45)trail.shift();
+ if(T.cx==null){T.cx=b.x;T.cy=b.y}
+ T.cx+=(b.x-T.cx)*.03;T.cy+=(b.y-T.cy)*.03;T.n++;
+ const c=T.cur;
+ if(c){
+  if(m.knee>c.kneeMax){c.kneeMax=m.knee;if(rec)grab('bdc')}
+  if(m.knee<c.kneeMin){c.kneeMin=m.knee;if(rec)grab('tdc')}
+  c.hipMin=Math.min(c.hipMin,m.hip);c.torso.push(m.torso);c.shoulder.push(m.shoulder);c.elbow.push(m.elbow);
+  c.ankMin=Math.min(c.ankMin,m.ankle);c.ankMax=Math.max(c.ankMax,m.ankle);
+  const f=b.x*m.dir;if(f>c.fwd){c.fwd=f;c.kopsPx=(m.pts.kn.x-b.x)*m.dir;if(rec)grab('kops')}
+  c.bxMin=Math.min(c.bxMin,b.x);c.bxMax=Math.max(c.bxMax,b.x);
+  ['thigh','shank','ua','fa','trunk'].forEach(k=>c[k].push(m[k]));
+ }
+ const dx=(b.x-T.cx),dy=b.y-T.cy;
+ if(T.n>30&&T.prevDx!=null&&dy<0&&Math.sign(dx)!==Math.sign(T.prevDx)&&now-T.lastB>250){
+  if(c)finish(c,now);
+  T.cur=newCycle(now);T.lastB=now;
+ }
+ T.prevDx=dx;
+}
+function finish(c,now){
+ const dur=(now-c.t)*(srcKind==='file'?vid.playbackRate:1),span=c.bxMax-c.bxMin;
+ if(dur<300||dur>3000||span<cv.width*.02||c.kneeMax<0)return;
+ const cy={kneeExt:c.kneeMax,kneeFlex:c.kneeMin,hipMin:c.hipMin,torso:median(c.torso),shoulder:median(c.shoulder),elbow:median(c.elbow),ankRom:c.ankMax-c.ankMin,kopsPx:c.kopsPx,span,dur,thigh:median(c.thigh),shank:median(c.shank),ua:median(c.ua),fa:median(c.fa),trunk:median(c.trunk)};
+ T.cycles.push(cy);if(T.cycles.length>60)T.cycles.shift();
+ if(rec)SNAPK.forEach(k=>{const w=snapW[k];if(w.width>1){const d=snapC[k];d.width=w.width;d.height=w.height;d.getContext('2d').drawImage(w,0,0)}});
+}
+function summarize(cs){
+ if(!cs.length)return null;
+ const md=k=>median(cs.map(c=>c[k]));
+ const span=md('span'),U=+S.bike.U||170,sc=span>0?U/(span/2):NaN;
+ return {date:today(),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kops:md('kopsPx')*sc,cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc};
+}
+$('#bRec').addEventListener('click',()=>{if(rec)stopRec(true);else{resetTracker();rec=true;recSrc=srcKind==='cam'?'攝影機即時':'影片分析';$('#bRec').textContent='停止記錄';if(srcKind==='file'&&vid.paused)vid.play()}});
+function stopRec(commit){
+ if(!rec)return;rec=false;$('#bRec').textContent='開始記錄';
+ if(!commit)return;
+ const s=summarize(T.cycles);
+ if(!s||s.n<3){setSt('偵測到的完整踩踏圈數不足（'+(s?s.n:0)+' 圈），請確認整個腳與踏板都在畫面中，並記錄更久一點。');return}
+ S.analysis=s;snaps={};SNAPK.forEach(k=>{if(snapC[k].width>1)snaps[k]=snapC[k].toDataURL('image/jpeg',.82)});
+ save();renderMetrics(S.analysis,false);setSt('完成：分析 '+s.n+' 圈。到「Fit 報告」查看調整建議。');
+ if(S.mode==='guide'){gStep=4;renderGuide()}
+}
+
+/* ---------- main loop ---------- */
+function start(){if(running)return;running=true;requestAnimationFrame(loop)}
+let lastRender=0;
+function loop(){
+ requestAnimationFrame(loop);
+ if(edit||!lmk||vid.readyState<2)return;
+ const W=vid.videoWidth,H=vid.videoHeight;if(!W)return;
+ if(vid.currentTime===lastT)return;lastT=vid.currentTime;
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ cx.drawImage(vid,0,0,W,H);
+ const now=performance.now();
+ let res;try{res=lmk.detectForVideo(vid,now)}catch(e){return}
+ if(srcKind==='file'&&vid.duration)$('#seek').value=Math.round(vid.currentTime/vid.duration*1000);
+ const lm=res&&res.landmarks&&res.landmarks[0];
+ if(!lm){if(now-lastRender>400){setSt('畫面中找不到騎士，請調整鏡頭讓全身入鏡。');lastRender=now}return}
+ const m=compute(lm,W,H);
+ lastM=m;$('#bEdit').disabled=false;
+ draw(m,W);
+ if(!vid.paused)feed(m,now);
+ if(rec&&S.mode==='guide'&&srcKind==='cam'&&now-T.t0>30000)stopRec(true);
+ if(now-lastRender>200){lastRender=now;
+  live={knee:m.knee,hip:m.hip,torso:m.torso,shoulder:m.shoulder,elbow:m.elbow};
+  if(rec){const s=summarize(T.cycles);if(s){renderMetrics(s,false);$('#mtag').textContent='記錄中 '+s.n+' 圈'}else{renderMetrics(null,true);$('#mtag').textContent='記錄中'}setSt('記錄中… '+(m.side==='L'?'左':'右')+'側・已完成 '+T.cycles.length+' 圈')}
+  else if(!S.analysis||S.analysis.sample)renderMetrics(null,true);
+ }
+}
+
+/* ---------- recommendations ---------- */
+function recommend(){
+ const a=S.analysis,R=RANGES[S.disc],B=S.bike,out=[],dlt={};
+ if(!a)return {out,dlt};
+ const mid=k=>(R[k][0]+R[k][1])/2;
+ const add=(k,v)=>{dlt[k]=(dlt[k]||0)+v};
+ const T_=a.thigh||440,S_=a.shank||430,est=!a.thigh;
+ const dk=th=>Math.sqrt(T_*T_+S_*S_-2*T_*S_*Math.cos(th/DEG));
+ // saddle height
+ if(Number.isFinite(a.kneeExt)){
+  const st=status('kneeExt',a.kneeExt);
+  if(st[0]!=='ok'){
+   const d=Math.round(dk(mid('kneeExt'))-dk(a.kneeExt));
+   add('C',d);
+   out.push({t:'坐墊高度 '+(d<0?'降低':'升高')+' 約 '+Math.abs(d)+' mm',w:'下死點膝角 '+r1(a.kneeExt)+'°，建議 '+R.kneeExt[0]+'–'+R.kneeExt[1]+'°。',a:'以 '+mid('kneeExt')+'° 為目標換算'+(est?'（用一般腿長估算）':'')+'。每次調整不超過 5 mm，騎 2–3 次再複測。'});
+  } else out.push({ok:1,t:'坐墊高度合適',w:'下死點膝角 '+r1(a.kneeExt)+'°，在建議範圍內。'});
+ }
+ // TDC knee / hip
+ const kf=status('kneeFlex',a.kneeFlex),hp=status('hipMin',a.hipMin);
+ if(kf&&kf[1].includes('低')&&!(dlt.C>0))out.push({t:'上死點膝蓋偏擠',w:'上死點膝角 '+r1(a.kneeFlex)+'°（建議 ≥'+R.kneeFlex[0]+'°）。',a:'若坐墊高度已合適，代表曲柄相對偏長，可考慮再短 2.5–5 mm（目前 '+(B.U??'–')+' mm）。'});
+ if(hp&&hp[1].includes('低'))out.push({t:'髖角過度閉合',w:'最小髖角 '+r1(a.hipMin)+'°（建議 ≥'+R.hipMin[0]+'°）。',a:'優先升高把手或縮短 reach；'+(S.disc==='tt'?'TT 可把坐墊前移並同步升高，維持髖角開放。':'也可考慮更短的曲柄。')});
+ // setback / KOPS
+ if(Number.isFinite(a.kops)){
+  const st=status('kops',a.kops);
+  if(st[0]!=='ok'){
+   const d=Math.round(a.kops-mid('kops'));
+   add('G',d);add('F',d);add('R',d);add('Q',d);add('K',d);add('J',d);
+   out.push({t:'坐墊'+(d>0?'後移':'前移')+' 約 '+Math.abs(d)+' mm',w:'3 點鐘時膝蓋在踏板軸'+(a.kops>0?'前方 ':'後方 ')+Math.abs(r0(a.kops))+' mm，建議 '+R.kops[0]+' 至 '+R.kops[1]+' mm。',a:'KOPS 只是起始參考，最終以舒適與出力為準。坐墊移動後到把手的距離也會跟著改變，已計入下方建議值。'});
+  } else out.push({ok:1,t:'坐墊前後位置合適',w:'KOPS '+sgn(r0(a.kops))+' mm，在建議範圍內。'});
+ }
+ // cockpit
+ let dR=0,dS=0;const notes=[];
+ const ts=status('torso',a.torso);
+ if(ts&&ts[0]!=='ok'){const L=a.trunk||560,t0=a.torso/DEG,t1=mid('torso')/DEG;dS+=L*(Math.sin(t1)-Math.sin(t0));dR+=L*(Math.cos(t1)-Math.cos(t0));notes.push('軀幹角 '+r1(a.torso)+'°（建議 '+R.torso[0]+'–'+R.torso[1]+'°）')}
+ const es=status('elbow',a.elbow);
+ if(es&&es[0]!=='ok'){const u=a.ua||300,f=a.fa||265,dsw=th=>Math.sqrt(u*u+f*f-2*u*f*Math.cos(th/DEG));dR+=dsw(mid('elbow'))-dsw(a.elbow);notes.push('肘角 '+r1(a.elbow)+'°（建議 '+R.elbow[0]+'–'+R.elbow[1]+'°）')}
+ const ss=status('shoulder',a.shoulder);
+ if(ss&&ss[0]==='bad')notes.push('肩角 '+r1(a.shoulder)+'°（建議 '+R.shoulder[0]+'–'+R.shoulder[1]+'°）');
+ dR=Math.round(dR);dS=Math.round(dS);
+ if(dR||dS){
+  add('R',dR);add('S',dR);add('P',dR);add('Q',dR);add('K',dR);add('J',dR);add('I',dR);add('T',dS);add('E',-dS);add('D',-dS);
+  const parts=[];if(dS)parts.push('把手'+(dS>0?'升高':'降低')+' 約 '+Math.abs(dS)+' mm（墊圈或龍頭角度）');if(dR)parts.push('reach '+(dR>0?'加長':'縮短')+' 約 '+Math.abs(dR)+' mm（龍頭長度）');
+  out.push({t:parts.join('，'),w:notes.join('；')+'。',a:'龍頭每 10 mm 長度約改變 reach 10 mm；換負角度龍頭也會同時改變高度，請一併確認。'});
+ } else if(ts) out.push({ok:1,t:'把手位置合適',w:'軀幹角 '+r1(a.torso)+'°、肘角 '+r1(a.elbow)+'° 都在建議範圍內。'});
+ // ankle
+ const an=status('ankRom',a.ankRom);
+ if(an&&an[1].includes('高'))out.push({t:'腳踝動作偏大',w:'踝關節活動 '+r1(a.ankRom)+'°。',a:'常見於坐墊偏高時用腳尖補償，或卡踏太前。先處理坐墊高度，再複測。'});
+ // bar width
+ if(S.rider.shoulder&&B.L){const d=Math.round(S.rider.shoulder*10-B.L);if(Math.abs(d)>=20)out.push({t:'把手寬度可考慮'+(d>0?'加寬':'縮窄')+'約 '+Math.abs(d)+' mm',w:'肩寬 '+S.rider.shoulder+' cm、目前把寬 '+B.L+' mm。',a:'公路車把寬接近肩峰寬最常見；追求空力可略窄。'})}
+ if(B.M!=null&&(B.M>1||B.M<-4))out.push({t:'坐墊角度確認',w:'目前 '+B.M+'°。',a:'多數騎士在 0 至 −3° 之間較穩定，過度上仰易壓迫，過度前傾手部負擔增加。'});
+ return {out,dlt};
+}
+
+/* ---------- report ---------- */
+function renderReport(){
+ const a=S.analysis,R=RANGES[S.disc],{out,dlt}=recommend(),rd=S.rider,B=S.bike;
+ let h='<h2>Bike fit report</h2><div class="note">'+esc(DISC[S.disc])+' · 動態姿勢分析'+(a&&a.sample?' · 目前顯示範例數據':'')+'</div>';
+ h+='<div class="rhead"><div><span>騎士</span><strong>'+esc(rd.name||'—')+'</strong></div><div><span>報告日期</span><strong>'+esc(rd.date||today())+'</strong></div><div><span>騎乘項目</span><strong>'+esc(DISC[S.disc])+'</strong></div><div><span>分析</span><strong>'+(a?esc(a.src)+(a.n?' · '+a.n+' 圈':''):'尚未分析')+'</strong></div>'+(S.studio.name||S.studio.fitter?'<div><span>Fitting 執行</span><strong>'+esc([S.studio.name,S.studio.fitter].filter(Boolean).join(' · '))+'</strong></div>':'')+'</div>';
+ h+='<h3>動態關節角度</h3>';
+ if(a){h+='<table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th class="num">建議範圍</th><th>判定</th></tr></thead><tbody>'+MET.map(m=>{const v=a[m.k],r=R[m.k],st=r?status(m.k,v):null;return '<tr><td>'+m.n+'</td><td class="num">'+(m.k==='kops'||m.k==='cad'?r0(v):r1(v))+' '+m.u+'</td><td class="num">'+(r?r[0]+'–'+r[1]+' '+m.u:'—')+'</td><td class="'+(st?st[0]:'')+'">'+(st?st[1]:'—')+'</td></tr>'}).join('')+'</tbody></table>';
+  if(a.scale)h+='<p class="note">比例尺依曲柄 '+esc(B.U)+' mm 換算：約 '+r1(a.scale)+' mm／像素。下死點膝角逐圈一致性 ±'+r1(a.consist)+'°，踏頻 '+r0(a.cad)+' rpm。</p>';}
+ else h+='<p class="note">尚未分析。先到「動態分析」錄影或上傳影片。</p>';
+ if(snaps.bdc||snaps.tdc||snaps.kops)h+='<h3>關鍵位置截圖</h3><div class="snaps">'+[['bdc','下死點（膝角最大）'],['tdc','上死點（膝角最小）'],['kops','3 點鐘（KOPS）']].filter(x=>snaps[x[0]]).map(x=>'<figure><img src="'+snaps[x[0]]+'" alt="'+x[1]+'"><figcaption>'+x[1]+'</figcaption></figure>').join('')+'</div>';
+ h+='<h3>調整建議</h3>'+(out.length?'<ul class="recs">'+out.map(o=>'<li class="'+(o.ok?'good':'')+'"><b>'+esc(o.t)+'</b><p>'+esc(o.w)+'</p>'+(o.a?'<p class="note">'+esc(o.a)+'</p>':'')+'</li>').join('')+'</ul>':'<p class="note">完成動態分析後產生。</p>');
+ h+='<h3>單車尺寸：目前與建議</h3><table class="stack"><thead><tr><th>代號</th><th>項目</th><th class="num">目前</th><th class="num">調整</th><th class="num">建議值</th></tr></thead><tbody>';
+ BIKE.forEach(g=>g.f.forEach(([k,n,u])=>{const v=B[k];if(v==null||v==='')return;let d=dlt[k]||0;if(k==='H')d=dlt.C||0;const unit=u==='°'?'°':'mm';h+='<tr><td><b>'+k+'</b></td><td>'+n+'</td><td class="num">'+esc(v)+' '+unit+'</td><td class="num chg '+(d?'bad':'')+'">'+(d?sgn(d):'')+'</td><td class="num">'+(d?'<b>'+(+v+d)+' '+unit+'</b>':'')+'</td></tr>'}));
+ h+='</tbody></table><p class="note">建議值由關節角度與身體比例幾何推算，屬估計值；請分次調整並複測。</p>';
+ const bo=bodyCalc();if(bo.length)h+='<h3>身材推算參考</h3><table class="stack"><thead><tr><th>項目</th><th>數值</th><th>說明</th></tr></thead><tbody>'+bo.map(x=>'<tr><td>'+esc(x.n)+'</td><td><b>'+esc(x.v)+'</b></td><td class="note">'+esc(x.c)+'</td></tr>').join('')+'</tbody></table>';
+ h+='<h3>Fitter 備註</h3><textarea id="repNotes" aria-label="Fitter 備註">'+esc(S.notes)+'</textarea>';
+ $('#rep').innerHTML=h;
+ $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
+}
+$('#bPrint').addEventListener('click',()=>{try{window.print()}catch(e){}setTimeout(()=>$('#repSt').textContent='若沒有跳出列印視窗，代表此環境不允許列印，請用本機版或「複製文字摘要」。',800)});
+function textSummary(){
+ const a=S.analysis,{out,dlt}=recommend(),B=S.bike;let t='Bike fit report — '+(S.rider.name||'')+' '+(S.rider.date||today())+'\n項目：'+DISC[S.disc]+'\n\n[動態角度]\n';
+ if(a)MET.forEach(m=>{const r=RANGES[S.disc][m.k];t+=m.n+'：'+(m.k==='kops'||m.k==='cad'?r0(a[m.k]):r1(a[m.k]))+m.u+(r?'（建議 '+r[0]+'–'+r[1]+'）':'')+'\n'});
+ t+='\n[調整建議]\n'+out.map(o=>'• '+o.t+'：'+o.w).join('\n')+'\n\n[尺寸建議]\n';
+ Object.keys(dlt).forEach(k=>{if(dlt[k]&&B[k]!=null)t+=k+' '+BIKELBL[k]+'：'+B[k]+' → '+(+B[k]+dlt[k])+'（'+sgn(dlt[k])+'）\n'});
+ if(S.notes)t+='\n[備註]\n'+S.notes+'\n';return t;
+}
+$('#bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(textSummary());$('#repSt').textContent='已複製文字摘要。'}catch(e){$('#repSt').textContent='無法存取剪貼簿。'}});
+
+/* ---------- history ---------- */
+const getRecs=()=>{try{return JSON.parse(localStorage.getItem('bf.records'))||[]}catch(e){return[]}};
+const putRecs=r=>{try{localStorage.setItem('bf.records',JSON.stringify(r));return true}catch(e){return false}};
+$('#bSave').addEventListener('click',()=>{const a=S.analysis;if(!a||a.sample){$('#repSt').textContent='範例數據不會儲存，請先完成一次分析。';return}const r=getRecs();r.unshift({id:Date.now(),clientId:S.clientId,name:S.rider.name||'',date:S.rider.date||today(),disc:S.disc,a,bike:{...S.bike}});$('#repSt').textContent=putRecs(r)?'已儲存到紀錄。':'此瀏覽器無法儲存紀錄。'});
+function renderHist(){
+ renderClients();
+ const r=getRecs().filter(x=>$('#allRec').checked||x.clientId===S.clientId);
+ if(!r.length){$('#hist').innerHTML='<p class="note">這位客戶還沒有紀錄。</p>';return}
+ const cols=[['kneeExt','膝伸'],['kneeFlex','膝屈'],['hipMin','髖角'],['torso','軀幹'],['shoulder','肩角'],['elbow','肘角'],['kops','KOPS']],bc=[['C','座高'],['G','後移'],['R','Reach'],['E','Drop']];
+ $('#hist').innerHTML='<table><thead><tr><th>日期</th><th>騎士</th><th>項目</th>'+cols.map(c=>'<th class="num">'+c[1]+'</th>').join('')+bc.map(c=>'<th class="num">'+c[1]+'</th>').join('')+'<th></th></tr></thead><tbody>'+r.map((x,i)=>{const p=r[i+1];const df=(v,pv)=>p&&Number.isFinite(v)&&Number.isFinite(pv)&&Math.round(v-pv)?' <small class="note">('+sgn(Math.round(v-pv))+')</small>':'';
+  return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(DISC[x.disc]||'')+'</td>'+cols.map(c=>'<td class="num">'+r0(x.a[c[0]])+df(x.a[c[0]],p&&p.a[c[0]])+'</td>').join('')+bc.map(c=>'<td class="num">'+esc(x.bike[c[0]]??'–')+df(+x.bike[c[0]],p&&+p.bike[c[0]])+'</td>').join('')+'<td><button data-del="'+x.id+'" aria-label="刪除">刪除</button></td></tr>'}).join('')+'</tbody></table><p class="note">括號內為與前一筆的差異。</p>';
+}
+$('#hist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;putRecs(getRecs().filter(x=>String(x.id)!==id));renderHist()});
+
+$('#allRec').addEventListener('change',renderHist);
+/* ---------- clients ---------- */
+function renderClients(){
+ $('#curClient').textContent=S.rider.name||'未命名客戶';
+ const recs=getRecs(),c=getCl().sort((a,b)=>(b.upd||0)-(a.upd||0));
+ $('#clients').innerHTML=c.map(x=>{const n=recs.filter(r=>r.clientId===x.id).length,cur=x.id===S.clientId;return '<div class="citem'+(cur?' cur':'')+'"><div><b>'+esc(x.name)+'</b><small>'+n+' 筆 fit 紀錄'+(cur?'・目前':'')+'</small></div><div class="bar">'+(cur?'':'<button data-open="'+esc(x.id)+'">開啟</button><button data-delc="'+esc(x.id)+'">刪除</button>')+'</div></div>'}).join('');
+}
+function refreshAll(){$('#disc').value=S.disc;$('#crankEcho').textContent=S.bike.U??'–';renderBikeForm();renderRider();renderBodyOut();renderMetrics(S.analysis,false);renderHist()}
+function loadClient(e){S.clientId=e.id;S.rider=e.rider||{};S.bike=e.bike||{};S.flex=e.flex||'mid';S.notes=e.notes||'';S.disc=e.disc||S.disc;S.analysis=null;snaps={};save();refreshAll()}
+$('#clients').addEventListener('click',e=>{const o=e.target.dataset.open,d=e.target.dataset.delc;
+ if(o){save();const x=getCl().find(c=>c.id===o);if(x)loadClient(x)}
+ if(d){if(e.target.dataset.armed){putCl(getCl().filter(c=>c.id!==d));putRecs(getRecs().filter(r=>r.clientId!==d));renderHist()}else{e.target.dataset.armed=1;e.target.textContent='確定刪除？';e.target.classList.add('pri')}}});
+$('#bAddClient').addEventListener('click',()=>{const n=$('#newClient').value.trim();if(!n){$('#newClient').focus();return}save();loadClient({id:'c'+Date.now(),rider:{name:n,date:today()},bike:{U:S.bike.U||170},flex:'mid',notes:'',disc:S.disc});$('#newClient').value=''});
+/* ---------- studio ---------- */
+$('#stName').value=S.studio.name||'';$('#stFitter').value=S.studio.fitter||'';
+$('#stName').addEventListener('input',e=>{S.studio.name=e.target.value;save();renderReport()});
+$('#stFitter').addEventListener('input',e=>{S.studio.fitter=e.target.value;save();renderReport()});
+/* ---------- manual correction ---------- */
+let em=null,drag=null;
+function redrawEdit(){cx.drawImage(vid,0,0,cv.width,cv.height);em=metricsFrom(em.pts,em.dir,em.side);draw(em,cv.width);
+ $('#editSt').textContent='膝 '+r1(em.knee)+'°・髖 '+r1(em.hip)+'°・軀幹 '+r1(em.torso)+'°・肩 '+r1(em.shoulder)+'°・肘 '+r1(em.elbow)+'°'}
+function endEdit(){edit=false;em=null;$('#editBar').classList.remove('on');$('#bEdit').disabled=!lastM;lastT=-1}
+$('#bEdit').addEventListener('click',()=>{if(!lastM)return;if(!vid.paused)vid.pause();edit=true;em=JSON.parse(JSON.stringify(lastM));$('#editBar').classList.add('on');$('#bEdit').disabled=true;redrawEdit()});
+$('#bEditDone').addEventListener('click',()=>{endEdit()});
+const cpos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height,k:cv.width/b.width}};
+cv.addEventListener('pointerdown',e=>{if(!edit)return;const p=cpos(e);let best=null,bd=28*p.k;for(const k in em.pts){if(k==='ball')continue;const d=Math.hypot(em.pts[k].x-p.x,em.pts[k].y-p.y);if(d<bd){bd=d;best=k}}if(best){drag=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{if(!edit||!drag)return;const p=cpos(e),P=em.pts;P[drag]={x:p.x,y:p.y};P.ball={x:P.he.x+(P.to.x-P.he.x)*.7,y:P.he.y+(P.to.y-P.he.y)*.7};redrawEdit()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.style.touchAction='none';
+function snapNow(){const c=document.createElement('canvas'),w=Math.min(640,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+$('#editBar').addEventListener('click',e=>{const k=e.target.dataset.set;if(!k||!em)return;
+ if(!S.analysis||S.analysis.sample)S.analysis={date:today(),src:'手動標點',n:0,manual:[]};
+ const a=S.analysis;a.manual=a.manual||[];const sc=a.scale,P=em.pts;let msg='';
+ if(k==='bdc'){a.kneeExt=em.knee;snaps.bdc=snapNow();msg='下死點膝角 '+r1(em.knee)+'°';if(sc){a.thigh=em.thigh*sc;a.shank=em.shank*sc}}
+ if(k==='tdc'){a.kneeFlex=em.knee;a.hipMin=em.hip;snaps.tdc=snapNow();msg='上死點膝角 '+r1(em.knee)+'°、髖角 '+r1(em.hip)+'°'}
+ if(k==='kops'){if(!sc){$('#editSt').textContent='KOPS 需要比例尺：請先自動分析一次（用曲柄長度換算），再手動校正。';return}a.kops=(P.kn.x-P.ball.x)*em.dir*sc;snaps.kops=snapNow();msg='KOPS '+sgn(r0(a.kops))+' mm'}
+ if(k==='upper'){a.torso=em.torso;a.shoulder=em.shoulder;a.elbow=em.elbow;msg='軀幹 '+r1(em.torso)+'°、肩 '+r1(em.shoulder)+'°、肘 '+r1(em.elbow)+'°';if(sc){a.ua=em.ua*sc;a.fa=em.fa*sc;a.trunk=em.trunk*sc}}
+ const lbl={bdc:'下死點',tdc:'上死點',kops:'KOPS',upper:'上半身'}[k];if(!a.manual.includes(lbl))a.manual.push(lbl);
+ if(!/手動/.test(a.src))a.src+='＋手動校正';
+ save();renderMetrics(a,false);$('#editSt').textContent='已套用：'+msg+'。';
+});
+/* ---------- self-fit guide ---------- */
+let gStep=0;
+const G=[
+ {t:'1／5 基本資料',h:()=>'<p>先告訴我你的身材與騎乘方式，用來算起始坐墊高度。</p><div class="gq"><label>騎乘項目<select data-g="disc">'+Object.entries(DISC).map(([k,v])=>'<option value="'+k+'"'+(S.disc===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label><label>身高（cm）<input type="number" inputmode="decimal" data-gr="height" value="'+esc(S.rider.height??'')+'"></label><label>跨高（cm，赤腳量胯下到地面）<input type="number" inputmode="decimal" data-gr="inseam" value="'+esc(S.rider.inseam??'')+'"></label></div>'},
+ {t:'2／5 目前單車',h:()=>{const lem=S.rider.inseam?Math.round(S.rider.inseam*8.83):null;return '<p>量你現在的坐墊高度：從五通（BB）中心沿座管量到坐墊頂面。</p><div class="gq"><label>坐墊高度（mm）<input type="number" inputmode="decimal" data-gb="C" value="'+esc(S.bike.C??'')+'"></label><label>曲柄長度（mm，刻在曲柄內側）<input type="number" inputmode="decimal" data-gb="U" value="'+esc(S.bike.U??'')+'"></label></div>'+(lem?'<p class="note">依跨高推算的起始坐墊高度約 <b>'+lem+' mm</b>'+(S.bike.C?'，你目前 '+S.bike.C+' mm（差 '+sgn(Math.round(S.bike.C-lem))+' mm）':'')+'。這只是參考，下一步用影片量膝角才準。</p>':'')}},
+ {t:'3／5 架設鏡頭',h:()=>'<p>全部打勾再開始，量測會準很多。</p>'+[['手機或攝影機放在車子正側面，鏡頭與車身垂直'],['鏡頭高度大約和五通（BB）同高'],['距離 2.5–4 公尺，整台車和整個人都在畫面內'],['穿貼身車衣褲，靠鏡頭那側沒有東西擋住'],['單車固定在訓練台上，已熱身 5 分鐘']].map((x,i)=>'<label class="gck"><input type="checkbox" data-gc="'+i+'"> '+x[0]+'</label>').join('')},
+ {t:'4／5 錄影分析',h:()=>'<p class="gbig">用平常的踏頻與力道踩，手放在最常握的位置。</p><p>按下方「開始」後會自動記錄 30 秒並分析。如果你是用手機另外錄好的影片，按上方「上傳側拍影片」再按「分析整段影片」。</p><div class="bar"><button class="pri" id="gGo">開啟攝影機並開始 30 秒記錄</button></div><p class="note" id="gSt"></p>'},
+ {t:'5／5 結果',h:()=>{const {out}=recommend(),todo=out.filter(o=>!o.ok),good=out.filter(o=>o.ok);if(!S.analysis||S.analysis.sample)return '<p>還沒有分析結果，請回到上一步錄影。</p>';
+  let h='';if(!todo.length)h+='<p class="gbig">看起來都在建議範圍內，不需要調整。</p>';
+  else h+='<p class="note">先做這一項：</p><p class="gbig">'+esc(todo[0].t)+'</p><p>'+esc(todo[0].w)+'</p>'+(todo.length>1?'<p class="note">其他可以之後再處理：'+todo.slice(1).map(o=>esc(o.t)).join('；')+'</p>':'');
+  h+=good.length?'<p class="note">已經 OK：'+good.map(o=>esc(o.t)).join('、')+'</p>':'';
+  h+='<ul class="note"><li>一次只調整一項，每次不超過 5 mm，騎 2–3 次適應後再錄一次。</li><li>調整前用膠帶在座管上做記號，方便還原。</li><li>如果有膝蓋、下背或手麻等疼痛，請找專業 fitter 或醫療人員評估。</li></ul>';return h}}
+];
+function renderGuide(){
+ const on=S.mode==='guide';$('#guide').style.display=on?'block':'none';$('#mode').value=S.mode||'pro';
+ document.querySelectorAll('#v-analyze .tips').forEach(t=>t.style.display=on?'none':'');
+ if(!on)return;
+ $('#gTag').textContent=G[gStep].t;$('#gBody').innerHTML=G[gStep].h();
+ $('#gPrev').disabled=gStep===0;$('#gNext').textContent=gStep===G.length-1?'調整後重新錄影':'下一步';
+ const go=$('#gGo');if(go)go.addEventListener('click',async()=>{await startCam();if(srcKind==='cam'&&stream){resetTracker();rec=true;recSrc='攝影機即時';$('#bRec').textContent='停止記錄';$('#gSt').textContent='記錄中，約 30 秒後自動完成…'}});
+}
+$('#gBody').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.g==='disc'){S.disc=t.value;$('#disc').value=t.value}
+ if(t.dataset.gr)S.rider[t.dataset.gr]=t.value===''?null:+t.value;
+ if(t.dataset.gb){S.bike[t.dataset.gb]=t.value===''?null:+t.value;S.bike.H=(+S.bike.C||0)+(+S.bike.U||0)}
+ save();});
+$('#gBody').addEventListener('change',()=>{renderBikeForm();renderRider();renderBodyOut();$('#crankEcho').textContent=S.bike.U??'–';if(gStep===1)renderGuide()});
+$('#gPrev').addEventListener('click',()=>{if(gStep>0){gStep--;renderGuide()}});
+$('#gNext').addEventListener('click',()=>{gStep=gStep===G.length-1?3:gStep+1;renderGuide()});
+$('#mode').addEventListener('change',e=>{S.mode=e.target.value;save();if(S.mode==='guide'){gStep=0;location.hash='analyze'}renderGuide()});
+/* ---------- init ---------- */
+$('#crankEcho').textContent=S.bike.U??'–';
+if(!S.clientId)save();
+renderBikeForm();drawBike();renderRider();renderBodyOut();renderMetrics(S.analysis,false);renderGuide();route();
+}
+</script>
+</body>
+</html>
