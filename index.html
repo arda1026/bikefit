@@ -859,7 +859,7 @@ function senTiles(){const now=Date.now(),f=(v,t)=>now-t<5000&&Number.isFinite(v)
  const ks=Object.keys(PK);let dbg=ks.map(k=>{const n=(PK[k].ts||[]).filter(x=>now-x<10000).length;return k+' 每秒約 '+(n/10).toFixed(1)+' 個（共 '+PK[k].c+'，最後 '+Math.round((now-PK[k].t)/1000)+' 秒前）：'+PK[k].b}).join('｜');
  if(names.length&&(!ks.length||ks.every(k=>now-PK[k].t>5000)))dbg='已連接但沒收到數據：請踩幾圈踏板喚醒功率計；若仍沒有，先關掉碼錶、手機 App 或 Zwift 對它的連線再重連。'+(dbg?'｜'+dbg:'');
  $('#senDbg').textContent=dbg;}
-setInterval(senTiles,1000);
+setInterval(senTiles,250);
 function crankCad(revs,time){const c=SEN.crank;SEN.crank={revs,time,at:Date.now()};if(!c)return;let dr=(revs-c.revs+65536)%65536,dt=((time-c.time+65536)%65536)/1024;
  if(dr>0&&dt>0){const v=dr/dt*60;if(v<220){SEN.cad=v;SEN.tC=Date.now();if(rec)recS.cad.push(v)}}else if(Date.now()-c.at>2500){SEN.cad=0;SEN.tC=Date.now();SEN.crank.at=Date.now()}else SEN.crank=c;}
 function onPower(dv){pk('功率',dv);const fl=dv.getUint16(0,true);let o=4;const pw=dv.getInt16(2,true);
