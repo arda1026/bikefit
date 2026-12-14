@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bike fitting 工作台</title>
-<meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，可暫停畫面手動拖曳關節點校正，並可用藍牙連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
+<meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，可暫停畫面手動拖曳關節點校正，支援螢光綠貼紙標記點，並可用藍牙連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -156,6 +156,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
      <option value="L">左側靠鏡頭</option>
      <option value="R">右側靠鏡頭</option>
     </select>
+    <select id="mkMode" aria-label="標記點模式">
+     <option value="ai">AI 關節點</option>
+     <option value="green">螢光綠貼紙＋AI</option>
+    </select>
+    <span class="st" id="mkSt"></span>
    </div>
    <div class="stage" id="stage">
     <canvas id="cv" width="1280" height="720"></canvas>
@@ -203,6 +208,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div><h3>架設攝影機</h3>鏡頭放在騎士正側面、與五通（BB）同高，距離 2.5–4 公尺，畫面要拍到整台車與騎士。鏡頭要與車身垂直，不要俯拍或斜拍。</div>
   <div><h3>騎士準備</h3>穿貼身車衣褲，手放在最常握的位置（公路車通常握變把），用平常的踏頻與力道踩 1–2 分鐘熱身後再記錄。</div>
   <div><h3>記錄長度</h3>至少 10 圈，建議 20 秒以上。結果取每一圈的中位數，「圈數」與「一致性」越好代表數據越可靠。</div>
+  <div><h3>螢光綠貼紙</h3>選「螢光綠貼紙＋AI」後，貼紙會取代 AI 關節點。貼在靠鏡頭側：肩峰、手肘外側、手腕外側、大轉子、膝蓋外側、外踝、鞋跟後方、小趾根部（第五蹠骨頭）。背景與衣服避免綠色。</div>
   <div><h3>尺寸換算</h3>KOPS 與調整毫米數用曲柄長度換算比例尺，請先在「單車尺寸」確認曲柄長度（目前 <span id="crankEcho">170</span> mm）。</div>
  </div>
 </section>
@@ -510,11 +516,35 @@ function draw(m,W){
  cx.fillStyle='#fff';Object.keys(P).forEach(k=>{if(k==='ball')return;cx.beginPath();cx.arc(P[k].x,P[k].y,lw*(edit?4.5:2.2),0,7);cx.fill();if(edit){cx.strokeStyle='#e1262d';cx.lineWidth=lw;cx.stroke();cx.strokeStyle='#e1262d';cx.lineWidth=lw*2}});
  cx.fillStyle='#7aa8ff';cx.beginPath();cx.arc(P.ball.x,P.ball.y,lw*2.6,0,7);cx.fill();
  const lab=(pt,t,dx,dy)=>{cx.font='700 '+Math.round(lw*8)+'px Barlow,sans-serif';const x=pt.x+dx*lw*6,y=pt.y+dy*lw*6;const w=cx.measureText(t).width+lw*4;cx.fillStyle='rgba(12,13,16,.75)';cx.fillRect(x-lw*2,y-lw*8,w,lw*10);cx.fillStyle='#fff';cx.fillText(t,x,y)};
+ if(m.mk){cx.strokeStyle='#39ff14';cx.lineWidth=lw*1.5;for(const k in m.mk){cx.beginPath();cx.arc(m.mk[k].x,m.mk[k].y,lw*6,0,7);cx.stroke()}}
  const d=m.dir;
  lab(P.kn,r0(m.knee)+'°',d,0);lab(P.hip,r0(m.hip)+'°',-d*3,1);lab(P.el,r0(m.elbow)+'°',d,-1);lab(P.sh,r0(m.shoulder)+'°',-d,-2);
  lab({x:(P.sh.x+P.hip.x)/2,y:(P.sh.y+P.hip.y)/2},'軀幹 '+r0(m.torso)+'°',-d*4,-1);
 }
 
+/* ---------- green markers ---------- */
+const mkc=document.createElement('canvas'),mkx=mkc.getContext('2d',{willReadFrequently:true});
+function findBlobs(){
+ const w=320,h=Math.max(1,Math.round(cv.height*w/cv.width)),N=w*h;mkc.width=w;mkc.height=h;mkx.drawImage(cv,0,0,w,h);
+ const d=mkx.getImageData(0,0,w,h).data,m=new Uint8Array(N);
+ for(let i=0,j=0;j<N;i+=4,j++){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx!==g||mx<110||mx===mn)continue;if((mx-mn)/mx<.45)continue;const hu=60*((b-r)/(mx-mn))+120;if(hu>=70&&hu<=160)m[j]=1}
+ const lab=new Uint8Array(N),out=[],st=[];
+ for(let j=0;j<N;j++){if(!m[j]||lab[j])continue;let n=0,sx=0,sy=0;st.push(j);lab[j]=1;
+  while(st.length){const k=st.pop(),x=k%w,y=(k-x)/w;n++;sx+=x;sy+=y;
+   if(x>0&&m[k-1]&&!lab[k-1]){lab[k-1]=1;st.push(k-1)}if(x<w-1&&m[k+1]&&!lab[k+1]){lab[k+1]=1;st.push(k+1)}
+   if(y>0&&m[k-w]&&!lab[k-w]){lab[k-w]=1;st.push(k-w)}if(y<h-1&&m[k+w]&&!lab[k+w]){lab[k+w]=1;st.push(k+w)}}
+  if(n>=2&&n<N*.01)out.push({x:(sx/n+.5)*cv.width/w,y:(sy/n+.5)*cv.height/h,n})}
+ return out;
+}
+function applyMarkers(m,blobs){
+ const P={...m.pts},tg={sh:P.sh,el:P.el,wr:P.wr,hip:P.hip,kn:P.kn,an:P.an,he:P.he,mt:P.ball},R=Math.max(m.thigh*.35,cv.width*.02),pairs=[];
+ for(const k in tg)blobs.forEach((b,i)=>{const d=Math.hypot(b.x-tg[k].x,b.y-tg[k].y);if(d<R)pairs.push([d,k,i])});
+ pairs.sort((a,b)=>a[0]-b[0]);const used=new Set(),done={};
+ for(const [d,k,i] of pairs){if(done[k]||used.has(i))continue;done[k]={x:blobs[i].x,y:blobs[i].y};used.add(i)}
+ for(const k in done){if(k==='mt')P.ball=done[k];else P[k]=done[k]}
+ if(!done.mt&&done.he)P.ball={x:P.he.x+(P.to.x-P.he.x)*.7,y:P.he.y+(P.to.y-P.he.y)*.7};
+ const r=metricsFrom(P,m.dir,m.side);r.mk=done;return r;
+}
 /* ---------- cycle tracker ---------- */
 let rec=false,recSrc='',T,edit=false,lastM=null,recS={p:[],hr:[],cad:[],bal:[]};
 const mkCanvas=()=>{const c=document.createElement('canvas');c.width=1;c.height=1;return c};
@@ -588,7 +618,8 @@ function loop(){
  if(srcKind==='file'&&vid.duration)$('#seek').value=Math.round(vid.currentTime/vid.duration*1000);
  const lm=res&&res.landmarks&&res.landmarks[0];
  if(!lm){if(now-lastRender>400){setSt('畫面中找不到騎士，請調整鏡頭讓全身入鏡。');lastRender=now}return}
- const m=compute(lm,W,H);
+ let m=compute(lm,W,H);
+ if($('#mkMode').value==='green'){const bl=findBlobs();m=applyMarkers(m,bl);const n=Object.keys(m.mk).length;if(now-lastRender>200)$('#mkSt').textContent='貼紙 '+n+'/8'+(n<8?'（未偵測到的用 AI 補）':'')}
  lastM=m;$('#bEdit').disabled=false;
  draw(m,W);
  if(!vid.paused)feed(m,now);
@@ -819,6 +850,7 @@ $('#gNext').addEventListener('click',()=>{gStep=gStep===G.length-1?3:gStep+1;ren
 $('#mode').addEventListener('change',e=>{S.mode=e.target.value;save();if(S.mode==='guide'){gStep=0;location.hash='analyze'}renderGuide()});
 /* ---------- init ---------- */
 $('#crankEcho').textContent=S.bike.U??'–';
+$('#mkMode').value=S.mk||'ai';$('#mkMode').addEventListener('change',e=>{S.mk=e.target.value;$('#mkSt').textContent='';save()});
 if(!S.clientId)save();
 renderBikeForm();drawBike();renderRider();renderBodyOut();renderMetrics(S.analysis,false);renderGuide();route();
 }
