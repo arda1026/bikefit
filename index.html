@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bike fitting 工作台</title>
-<meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，可暫停畫面手動拖曳關節點校正，類似專業動態 fitting 系統。">
+<meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，可暫停畫面手動拖曳關節點校正，並可用藍牙連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -68,6 +68,8 @@ textarea{width:100%;min-height:100px}
 .gck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}.gck input{width:22px;height:22px;min-height:0}
 .gq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.gq label{display:grid;gap:4px;font-size:15px}
 .gbig{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:26px;font-weight:700;line-height:1.2}
+.sen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:600px){.sen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sen div{background:var(--soft);border-radius:10px;padding:8px 10px}.sen span{display:block;font-size:13px;color:var(--mut)}.sen b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1}.sen small{font-size:14px;color:var(--mut);font-weight:500}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 .grp h3{font-size:20px;margin:14px 0 6px;color:var(--redink)}
@@ -180,6 +182,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <div class="st" id="editSt" style="margin-top:6px"></div>
    </div>
    <p class="st" id="status">AI 模型尚未載入，開啟影像時會自動載入（第一次約 20 MB）。</p>
+   <div class="card" style="margin-top:8px">
+    <div class="mh"><h2 style="font-size:22px">藍牙感測器</h2><span class="st" id="senSt">未連接</span></div>
+    <div class="bar" style="margin:8px 0">
+     <button id="bPow">連接功率計／智慧訓練台</button>
+     <button id="bHr">連接心率帶</button>
+     <button id="bCad">連接踏頻器</button>
+    </div>
+    <div class="sen" id="senTiles"></div>
+    <p class="note" style="margin:6px 0 0">使用 Chrome 或 Edge，電腦需有藍牙。支援 BLE 標準的功率計、智慧訓練台（FTMS）、心率帶與踏頻器；只有 ANT+ 的裝置無法連接。記錄時會一起統計平均值。</p>
+   </div>
   </div>
   <aside class="card">
    <div class="mh"><h2 style="font-size:26px">踩踏量測</h2><span class="tag" id="mtag">尚無資料</span></div>
@@ -504,11 +516,11 @@ function draw(m,W){
 }
 
 /* ---------- cycle tracker ---------- */
-let rec=false,recSrc='',T,edit=false,lastM=null;
+let rec=false,recSrc='',T,edit=false,lastM=null,recS={p:[],hr:[],cad:[],bal:[]};
 const mkCanvas=()=>{const c=document.createElement('canvas');c.width=1;c.height=1;return c};
 const SNAPK=['bdc','tdc','kops'];
 let snapW={},snapC={};
-function resetTracker(){T={cx:null,cy:null,n:0,prevDx:null,lastB:0,cur:null,cycles:[],t0:performance.now()};trail.length=0;SNAPK.forEach(k=>{snapW[k]=mkCanvas();snapC[k]=mkCanvas()})}
+function resetTracker(){recS={p:[],hr:[],cad:[],bal:[]};T={cx:null,cy:null,n:0,prevDx:null,lastB:0,cur:null,cycles:[],t0:performance.now()};trail.length=0;SNAPK.forEach(k=>{snapW[k]=mkCanvas();snapC[k]=mkCanvas()})}
 resetTracker();
 function grab(k){const c=snapW[k],w=Math.min(640,cv.width),h=Math.round(cv.height*w/cv.width);c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h)}
 const newCycle=t=>({t,kneeMax:-1,kneeMin:999,hipMin:999,torso:[],shoulder:[],elbow:[],ankMin:999,ankMax:-1,fwd:-1e9,kopsPx:NaN,bxMin:1e9,bxMax:-1e9,thigh:[],shank:[],ua:[],fa:[],trunk:[]});
@@ -553,6 +565,9 @@ function stopRec(commit){
  if(!commit)return;
  const s=summarize(T.cycles);
  if(!s||s.n<3){setSt('偵測到的完整踩踏圈數不足（'+(s?s.n:0)+' 圈），請確認整個腳與踏板都在畫面中，並記錄更久一點。');return}
+ const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+ s.power=av(recS.p);s.hr=av(recS.hr);s.sCad=av(recS.cad.filter(x=>x>0));s.bal=av(recS.bal);s.balRef=SEN.balRef;
+ if(recS.p.length)s.pMax=Math.max(...recS.p);if(recS.hr.length)s.hrMax=Math.max(...recS.hr);
  S.analysis=s;snaps={};SNAPK.forEach(k=>{if(snapC[k].width>1)snaps[k]=snapC[k].toDataURL('image/jpeg',.82)});
  save();renderMetrics(S.analysis,false);setSt('完成：分析 '+s.n+' 圈。到「Fit 報告」查看調整建議。');
  if(S.mode==='guide'){gStep=4;renderGuide()}
@@ -647,6 +662,8 @@ function renderReport(){
  if(a){h+='<table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th class="num">建議範圍</th><th>判定</th></tr></thead><tbody>'+MET.map(m=>{const v=a[m.k],r=R[m.k],st=r?status(m.k,v):null;return '<tr><td>'+m.n+'</td><td class="num">'+(m.k==='kops'||m.k==='cad'?r0(v):r1(v))+' '+m.u+'</td><td class="num">'+(r?r[0]+'–'+r[1]+' '+m.u:'—')+'</td><td class="'+(st?st[0]:'')+'">'+(st?st[1]:'—')+'</td></tr>'}).join('')+'</tbody></table>';
   if(a.scale)h+='<p class="note">比例尺依曲柄 '+esc(B.U)+' mm 換算：約 '+r1(a.scale)+' mm／像素。下死點膝角逐圈一致性 ±'+r1(a.consist)+'°，踏頻 '+r0(a.cad)+' rpm。</p>';}
  else h+='<p class="note">尚未分析。先到「動態分析」錄影或上傳影片。</p>';
+ if(a&&(Number.isFinite(a.power)||Number.isFinite(a.hr)||Number.isFinite(a.sCad))){const bl=Number.isFinite(a.bal)?(a.balRef?'左 '+r0(a.bal)+'% / 右 '+r0(100-a.bal)+'%':r0(a.bal)+'%'):'–';
+  h+='<h3>騎乘數據（記錄期間）</h3><table class="stack"><thead><tr><th>平均功率</th><th>最大功率</th><th>平均心率</th><th>最大心率</th><th>踏頻</th><th>左右平衡</th></tr></thead><tbody><tr><td>'+r0(a.power)+' W</td><td>'+r0(a.pMax)+' W</td><td>'+r0(a.hr)+' bpm</td><td>'+r0(a.hrMax)+' bpm</td><td>'+r0(a.sCad)+' rpm</td><td>'+bl+'</td></tr></tbody></table><p class="note">調整前後在相同功率或心率下比較角度，結果最有意義。</p>'}
  if(snaps.bdc||snaps.tdc||snaps.kops)h+='<h3>關鍵位置截圖</h3><div class="snaps">'+[['bdc','下死點（膝角最大）'],['tdc','上死點（膝角最小）'],['kops','3 點鐘（KOPS）']].filter(x=>snaps[x[0]]).map(x=>'<figure><img src="'+snaps[x[0]]+'" alt="'+x[1]+'"><figcaption>'+x[1]+'</figcaption></figure>').join('')+'</div>';
  h+='<h3>調整建議</h3>'+(out.length?'<ul class="recs">'+out.map(o=>'<li class="'+(o.ok?'good':'')+'"><b>'+esc(o.t)+'</b><p>'+esc(o.w)+'</p>'+(o.a?'<p class="note">'+esc(o.a)+'</p>':'')+'</li>').join('')+'</ul>':'<p class="note">完成動態分析後產生。</p>');
  h+='<h3>單車尺寸：目前與建議</h3><table class="stack"><thead><tr><th>代號</th><th>項目</th><th class="num">目前</th><th class="num">調整</th><th class="num">建議值</th></tr></thead><tbody>';
@@ -661,6 +678,7 @@ $('#bPrint').addEventListener('click',()=>{try{window.print()}catch(e){}setTimeo
 function textSummary(){
  const a=S.analysis,{out,dlt}=recommend(),B=S.bike;let t='Bike fit report — '+(S.rider.name||'')+' '+(S.rider.date||today())+'\n項目：'+DISC[S.disc]+'\n\n[動態角度]\n';
  if(a)MET.forEach(m=>{const r=RANGES[S.disc][m.k];t+=m.n+'：'+(m.k==='kops'||m.k==='cad'?r0(a[m.k]):r1(a[m.k]))+m.u+(r?'（建議 '+r[0]+'–'+r[1]+'）':'')+'\n'});
+ if(a&&Number.isFinite(a.power))t+='平均功率：'+r0(a.power)+' W\n';if(a&&Number.isFinite(a.hr))t+='平均心率：'+r0(a.hr)+' bpm\n';
  t+='\n[調整建議]\n'+out.map(o=>'• '+o.t+'：'+o.w).join('\n')+'\n\n[尺寸建議]\n';
  Object.keys(dlt).forEach(k=>{if(dlt[k]&&B[k]!=null)t+=k+' '+BIKELBL[k]+'：'+B[k]+' → '+(+B[k]+dlt[k])+'（'+sgn(dlt[k])+'）\n'});
  if(S.notes)t+='\n[備註]\n'+S.notes+'\n';return t;
@@ -675,7 +693,7 @@ function renderHist(){
  renderClients();
  const r=getRecs().filter(x=>$('#allRec').checked||x.clientId===S.clientId);
  if(!r.length){$('#hist').innerHTML='<p class="note">這位客戶還沒有紀錄。</p>';return}
- const cols=[['kneeExt','膝伸'],['kneeFlex','膝屈'],['hipMin','髖角'],['torso','軀幹'],['shoulder','肩角'],['elbow','肘角'],['kops','KOPS']],bc=[['C','座高'],['G','後移'],['R','Reach'],['E','Drop']];
+ const cols=[['kneeExt','膝伸'],['kneeFlex','膝屈'],['hipMin','髖角'],['torso','軀幹'],['shoulder','肩角'],['elbow','肘角'],['kops','KOPS'],['power','功率'],['hr','心率']],bc=[['C','座高'],['G','後移'],['R','Reach'],['E','Drop']];
  $('#hist').innerHTML='<table><thead><tr><th>日期</th><th>騎士</th><th>項目</th>'+cols.map(c=>'<th class="num">'+c[1]+'</th>').join('')+bc.map(c=>'<th class="num">'+c[1]+'</th>').join('')+'<th></th></tr></thead><tbody>'+r.map((x,i)=>{const p=r[i+1];const df=(v,pv)=>p&&Number.isFinite(v)&&Number.isFinite(pv)&&Math.round(v-pv)?' <small class="note">('+sgn(Math.round(v-pv))+')</small>':'';
   return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(DISC[x.disc]||'')+'</td>'+cols.map(c=>'<td class="num">'+r0(x.a[c[0]])+df(x.a[c[0]],p&&p.a[c[0]])+'</td>').join('')+bc.map(c=>'<td class="num">'+esc(x.bike[c[0]]??'–')+df(+x.bike[c[0]],p&&+p.bike[c[0]])+'</td>').join('')+'<td><button data-del="'+x.id+'" aria-label="刪除">刪除</button></td></tr>'}).join('')+'</tbody></table><p class="note">括號內為與前一筆的差異。</p>';
 }
@@ -722,6 +740,53 @@ $('#editBar').addEventListener('click',e=>{const k=e.target.dataset.set;if(!k||!
  if(!/手動/.test(a.src))a.src+='＋手動校正';
  save();renderMetrics(a,false);$('#editSt').textContent='已套用：'+msg+'。';
 });
+/* ---------- bluetooth sensors ---------- */
+const SEN={power:NaN,hr:NaN,cad:NaN,bal:NaN,balRef:0,pBuf:[],tP:0,tH:0,tC:0,crank:null,devs:{}};
+function senTiles(){const now=Date.now(),f=(v,t)=>now-t<5000&&Number.isFinite(v)?Math.round(v):'–';
+ const p3=SEN.pBuf.filter(x=>now-x.t<3000).map(x=>x.v),pa=p3.length?p3.reduce((a,b)=>a+b,0)/p3.length:NaN;
+ const bal=Number.isFinite(SEN.bal)&&now-SEN.tP<5000?(SEN.balRef?'左 '+Math.round(SEN.bal)+' / 右 '+Math.round(100-SEN.bal):Math.round(SEN.bal)+'%'):'–';
+ $('#senTiles').innerHTML='<div><span>功率（3 秒平均）</span><b>'+f(pa,SEN.tP)+'</b><small> W</small></div><div><span>心率</span><b>'+f(SEN.hr,SEN.tH)+'</b><small> bpm</small></div><div><span>踏頻</span><b>'+f(SEN.cad,SEN.tC)+'</b><small> rpm</small></div><div><span>左右平衡</span><b style="font-size:22px">'+bal+'</b></div>';
+ const names=Object.values(SEN.devs);$('#senSt').textContent=names.length?'已連接：'+names.join('、'):'未連接';}
+setInterval(senTiles,1000);
+function crankCad(revs,time){const c=SEN.crank;SEN.crank={revs,time,at:Date.now()};if(!c)return;let dr=(revs-c.revs+65536)%65536,dt=((time-c.time+65536)%65536)/1024;
+ if(dr>0&&dt>0){const v=dr/dt*60;if(v<220){SEN.cad=v;SEN.tC=Date.now();if(rec)recS.cad.push(v)}}else if(Date.now()-c.at>2500){SEN.cad=0;SEN.tC=Date.now();SEN.crank.at=Date.now()}else SEN.crank=c;}
+function onPower(dv){const fl=dv.getUint16(0,true);let o=4;const pw=dv.getInt16(2,true);
+ if(fl&1){SEN.bal=dv.getUint8(o)/2;SEN.balRef=fl&2?1:0;o+=1;if(rec)recS.bal.push(SEN.bal)}
+ if(fl&4)o+=2;if(fl&16)o+=6;if(fl&32&&dv.byteLength>=o+4)crankCad(dv.getUint16(o,true),dv.getUint16(o+2,true));
+ setPow(pw)}
+function setPow(pw){SEN.power=pw;SEN.tP=Date.now();SEN.pBuf.push({t:SEN.tP,v:pw});if(SEN.pBuf.length>60)SEN.pBuf.shift();if(rec)recS.p.push(pw)}
+function onFtms(dv){const fl=dv.getUint16(0,true);let o=2;
+ if(!(fl&1))o+=2;if(fl&2)o+=2;
+ if(fl&4){const c=dv.getUint16(o,true)/2;o+=2;SEN.cad=c;SEN.tC=Date.now();if(rec&&c>0)recS.cad.push(c)}
+ if(fl&8)o+=2;if(fl&16)o+=3;if(fl&32)o+=2;
+ if(fl&64){setPow(dv.getInt16(o,true));o+=2}
+ if(fl&128)o+=2;if(fl&256)o+=5;
+ if(fl&512&&dv.byteLength>o){const h=dv.getUint8(o);if(h>0)setHr(h)}}
+function setHr(h){SEN.hr=h;SEN.tH=Date.now();if(rec)recS.hr.push(h)}
+function onHr(dv){const fl=dv.getUint8(0);setHr(fl&1?dv.getUint16(1,true):dv.getUint8(1))}
+function onCsc(dv){const fl=dv.getUint8(0);let o=1;if(fl&1)o+=6;if(fl&2)crankCad(dv.getUint16(o,true),dv.getUint16(o+2,true))}
+async function connectBt(kind){
+ if(!navigator.bluetooth){$('#senSt').textContent='這個瀏覽器或環境不支援藍牙，請用 Chrome 或 Edge 開啟網址版（iPhone 不支援）。';return}
+ const cfg={pow:{filters:[{services:[0x1818]},{services:[0x1826]}],opt:[0x1818,0x1826,0x180d]},hr:{filters:[{services:[0x180d]}],opt:[0x180d]},cad:{filters:[{services:[0x1816]}],opt:[0x1816]}}[kind];
+ try{
+  const dev=await navigator.bluetooth.requestDevice({filters:cfg.filters,optionalServices:cfg.opt});
+  $('#senSt').textContent='連接中：'+(dev.name||'裝置')+'…';
+  const gatt=await dev.gatt.connect();
+  const sub=async(svc,ch,fn)=>{try{const s=await gatt.getPrimaryService(svc),c=await s.getCharacteristic(ch);c.addEventListener('characteristicvaluechanged',e=>fn(e.target.value));await c.startNotifications();return true}catch(e){return false}};
+  let ok=false;
+  if(kind==='pow'){ok=await sub(0x1818,0x2a63,onPower);if(!ok)ok=await sub(0x1826,0x2ad2,onFtms)}
+  if(kind==='hr')ok=await sub(0x180d,0x2a37,onHr);
+  if(kind==='cad')ok=await sub(0x1816,0x2a5b,onCsc);
+  if(!ok)throw new Error('裝置沒有提供對應的數據');
+  const id=dev.id||dev.name;SEN.devs[id]=dev.name||kind;
+  dev.addEventListener('gattserverdisconnected',()=>{delete SEN.devs[id];senTiles()});
+  senTiles();
+ }catch(e){if(e.name==='NotFoundError')$('#senSt').textContent='已取消選擇裝置。';else $('#senSt').textContent='連接失敗：'+(e.name==='SecurityError'||e.name==='NotAllowedError'?'此環境不允許藍牙，請用 Chrome／Edge 開啟網址版。':(e.message||e.name))}
+}
+$('#bPow').addEventListener('click',()=>connectBt('pow'));
+$('#bHr').addEventListener('click',()=>connectBt('hr'));
+$('#bCad').addEventListener('click',()=>connectBt('cad'));
+senTiles();
 /* ---------- self-fit guide ---------- */
 let gStep=0;
 const G=[
