@@ -321,6 +321,7 @@ const r1=v=>Number.isFinite(v)?(Math.round(v*10)/10).toFixed(1):'–';
 const sgn=v=>v>0?'+'+v:''+v;
 const median=a=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return NaN;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const sd=a=>{a=a.filter(Number.isFinite);if(a.length<2)return NaN;const m=a.reduce((s,x)=>s+x,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+const stamp=(t=Date.now())=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const DEG=180/Math.PI;
 
@@ -450,7 +451,7 @@ function renderMetrics(d,isLive){
  const tag=$('#mtag'),note=$('#mnote');
  if(isLive&&live.knee!=null){tag.textContent='即時';note.textContent='目前畫面的瞬時角度。按「開始記錄」逐圈統計下死點、上死點與 KOPS。'}
  else if(d&&d.sample){tag.textContent='範例數據';note.textContent='這是示範用的範例數據，完成第一次記錄後就會取代。'}
- else if(d){tag.textContent=d.n?d.n+' 圈':'手動標點';note.textContent=(d.markers?'貼紙模式・':'AI 模式（膝、髖誤差約 ±3–6°）・')+(d.date||'')+'・'+(d.src||'')+(d.n?'・下死點膝角一致性 ±'+r1(d.consist)+'°'+(d.n<8?'・圈數偏少，建議記錄 10 圈以上':''):'')+(d.manual&&d.manual.length?'・手動校正：'+d.manual.join('、'):'')}
+ else if(d){tag.textContent=d.n?d.n+' 圈':'手動標點';note.textContent=(d.markers?'貼紙模式・':'AI 模式（膝、髖誤差約 ±3–6°）・')+'記錄時間 '+(d.ts||d.date||'')+(d.secs?'（'+d.secs+' 秒）':'')+'・'+(d.src||'')+(d.n?'・下死點膝角一致性 ±'+r1(d.consist)+'°'+(d.n<8?'・圈數偏少，建議記錄 10 圈以上':''):'')+(d.manual&&d.manual.length?'・手動校正：'+d.manual.join('、'):'')}
  else{tag.textContent='尚無資料';note.textContent=''}
  const list=isLive?[['knee','膝角（即時）'],['hip','髖角（即時）'],['torso','軀幹角'],['shoulder','肩角'],['elbow','肘角']].map(x=>({k:x[0],n:x[1],u:'°',rk:x[0]==='knee'||x[0]==='hip'?null:x[0]})):MET.map(m=>({...m,rk:m.k}));
  $('#metrics').innerHTML=list.map(m=>{
@@ -650,7 +651,7 @@ function summarize(cs){
  if(!cs.length)return null;
  const md=k=>median(cs.map(c=>c[k]));
  const span=md('span'),U=+S.bike.U||170,sc=span>0?U/(span/2):NaN;
- return {date:today(),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kops:md('kopsPx')*sc,cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc};
+ return {date:today(),ts:stamp(),at:Date.now(),secs:Math.round((performance.now()-T.t0)/1000),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kops:md('kopsPx')*sc,cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc};
 }
 $('#bRec').addEventListener('click',()=>{if(rec)stopRec(true);else{resetTracker();rec=true;recSrc=srcKind==='cam'?'攝影機即時':'影片分析';$('#bRec').textContent='停止記錄';if(srcKind==='file'&&vid.paused)vid.play()}});
 function stopRec(commit){
@@ -785,7 +786,7 @@ const refsHtml=()=>'<ul class="note" style="padding-left:18px">'+REFS.map(r=>'<l
 function renderReport(){
  const a=S.analysis,R=RANGES[S.disc],{out,dlt}=recommend(),rd=S.rider,B=S.bike;
  let h='<h2>Bike fit report</h2><div class="note">'+esc(DISC[S.disc])+' · 動態姿勢分析'+(a&&a.sample?' · 目前顯示範例數據':'')+'</div>';
- h+='<div class="rhead"><div><span>騎士</span><strong>'+esc(rd.name||'—')+'</strong></div><div><span>報告日期</span><strong>'+esc(rd.date||today())+'</strong></div><div><span>騎乘項目</span><strong>'+esc(DISC[S.disc])+'</strong></div><div><span>分析</span><strong>'+(a?esc(a.src)+(a.n?' · '+a.n+' 圈':''):'尚未分析')+'</strong></div>'+(S.studio.name||S.studio.fitter?'<div><span>Fitting 執行</span><strong>'+esc([S.studio.name,S.studio.fitter].filter(Boolean).join(' · '))+'</strong></div>':'')+'</div>';
+ h+='<div class="rhead"><div><span>騎士</span><strong>'+esc(rd.name||'—')+'</strong></div><div><span>報告日期</span><strong>'+esc(rd.date||today())+'</strong></div><div><span>騎乘項目</span><strong>'+esc(DISC[S.disc])+'</strong></div><div><span>分析</span><strong>'+(a?esc(a.src)+(a.n?' · '+a.n+' 圈':''):'尚未分析')+'</strong></div>'+(a&&a.ts?'<div><span>記錄時間</span><strong>'+esc(a.ts)+'</strong></div>':'')+(S.studio.name||S.studio.fitter?'<div><span>Fitting 執行</span><strong>'+esc([S.studio.name,S.studio.fitter].filter(Boolean).join(' · '))+'</strong></div>':'')+'</div>';
  h+='<h3>動態關節角度</h3>';
  if(a){h+='<table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th class="num">建議範圍</th><th>判定</th></tr></thead><tbody>'+MET.map(m=>{const v=a[m.k],r=R[m.k],st=r?status(m.k,v):null;return '<tr><td>'+m.n+'</td><td class="num">'+(m.k==='kops'||m.k==='cad'?r0(v):r1(v))+' '+m.u+'</td><td class="num">'+(r?r[0]+'–'+r[1]+' '+m.u:'—')+'</td><td class="'+(st?st[0]:'')+'">'+(st?st[1]:'—')+'</td></tr>'}).join('')+'</tbody></table>';
   if(a.scale)h+='<p class="note">比例尺依曲柄 '+esc(B.U)+' mm 換算：約 '+r1(a.scale)+' mm／像素。下死點膝角逐圈一致性 ±'+r1(a.consist)+'°，踏頻 '+r0(a.cad)+' rpm。</p>';}
@@ -826,7 +827,7 @@ function renderHist(){
  if(!r.length){$('#hist').innerHTML='<p class="note">這位客戶還沒有紀錄。</p>';return}
  const cols=[['kneeExt','膝伸'],['kneeFlex','膝屈'],['hipMin','髖角'],['torso','軀幹'],['shoulder','肩角'],['elbow','肘角'],['kops','KOPS'],['power','功率'],['hr','心率']],bc=[['C','座高'],['G','後移'],['R','Reach'],['E','Drop']];
  $('#hist').innerHTML='<table><thead><tr><th>日期</th><th>騎士</th><th>項目</th>'+cols.map(c=>'<th class="num">'+c[1]+'</th>').join('')+bc.map(c=>'<th class="num">'+c[1]+'</th>').join('')+'<th></th></tr></thead><tbody>'+r.map((x,i)=>{const p=r[i+1];const df=(v,pv)=>p&&Number.isFinite(v)&&Number.isFinite(pv)&&Math.round(v-pv)?' <small class="note">('+sgn(Math.round(v-pv))+')</small>':'';
-  return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(DISC[x.disc]||'')+'</td>'+cols.map(c=>'<td class="num">'+r0(x.a[c[0]])+df(x.a[c[0]],p&&p.a[c[0]])+'</td>').join('')+bc.map(c=>'<td class="num">'+esc(x.bike[c[0]]??'–')+df(+x.bike[c[0]],p&&+p.bike[c[0]])+'</td>').join('')+'<td><button data-del="'+x.id+'" aria-label="刪除">刪除</button></td></tr>'}).join('')+'</tbody></table><p class="note">括號內為與前一筆的差異。</p>';
+  return '<tr><td>'+esc(x.date)+(x.a&&x.a.ts?' <small class="note">'+esc(x.a.ts.slice(11,16))+'</small>':'')+'</td><td>'+esc(x.name)+'</td><td>'+esc(DISC[x.disc]||'')+'</td>'+cols.map(c=>'<td class="num">'+r0(x.a[c[0]])+df(x.a[c[0]],p&&p.a[c[0]])+'</td>').join('')+bc.map(c=>'<td class="num">'+esc(x.bike[c[0]]??'–')+df(+x.bike[c[0]],p&&+p.bike[c[0]])+'</td>').join('')+'<td><button data-del="'+x.id+'" aria-label="刪除">刪除</button></td></tr>'}).join('')+'</tbody></table><p class="note">括號內為與前一筆的差異。</p>';
 }
 $('#hist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;putRecs(getRecs().filter(x=>String(x.id)!==id));renderHist()});
 
