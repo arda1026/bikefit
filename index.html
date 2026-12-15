@@ -136,6 +136,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <option value="mtb">登山車／礫石</option>
    </select>
    <button id="bFb2" class="noprint" style="background:#fff;color:var(--red);border-color:#fff">意見回饋</button>
+   <a class="btn noprint" href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.7);text-decoration:none" title="原始碼在 GitHub，歡迎一起優化">GitHub</a>
   </div>
  </div>
  <nav id="nav">
@@ -321,6 +322,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="card" style="max-width:860px">
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
+  <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.10 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>原始碼公開連結放上網頁（右上角 GitHub），歡迎大家一起優化</li><li>新增「更新紀錄」頁面</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.9 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>意見回饋改成網頁內小視窗，訪客不用登入；加入算術驗證與防機器人機制</li><li>訪客計數改為不重複訪客（同一個瀏覽器只算一次）</li><li>標題下方顯示訪客人數</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.8 <small class="note" style="font-weight:400">2026-12-14</small></h3><ul style="margin:6px 0 0 1.2em"><li>支援 iPhone：Safari 直接開啟即可用後鏡頭即時分析，分析時螢幕不會自動變暗</li><li>新增「● 錄下分析畫面」，把畫面連同骨架與角度存成影片</li><li>iPhone HEVC 影片無法播放時顯示解決方法</li><li>新增意見回饋功能</li><li>結果、紀錄與報告標示量測設備（攝影機型號）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.7 <small class="note" style="font-weight:400">2026-12-14</small></h3><ul style="margin:6px 0 0 1.2em"><li>KOPS 改以膝蓋前緣計算（AI 抓的是膝關節中心，已自動換算），舊紀錄也一併修正</li><li>Fit 報告可下載原始數據（.json）</li><li>第二鏡頭正面分析：膝蓋左右擺動、骨盆與肩膀傾斜、頭部位置、肩寬與手肘寬、正面輪廓面積，並寫入報告</li><li>每次分析加上記錄時間與秒數</li><li>開啟攝影機或載入影片後，下一步要按的按鈕會變紅色，並加上步驟提示</li></ul></div>
@@ -856,7 +859,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.9 (2026-12-15)';
+const APPV='1.10 (2026-12-15)';
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
   $('#views').innerHTML='<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px">訪客 <b>'+d.value.toLocaleString()+'</b> 人</span>'}catch(e){$('#views').remove()}})()}

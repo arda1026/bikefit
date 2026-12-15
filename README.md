@@ -5,3 +5,7 @@
 網址：https://arda1026.github.io/bikefit/
 
 資料只存在使用者自己的瀏覽器（localStorage），不會上傳。
+
+## 一起優化
+
+歡迎任何人參與改進，說明見 [CONTRIBUTING.md](CONTRIBUTING.md)。沒有 GitHub 帳號也可以在網頁右上角「意見回饋」免登入回報。
