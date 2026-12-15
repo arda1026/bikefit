@@ -3147,5 +3147,61 @@ window.I18N={
 "儲存失敗時會顯示提示：瀏覽器無法儲存資料（例如無痕模式或空間已滿）時，頁面上方出現紅色提醒，請改用「下載原始數據」或列印 PDF 保存（Codex 審查回饋）": [
 "Save failures are now shown: when the browser can't store data (e.g. private mode or full storage), a red notice appears at the top asking you to use \"Download raw data\" or print to PDF (Codex review feedback)",
 "保存に失敗したときに通知を表示：ブラウザがデータを保存できない場合（プライベートモードや容量不足など）、ページ上部に赤い通知が出て「生データをダウンロード」または PDF 印刷での保存を案内します（Codex レビューのフィードバック）"
+],
+"高（貼紙或手動校正確認）": [
+"High (confirmed by markers or manual correction)",
+"高（マーカーまたは手動補正で確認）"
+],
+"中（AI 量測，膝、髖誤差約 3–6°，未經貼紙確認）": [
+"Medium (AI measurement, knee/hip error about 3–6°, not confirmed by markers)",
+"中（AI 計測、膝・股関節の誤差約 3–6°、マーカー未確認）"
+],
+"°（膝屈曲 ": [
+"° (knee flexion ",
+"°（膝屈曲 "
+],
+"°），建議 ": [
+"°), recommended ",
+"°）、推奨 "
+],
+"°（屈曲 ": [
+"° (flexion ",
+"°（屈曲 "
+],
+"低（差距在量測誤差內）": [
+"Low (difference within measurement error)",
+"低（差が計測誤差の範囲内）"
+],
+"可信度：": [
+"Confidence: ",
+"信頼度："
+],
+"（可信度：": [
+" (confidence: ",
+"（信頼度："
+],
+"<p class=\"note\">膝角量法：本系統量的是動態踩踏中膝蓋伸最直時的內夾角（屈曲角 = 180° − 內夾角），本次屈曲 ": [
+"<p class=\"note\">How knee angle is measured: this app measures the interior knee angle at maximum extension while pedalling (flexion = 180° − interior angle). Flexion this session: ",
+"<p class=\"note\">膝角の計測方法：本アプリはペダリング中に膝が最も伸びた時の内角を計測します（屈曲角 = 180° − 内角）。今回の屈曲 "
+],
+"°。不同量法的參考範圍不同，不能混用（Millour 等 2019）：靜態下死點 25–35°、動態最大伸展 30–40°、動態 6 點鐘 33–43°。動態與靜態平均差約 8°。</p>": [
+"°. Reference ranges depend on the method and must not be mixed (Millour et al. 2019): static bottom dead centre 25–35°, dynamic maximum extension 30–40°, dynamic 6 o'clock 33–43°. Dynamic and static differ by about 8° on average.</p>",
+"°。計測方法によって参考範囲が異なり、混用できません（Millour ら 2019）：静的下死点 25–35°、動的最大伸展 30–40°、動的 6 時 33–43°。動的と静的の平均差は約 8°。</p>"
+],
+"膝屈曲參考範圍依量法不同：靜態下死點 25–35°、動態最大伸展 30–40°、動態 6 點鐘 33–43°；動態與靜態平均差約 8°": [
+"Knee flexion reference depends on method: static BDC 25–35°, dynamic max extension 30–40°, dynamic 6 o'clock 33–43°; dynamic vs static differ by about 8° on average",
+"膝屈曲の参考範囲は計測方法で異なる：静的下死点 25–35°、動的最大伸展 30–40°、動的 6 時 33–43°；動的と静的の平均差は約 8°"
+],
+"調整建議加上「可信度」（貼紙或手動校正確認為高、純 AI 為中、接近邊界為低）；膝角同時顯示屈曲角，報告說明靜態與動態量法的參考範圍不同，並加入 Millour 等（2019）研究（使用者回饋）": [
+"Recommendations now show a confidence level (high when confirmed by markers or manual correction, medium for AI only, low near the range limit); knee angle also shows flexion, and the report explains that static and dynamic methods use different reference ranges, citing Millour et al. (2019) (user feedback)",
+"調整提案に「信頼度」を追加（マーカーまたは手動補正で確認＝高、AI のみ＝中、範囲の境界付近＝低）。膝角に屈曲角も表示し、静的と動的の計測方法で参考範囲が異なることをレポートで説明、Millour ら（2019）の研究を追加（ユーザーフィードバック）"
+],
+"作者 Chi-Ta He（何啟達）・": [
+"By Chi-Ta He (何啟達) · ",
+"作者 Chi-Ta He（何啟達）・"
+],
+"首頁標題下方加上作者姓名與聯絡 email": [
+"Added the author's name and contact email under the title",
+"タイトルの下に作者名と連絡先メールを追加"
 ]
 };
