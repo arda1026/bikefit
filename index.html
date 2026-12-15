@@ -831,7 +831,9 @@ function renderReport(){
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
 const APPV='2026.12.14';
-if(/github\.io$/.test(location.hostname)){const im=new Image();im.alt='瀏覽人次';im.referrerPolicy='no-referrer';im.style.cssText='height:20px;vertical-align:middle';im.onerror=()=>$('#views').remove();im.src='https://visitor-badge.laobi.icu/badge?page_id=arda1026.bikefit&left_text='+encodeURIComponent('瀏覽人次')+'&left_color=%23111111&right_color=%23e1262d';$('#views').appendChild(im)}
+if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
+ try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
+  $('#views').innerHTML='<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px">訪客 <b>'+d.value.toLocaleString()+'</b> 人</span>'}catch(e){$('#views').remove()}})()}
 function feedbackUrl(){const ua=navigator.userAgent,br=(ua.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||[''])[0],os=(ua.match(/Windows NT [\d.]+|Mac OS X [\d_]+|Android [\d.]+|iPhone OS [\d_]+|Linux/)||[''])[0];
  const env=['版本：'+APPV,'瀏覽器：'+br+'（'+os+'）','模式：'+(S.mode==='guide'?'Self-fit':'專業 fitter')+'・'+(DISC[S.disc]||''),'標記：'+(S.mk==='green'?'螢光綠貼紙':'AI'),'攝影機：'+(equipTxt(S.equip)||'未記錄'),'感測器：'+(Object.values(SEN.devs||{}).join('、')||'無')].join('\n');
  return 'https://github.com/arda1026/bikefit/issues/new?template=feedback.yml&env='+encodeURIComponent(env)}
