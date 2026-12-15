@@ -2943,5 +2943,193 @@ window.I18N={
 "首頁標題下方顯示目前版本與更新日期，點一下可看更新紀錄（使用者回饋）": [
 "Current version and update date shown under the title; click to see the changelog (user feedback)",
 "タイトル下に現在のバージョンと更新日を表示、クリックで更新履歴へ（ユーザーの要望）"
+],
+"無貼紙命中紀錄，視同 AI 量測・": [
+"No marker hits recorded, treated as AI measurement · ",
+"マーカー検出記録なし、AI 計測として扱う・"
+],
+"貼紙命中 ": [
+"Marker hits ",
+"マーカー検出 "
+],
+"・捨棄 ": [
+" · discarded ",
+"・除外 "
+],
+"另有 ": [
+" Another ",
+"ほかに "
+],
+" 圈因速度異常、踏板行程太小或關節被遮擋而捨棄。": [
+" cycles were discarded for abnormal timing, too little pedal travel or occluded joints.",
+" 周期を速度異常・ペダル移動量不足・関節の遮蔽のため除外しました。"
+],
+"（捨棄 ": [
+" (discarded ",
+"（除外 "
+],
+" 圈）": [
+" cycles)",
+" 周期）"
+],
+"目前版本只給方向，不自動換算毫米數。每次只改一項、幅度 3–5 mm，騎 2–3 次後用相同條件複測。": [
+"This version gives the direction only and does not convert to millimetres. Change one thing at a time by 3–5 mm, ride 2–3 times, then re-test under the same conditions.",
+"このバージョンは方向のみを示し、ミリ単位には換算しません。1 回に 1 項目だけ 3–5 mm 変更し、2–3 回走ってから同じ条件で再測定してください。"
+],
+"坐墊高度可考慮": [
+"Consider saddle height: ",
+"サドルの高さ："
+],
+"先確認卡踏位置與腳踝動作。": [
+"First check cleat position and ankle motion. ",
+"まずクリート位置と足首の動きを確認してください。"
+],
+"目前坐墊鼻端在 BB 垂線後方 ": [
+"The saddle nose is currently behind the BB vertical by ",
+"現在サドル先端は BB 垂線の後方 "
+],
+" mm，接近 UCI 規定的 50 mm，前移空間有限。": [
+" mm, close to the UCI 50 mm limit, so there is little room to move forward.",
+" mm で、UCI 規定の 50 mm に近く前方に動かす余地は少ない。"
+],
+"坐墊可考慮": [
+"Consider moving the saddle",
+"サドル"
+],
+"KOPS 毫米數是用曲柄長與腳掌水平行程推估比例尺，腳掌角度、鏡頭角度或曲柄長度填錯都會放大誤差，調整前請先確認。KOPS 也沒有經過科學驗證（Holliday & Swart 2021），只當起始參考。": [
+"The KOPS millimetres use a scale estimated from crank length and the foot's horizontal travel; foot angle, camera angle or a wrong crank length all magnify the error, so check these before adjusting. KOPS is also not scientifically validated (Holliday & Swart 2021); use it only as a starting reference. ",
+"KOPS のミリ値はクランク長と足の水平移動量から縮尺を推定しているため、足の角度・カメラ角度・クランク長の入力ミスで誤差が拡大します。調整前に確認してください。KOPS は科学的に検証されていない（Holliday & Swart 2021）ため、出発点の目安としてのみ使ってください。"
+],
+"墊肘可考慮": [
+"Consider moving the arm pads",
+"アームパッド"
+],
+"墊肘高度可考慮": [
+"Consider arm pad height: ",
+"アームパッドの高さ："
+],
+"把手高度可考慮": [
+"Consider bar height: ",
+"ハンドルの高さ："
+],
+"reach 可考慮": [
+"consider reach: ",
+"リーチ："
+],
+"上半身角度建議複測": [
+"Re-test upper-body angles",
+"上半身の角度は再測定を推奨"
+],
+"各角度指向的 reach 方向不一致，先確認握位與拍攝角度再決定。": [
+"The angles point to different reach directions; check hand position and camera angle before deciding. ",
+"各角度が示すリーチの方向が一致しません。握り位置と撮影角度を確認してから判断してください。"
+],
+"TT 姿勢以墊肘 stack／reach 調整為主（墊片、墊肘座前後孔位），肘角主要由延伸把角度與長度決定；調整後請確認 UCI 長度限制。": [
+"In a TT position adjust mainly the pad stack/reach (spacers, pad bracket holes); the elbow angle is set mostly by extension angle and length. Check UCI length limits afterwards. ",
+"TT ポジションはパッドのスタック／リーチ（スペーサー、パッド台座の穴位置）で調整し、肘角は主にエクステンションの角度と長さで決まります。調整後は UCI の長さ制限を確認してください。"
+],
+"軀幹角也受骨盆前傾、柔軟度與騎乘目標影響，請先用相同握位複測。": [
+"Torso angle also depends on pelvic tilt, flexibility and riding goals; re-test with the same hand position first. ",
+"体幹角は骨盤の前傾・柔軟性・走行目的にも左右されるため、まず同じ握り位置で再測定してください。"
+],
+"接近邊界，建議複測": [
+"Near the limit, re-test recommended",
+"境界付近、再測定を推奨"
+],
+" 略超出建議範圍，差距在目前量測誤差內（角度約 3–6°、KOPS 約 5 mm），且沒有貼紙命中或手動校正可以確認。": [
+" slightly outside the recommended range, but within measurement error (about 3–6° for angles, about 5 mm for KOPS), and not confirmed by marker hits or manual correction.",
+" が推奨範囲をわずかに外れていますが、計測誤差（角度約 3–6°、KOPS 約 5 mm）の範囲内で、マーカー検出や手動補正による確認もありません。"
+],
+"貼上螢光綠貼紙並確認畫面上偵測得到、鏡頭與車身垂直後再錄一次，或暫停畫面手動校正關節點；若仍超出再調整。": [
+"Apply fluorescent green markers and confirm they are detected on screen, set the camera perpendicular to the bike and record again, or pause and correct the joints by hand; adjust only if it is still out of range.",
+"蛍光グリーンのマーカーを貼って画面上で検出されることを確認し、カメラを車体と垂直にして再撮影するか、一時停止して関節点を手動補正してください。それでも範囲外なら調整します。"
+],
+"量測品質：": [
+"Measurement quality: ",
+"計測品質："
+],
+"側（記錄時鎖定）": [
+" side (locked while recording)",
+"側（記録中は固定）"
+],
+"AI 模式・": [
+"AI mode · ",
+"AI モード・"
+],
+"比例尺由曲柄長與腳掌水平行程推估，未經校正。": [
+"Scale estimated from crank length and foot travel, not calibrated.",
+"縮尺はクランク長と足の水平移動量から推定、未校正。"
+],
+"<h3>UCI 計時車規則檢查（以目前尺寸計算）</h3><table class=\"stack\"><thead><tr><th>項目</th><th>限制</th><th class=\"num\">數值</th><th>判定</th></tr></thead><tbody>": [
+"<h3>UCI time trial rule check (current dimensions)</h3><table class=\"stack\"><thead><tr><th>Item</th><th>Limit</th><th class=\"num\">Value</th><th>Result</th></tr></thead><tbody>",
+"<h3>UCI タイムトライアル規則チェック（現在の寸法で計算）</h3><table class=\"stack\"><thead><tr><th>項目</th><th>制限</th><th class=\"num\">数値</th><th>判定</th></tr></thead><tbody>"
+],
+"</tbody></table><p class=\"note\">目前版本只依角度給調整方向，不自動計算建議值；請分次調整並複測。</p>": [
+"</tbody></table><p class=\"note\">This version only gives adjustment directions from the angles and does not calculate target values; adjust in small steps and re-test.</p>",
+"</tbody></table><p class=\"note\">このバージョンは角度から調整の方向のみを示し、推奨値は計算しません。少しずつ調整して再測定してください。</p>"
+],
+"\n[尺寸建議]\n": [
+"\n[Size suggestions]\n",
+"\n[寸法の提案]\n"
+],
+"肩": [
+"shoulder",
+"肩"
+],
+"肘": [
+"elbow",
+"肘"
+],
+"腕": [
+"wrist",
+"手首"
+],
+"髖": [
+"hip",
+"股関節"
+],
+"膝": [
+"knee",
+"膝"
+],
+"踝": [
+"ankle",
+"足首"
+],
+"跟": [
+"heel",
+"かかと"
+],
+"掌": [
+"ball of foot",
+"母趾球"
+],
+"調整建議暫停自動換算毫米數，只給調整方向與複測步驟（舊版會把角度直接換算成零件位移，例如登山車建議縮把 340 mm、軀幹角推出把手降低 106 mm）": [
+"Adjustment advice no longer converts angles to millimetres; it gives the direction and a re-test step (older versions turned angles straight into part offsets, e.g. narrowing an MTB bar by 340 mm or lowering the bar by 106 mm)",
+"調整アドバイスはミリ単位の自動換算を停止し、方向と再測定の手順のみ表示（旧版は角度をそのまま部品の移動量に換算し、MTB でハンドル幅 340 mm 縮小やハンドル 106 mm 下げなどを提示していた）"
+],
+"貼紙模式改以實際命中判定：關鍵畫面沒有偵測到貼紙時視同 AI 量測，不會直接觸發調整；手動校正的關節點也算確認": [
+"Marker mode now checks actual hits: if markers were not detected at the key frames the result is treated as AI-only and does not trigger an adjustment; manually corrected points also count as confirmed",
+"マーカーモードは実際の検出で判定：重要なフレームでマーカーが検出されなければ AI 計測と同じ扱いになり調整を出さない。手動補正した関節点も確認済みとして扱う"
+],
+"KOPS 分開「範圍內」「接近邊界」「超出」，接近邊界時改為建議複測，不再顯示「合適」": [
+"KOPS now separates \"in range\", \"near the limit\" and \"out of range\"; near the limit asks for a re-test instead of saying it fits",
+"KOPS を「範囲内」「境界付近」「範囲外」に区別し、境界付近では「適正」ではなく再測定を提案"
+],
+"把手寬度建議只用於公路彎把，登山車、TT 與鐵人不再套用肩寬規則": [
+"Bar width advice now applies to road drop bars only; the shoulder-width rule is no longer used for MTB, TT or triathlon",
+"ハンドル幅のアドバイスはロードのドロップハンドルのみに適用し、MTB・TT・トライアスロンには肩幅ルールを使わない"
+],
+"記錄時鎖定量測側與方向，避免兩條腿拼成一圈；關節被遮擋太多、速度異常的圈會被捨棄，報告顯示捨棄圈數與貼紙命中率": [
+"Side and direction are locked while recording so the two legs are not mixed into one cycle; cycles with too much occlusion or abnormal timing are discarded, and the report shows discarded cycles and marker hit rates",
+"記録中は計測側と向きを固定し、左右の脚が 1 周期に混ざらないように。関節の遮蔽が多い周期や速度異常の周期は除外し、レポートに除外数とマーカー検出率を表示"
+],
+"影片分析改用影片本身的時間分圈與計算踏頻，暫停、拖曳或改變播放速度不再影響結果": [
+"Video analysis now uses the video's own timeline for cycles and cadence, so pausing, seeking or changing playback speed no longer skews results",
+"動画解析は動画自体の時間で周期とケイデンスを計算し、一時停止・シーク・再生速度変更の影響を受けない"
+],
+"Self-fit 模式 30 秒自動停止記錄，畫面暫時找不到騎士時也會生效": [
+"Self-fit mode now stops recording after 30 seconds even when the rider is temporarily not detected",
+"Self-fit モードの 30 秒自動停止が、ライダーを一時的に検出できないときも動作するように"
 ]
 };

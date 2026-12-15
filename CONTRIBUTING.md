@@ -20,6 +20,14 @@ python3 -m http.server 8000
 
 攝影機與藍牙需要 `localhost` 或 https 才能使用。
 
+量測與建議邏輯有回歸測試（需要 Node.js，不用安裝套件）：
+
+```bash
+node tests/regression.cjs
+```
+
+修改 `recommend()`、分圈或量測相關程式後請先跑過。
+
 ## 回報問題
 
 - 有 GitHub 帳號：開一個 Issue（有範本）。
