@@ -3263,5 +3263,21 @@ window.I18N={
 "新增「6 風阻測試」頁：依 fitting 數據建立 3D 騎士與安全帽模型，估算正面面積與多個偏航角的 CdA、顯示氣流示意，並可匯出 STL 給 CFD 使用；估算結果會顯示在 Fit 報告（使用者需求）": [
 "New \"6 Aero test\" page: builds a 3D rider and helmet from your fit data, estimates frontal area and CdA across several yaw angles, shows an airflow view and exports STL for CFD; the estimate appears in the Fit report (user request)",
 "「6 空力テスト」ページを追加：フィッティングデータから 3D のライダーとヘルメットを作り、前面投影面積と複数のヨー角での CdA を推定、気流を表示し、CFD 用に STL を書き出せます。推定結果は Fit レポートに表示（ユーザー要望）"
+],
+"掃描模型": [
+"Scanned model",
+"スキャンモデル"
+],
+"（實測正面面積 ": [
+" (measured frontal area ",
+"（実測前面投影面積 "
+],
+" m²）": [
+" m²)",
+" m²）"
+],
+"風阻測試頁新增「3D 掃描」：用兩台攝影機或照片自動去背，重建騎士 3D 外形，並用正面照實測正面面積校正；也可匯入手機掃描 App 的 GLB／OBJ／STL／PLY 檔。Fit 報告會標示是否使用掃描模型（使用者需求）": [
+"Aero page adds \"3D scan\": two cameras or photos are auto-segmented to rebuild the rider's 3D shape, calibrated by the frontal area measured on the front photo; GLB/OBJ/STL/PLY files from phone scan apps can also be imported. The Fit report notes when a scanned model was used (user request)",
+"空力テストページに「3D スキャン」を追加：2 台のカメラまたは写真から自動で人物を切り抜き、ライダーの 3D 形状を再構築、正面写真で実測した前面投影面積で補正します。スマホのスキャンアプリの GLB／OBJ／STL／PLY も読み込み可能。Fit レポートにスキャンモデル使用の有無を表示（ユーザー要望）"
 ]
 };
