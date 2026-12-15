@@ -46,6 +46,8 @@ const D={
 '姿勢 ':['Position ','姿勢 '],'安全帽 ':['Helmet ','ヘルメット '],
 '快的氣流':['faster air','速い流れ'],'慢的氣流／尾流':['slow air / wake','遅い流れ／後流'],'迎風面受壓大':['high windward pressure','風圧が高い面'],
 '受壓小':['low','低い'],
+'只拍了 2–3 個角度時，側風角度的面積會偏大，多拍幾個斜角會更準。':['With only 2–3 views the yawed areas come out too large; add a few diagonal views for better numbers.','2〜3 方向だけだとヨー角での面積が大きめに出ます。斜めの角度を追加すると正確になります。'],
+'目前使用掃描模型計算面積；Cd 仍依軀幹角滑桿估算。':['Area now comes from the scanned model; Cd is still estimated from the torso-angle slider.','面積はスキャンモデルから計算中。Cd は体幹角スライダーから推定します。'],
 '計時帽的尾巴翹起太多（頭壓太低），優勢會變小。':['The TT helmet tail is lifted (head too low), so its advantage shrinks.','TT ヘルメットの尾が上がっていて（頭が低すぎ）、効果が小さくなります。'],
 '公路・競賽':['Road race','ロード・レース'],'公路・耐力／休閒':['Road endurance','ロード・エンデュランス'],'計時車 TT（UCI）':['TT (UCI)','TT（UCI）'],'鐵人三項':['Triathlon','トライアスロン'],'登山車／礫石':['MTB / gravel','MTB／グラベル']
 };
@@ -116,7 +118,9 @@ const fill=new THREE.DirectionalLight(0xffffff,.6);fill.position.set(-3,2,-3);sc
 const grid=new THREE.GridHelper(6,24,0x3a404a,0x22262c);scene.add(grid);
 const BBH=.27; // bottom-bracket height above ground
 const world=new THREE.Group();world.position.y=BBH;scene.add(world);
-const riderG=new THREE.Group(),bikeG=new THREE.Group();world.add(riderG,bikeG);
+const riderG=new THREE.Group(),bikeG=new THREE.Group(),scanG=new THREE.Group();world.add(riderG,bikeG,scanG);
+// SCAN: a scanned / imported body replaces the parametric rider. {kind:'cam'|'file', bike:bool (scan already has the bike), anchor:'hip'|'none', bodies:[{c,r}] local, frontA}
+let SCAN=null;
 
 const VIEWS={front:[3.2,1.05,0],side:[0,1.0,3.6],top:[.1,4.2,.01],iso:[2.4,1.7,2.2]};
 function setView(k){const v=VIEWS[k];cam.position.set(v[0],v[1],v[2]);ctl.target.set(.1,.9,0);ctl.update()}
@@ -261,7 +265,14 @@ function buildBike(){
  });
 }
 let J0=null,crank=0;
-function rebuild(){buildBike();buildRider();updatePose(crank)}
+function rebuild(){buildBike();buildRider();updatePose(crank);placeScan()}
+function placeScan(){if(SCAN&&SCAN.anchor==='hip')scanG.position.copy(pose(0).hip);else scanG.position.set(0,0,0)}
+function bikeVis(){bikeG.visible=OPT.bike&&!(SCAN&&SCAN.bike)}
+function setScan(obj,info){
+ disposeGroup(scanG);SCAN=null;
+ if(obj){scanG.add(obj);obj.traverse(o=>{o.layers.set(1);if(o.isMesh&&OPT.press){o.userData.mat=o.material;o.material=PRESS}});SCAN=info}
+ riderG.visible=!SCAN;bikeVis();placeScan();flowBodies=bodies();changed(false);
+}
 function updatePose(c){J0=pose(c);for(const p of parts)p.upd(J0)}
 
 /* ---------- projected area ---------- */
@@ -277,9 +288,12 @@ function silhouette(yaw,layers){
  renderer.readRenderTargetPixels(rt,0,0,AW,AH,buf);renderer.setRenderTarget(null);scene.background=bg;scene.overrideMaterial=ov;
  let n=0;for(let i=0;i<buf.length;i+=4)if(buf[i]>127)n++;return n*PX*PX;
 }
+// test helper: rider silhouette as a mask image (top row first) plus the hip centre in pixels
+function maskAt(yaw){silhouette(yaw,[1]);const mask=new Uint8Array(AW*AH);for(let y=0;y<AH;y++)for(let x=0;x<AW;x++)mask[(AH-1-y)*AW+x]=buf[(y*AW+x)*4]>127?1:0;
+ const h=pose(0).hip.clone().add(world.position).project(ocam);return{mask,w:AW,h:AH,s:PX,anchor:{x:(h.x+1)/2*AW,y:(1-h.y)/2*AH}}}
 const YAWS=[0,5,10,15,20];
 function measure(){
- const out=YAWS.map(y=>({yaw:y,A:0,Ar:0})),N=8,bv=bikeG.visible;bikeG.visible=true;
+ const out=YAWS.map(y=>({yaw:y,A:0,Ar:0})),N=SCAN?1:8,bv=bikeG.visible;bikeG.visible=!(SCAN&&SCAN.bike);
  for(let i=0;i<N;i++){updatePose(i*360/N);out.forEach(o=>{o.A+=silhouette(o.yaw,[1,2])/N;o.Ar+=silhouette(o.yaw,[1])/N})}
  bikeG.visible=bv;updatePose(crank);return out;
 }
@@ -296,10 +310,13 @@ const rho=()=>{const p=101325*Math.pow(1-2.25577e-5*P.alt,5.25588);return p/(287
 const watts=(cda,v=P.v)=>.5*rho()*cda*Math.pow(v/3.6,3);
 let RES=null;
 function compute(){
- const m=measure(),cd=cdOf(P.torso),h=helmetD(pose(0)),A0=m[0].A;
+ const m=measure(),cd=cdOf(P.torso),h=helmetD(pose(0));
+ // a camera scan is calibrated to the frontal area measured directly on the front photo
+ if(SCAN&&SCAN.frontA&&m[0].Ar>0){const k=SCAN.frontA/m[0].Ar;for(const o of m){o.A+=(k-1)*o.Ar;o.Ar*=k}}
+ const A0=m[0].A;
  RES={cd,helmet:h,rows:m.map(o=>{const cda=cd*(A0+.3*(o.A-A0))+h.d;return{...o,cda,W:watts(cda)}})};
  RES.cda=RES.rows[0].cda;RES.A=A0;RES.W=RES.rows[0].W;
- try{localStorage.setItem('bf.aero',JSON.stringify({date:new Date().toISOString().slice(0,10),pos:P.pos,helmet:P.helmet,torso:P.torso,A:+A0.toFixed(3),cda:+RES.cda.toFixed(3),v:P.v,W:Math.round(RES.W),yaw:RES.rows.map(r=>({y:r.yaw,A:+r.A.toFixed(3),cda:+r.cda.toFixed(3)}))}))}catch(e){}
+ try{localStorage.setItem('bf.aero',JSON.stringify({date:new Date().toISOString().slice(0,10),pos:P.pos,helmet:P.helmet,torso:P.torso,A:+A0.toFixed(3),cda:+RES.cda.toFixed(3),v:P.v,W:Math.round(RES.W),yaw:RES.rows.map(r=>({y:r.yaw,A:+r.A.toFixed(3),cda:+r.cda.toFixed(3)})),scan:SCAN?SCAN.kind:null,frontA:SCAN&&SCAN.frontA?+SCAN.frontA.toFixed(3):null}))}catch(e){}
  show();
 }
 const f3=v=>v.toFixed(3),f0=v=>Math.round(v);
@@ -311,7 +328,7 @@ function show(){
  let h=`<tr><th>${tr('偏航角')}</th><th>${tr('迎風面積')} m²</th><th>${tr('其中騎士')} m²</th><th>CdA m²</th><th>${tr('估算耗功')} W</th></tr>`;
  for(const r of R.rows)h+=`<tr><td>${r.yaw}°</td><td>${f3(r.A)}</td><td>${f3(r.Ar)}</td><td>${f3(r.cda)}</td><td>${f0(r.W)}</td></tr>`;
  document.getElementById('tYaw').innerHTML=h;
- document.getElementById('perCda').textContent=tr('CdA 每少 0.01 m²，在 ')+P.v+tr(' km/h 約省 ')+(watts(.01)).toFixed(1)+tr(' W。')+(R.helmet.warn?' '+tr('計時帽的尾巴翹起太多（頭壓太低），優勢會變小。'):'');
+ document.getElementById('perCda').textContent=tr('CdA 每少 0.01 m²，在 ')+P.v+tr(' km/h 約省 ')+(watts(.01)).toFixed(1)+tr(' W。')+(R.helmet.warn&&!SCAN?' '+tr('計時帽的尾巴翹起太多（頭壓太低），優勢會變小。'):'')+(SCAN?' '+tr('目前使用掃描模型計算面積；Cd 仍依軀幹角滑桿估算。')+(SCAN.kind==='cam'&&SCAN.views<4?' '+tr('只拍了 2–3 個角度時，側風角度的面積會偏大，多拍幾個斜角會更準。'):''):'');
  showCmp();
 }
 function snapshot(){return{pos:P.pos,helmet:P.helmet,torso:P.torso,shoulder:P.shoulder,elbow:P.elbow,elW:P.elW,head:P.head,A:RES.A,cda:RES.cda,W:RES.W,v:P.v}}
@@ -340,6 +357,7 @@ function spawn(i,anywhere){
  const p=CEN.clone().addScaledVector(wind,-ahead).addScaledVector(side,s);p.y=h;fp[i*3]=p.x;fp[i*3+1]=p.y;fp[i*3+2]=p.z;fw[i]=0;fage[i]=0;
 }
 function bodies(){ // sphere chain in world coordinates
+ if(SCAN){const o=scanG.position.clone().add(V(0,BBH,0));return SCAN.bodies.map(b=>({c:b.c.clone().add(o),r:b.r}))}
  const J=J0,B=[],o=V(0,BBH,0),f=Math.sqrt((P.W/(P.H*P.H))/22)*J.hs;
  const chain=(a,b,r)=>{const d=a.distanceTo(b),n=Math.max(1,Math.ceil(d/(r*1.2)));for(let i=0;i<=n;i++)B.push({c:a.clone().lerp(b,i/n).add(o),r})};
  for(const k of ['L','R']){chain(J['hip'+k],J['kn'+k],.07*f);chain(J['kn'+k],J['an'+k],.048*f);chain(J['sh'+k],J['el'+k],.045*f);chain(J['el'+k],J['hd'+k],.035*f)}
@@ -404,8 +422,8 @@ document.getElementById('iW').addEventListener('change',e=>{const v=num(e.target
 for(const [id,k] of [['iV','v'],['iT','T'],['iAlt','alt']])document.getElementById(id).addEventListener('change',e=>{const v=+e.target.value;if(Number.isFinite(v))P[k]=v;changed(false)});
 const tog=(id,k,fn)=>document.getElementById(id).addEventListener('click',e=>{OPT[k]=!OPT[k];e.currentTarget.setAttribute('aria-pressed',OPT[k]);fn&&fn();legend()});
 tog('tFlow','flow',()=>{lines.visible=OPT.flow});
-tog('tPress','press',()=>riderG.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.userData.mat=o.userData.mat||o.material;o.material=OPT.press?PRESS:o.userData.mat}}));
-tog('tBike','bike',()=>{bikeG.visible=OPT.bike});
+tog('tPress','press',()=>[riderG,scanG].forEach(g=>g.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.userData.mat=o.userData.mat||o.material;o.material=OPT.press?PRESS:o.userData.mat}})));
+tog('tBike','bike',bikeVis);
 tog('tSpin','spin');
 document.getElementById('vYaw').addEventListener('input',e=>{setYaw(+e.target.value);syncUI()});
 document.getElementById('bBase').addEventListener('click',()=>{if(!RES)return;BASE=snapshot();try{localStorage.setItem('bf.aeroBase',JSON.stringify(BASE))}catch(e){}showCmp()});
@@ -418,7 +436,7 @@ function exportSTL(withBike){
   for(let i=0;i<n;i+=3){const i0=idx?idx.getX(i):i,i1=idx?idx.getX(i+1):i+1,i2=idx?idx.getX(i+2):i+2;
    a.fromBufferAttribute(pos,i0).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(pos,i1).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(pos,i2).applyMatrix4(o.matrixWorld);
    tris.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z)}});
- take(riderG);if(withBike)take(bikeG);
+ take(SCAN?scanG:riderG);if(withBike&&!(SCAN&&SCAN.bike))take(bikeG);
  const nt=tris.length/9,dv=new DataView(new ArrayBuffer(84+nt*50));
  const hdr='BikeFit aero model, mm, +X forward, +Y up';for(let i=0;i<hdr.length;i++)dv.setUint8(i,hdr.charCodeAt(i));
  dv.setUint32(80,nt,true);let o=84;const n=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();
@@ -437,7 +455,8 @@ setYaw(0);syncUI();rebuild();flowBodies=bodies();for(let i=0;i<NP;i++)spawn(i,tr
 compute();
 let last=performance.now();
 function loop(){const now=performance.now(),dt=Math.min((now-last)/1000,.05);last=now;
- if(OPT.spin){crank=(crank+dt*120)%360;updatePose(crank);if(OPT.flow)flowBodies=bodies()}
+ if(OPT.spin){crank=(crank+dt*120)%360;updatePose(crank);if(OPT.flow&&!SCAN)flowBodies=bodies()}
  if(OPT.flow)stepFlow(dt);ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__aero={P,get RES(){return RES},compute,setPos,rebuild,measure,pose,setYaw,stepFlow,renderer,scene,cam,setView,OPT};
+window.__aero={maskAt,updatePose,setScan,get SCAN(){return SCAN},D,tr,LANG,BBH,AN,BIKE,isTT,P,get RES(){return RES},compute,setPos,rebuild,measure,pose,setYaw,stepFlow,renderer,scene,cam,setView,OPT};
+import('./scan.js?v=2').then(m=>m.init(window.__aero)).catch(e=>console.error(e));

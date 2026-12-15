@@ -50,7 +50,14 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 .note{font-size:14px;color:var(--mut)}
 .src{font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px}
 ol.refs{font-size:14px;color:var(--mut);padding-left:20px}
+[hidden]{display:none!important}
+button:disabled{opacity:.45;cursor:not-allowed}
 .full{grid-column:1/-1}
+#scVids video{width:100%;border-radius:8px;background:#000;aspect-ratio:16/9}
+.vw{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vw canvas{width:96px;border-radius:6px;background:#000}
+.vw select{min-height:36px;padding:4px 6px;font-size:14px}
+.vw button{min-height:36px;padding:4px 10px}
 </style>
 </head>
 <body>
@@ -100,6 +107,37 @@ ol.refs{font-size:14px;color:var(--mut);padding-left:20px}
     <label><span data-t>體重（kg）</span><input id="iW" type="number" min="40" max="130" step="1"></label>
    </div>
   </div>
+  <div class="card" id="scanCard">
+   <h2 data-t>3D 掃描</h2>
+   <div class="row" role="group" aria-label="Scan source">
+    <button data-sm="cam" aria-pressed="true" data-t>攝影機／照片掃描</button><button data-sm="file" aria-pressed="false" data-t>匯入掃描檔</button>
+   </div>
+   <div id="smCam">
+    <p class="note" data-t>騎士穿好車衣、戴好安全帽坐上訓練台，曲柄放水平，保持不動，整個人（含雙腳和安全帽）都要入鏡。攝影機距離 3 公尺以上、高度約在腰部。兩台攝影機（正面＋側面）會同時拍；拍越多角度，3D 形狀越準（可以移動其中一台再拍，或用手機照片補）。</p>
+    <div class="row"><button id="scCam" data-t>開啟攝影機</button><button id="scShot" class="pri" disabled data-t>拍下這個姿勢</button></div>
+    <div id="scVids" class="grid2" hidden><video id="scV1" playsinline muted></video><video id="scV2" playsinline muted></video></div>
+    <div class="grid2" style="margin-top:6px">
+     <label><span data-t>新照片的角度</span><select id="scAng"><option value="auto" data-t>自動判斷（正面／側面）</option><option value="45" data-t>右前方 45°</option><option value="-45" data-t>左前方 45°</option><option value="135" data-t>右後方 135°</option><option value="-135" data-t>左後方 135°</option><option value="180" data-t>正後方</option></select></label>
+     <label><span data-t>從照片加入</span><input id="scFile" type="file" accept="image/*" multiple></label>
+     <label><span data-t>比例參考</span><select id="scRef"><option value="L" data-t>雙手握點寬度（＝把手寬）</option><option value="PW" data-t>兩肘寬度（＝墊肘寬）</option></select></label>
+     <label><span data-t>參考寬度（mm）</span><input id="scRefMm" type="number" min="200" max="600" step="1"></label>
+    </div>
+    <div id="scList"></div>
+    <div class="row"><button id="scBuild" class="pri" disabled data-t>建立 3D 模型</button></div>
+   </div>
+   <div id="smFile" hidden>
+    <p class="note" data-t>用 iPhone LiDAR 或 Polycam、Scaniverse、KIRI Engine 等 App 繞騎士掃一圈，匯出 GLB、OBJ、STL 或 PLY 檔再匯入。</p>
+    <input id="scImp" type="file" accept=".glb,.gltf,.obj,.stl,.ply">
+    <div class="grid2" style="margin-top:6px">
+     <label><span data-t>單位</span><select id="scUnit"><option value="auto" data-t>自動</option><option value="1">m</option><option value="0.01">cm</option><option value="0.001">mm</option></select></label>
+     <label><span data-t>上方軸</span><select id="scUp"><option value="y">+Y</option><option value="z">+Z</option></select></label>
+    </div>
+    <div class="sl"><label for="scRot" data-t>轉向（讓騎士朝向畫面右前方的 +X）</label><input type="range" id="scRot" min="-180" max="180" step="5" value="0"><output></output></div>
+    <label class="row" style="font-size:15px"><input type="checkbox" id="scHasBike" checked style="min-height:0;width:20px;height:20px"> <span data-t>掃描檔已經包含單車</span></label>
+   </div>
+   <div class="row"><button id="scOff" disabled data-t>改回簡化模型</button></div>
+   <p class="note" id="scSt" aria-live="polite"></p>
+  </div>
   <div class="card">
    <h2 data-t>姿勢</h2>
    <div class="row" role="group" aria-label="Position">
@@ -140,6 +178,6 @@ ol.refs{font-size:14px;color:var(--mut);padding-left:20px}
   </ol>
  </section>
 </main>
-<script type="module" src="aero.js?v=1"></script>
+<script type="module" src="aero.js?v=2"></script>
 </body>
 </html>
