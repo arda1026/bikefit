@@ -2919,5 +2919,21 @@ window.I18N={
 "改善搜尋引擎收錄（網站說明、sitemap）": [
 "Better search engine indexing (site description, sitemap)",
 "検索エンジン向けの改善（サイト説明・sitemap）"
+],
+"🔒 本網站絕不上傳或儲存任何人的 fitting 紀錄、影片與身體資料。": [
+"🔒 This site never uploads or stores anyone's fitting records, videos or body data.",
+"🔒 本サイトは、誰のフィッティング記録・動画・身体データも一切アップロード・保存しません。"
+],
+"分析全部在你的瀏覽器內完成，紀錄只存在你自己的裝置，清除瀏覽器資料即刪除。": [
+"All analysis runs inside your browser; records stay only on your own device, and clearing browser data deletes them.",
+"解析はすべてブラウザ内で行われ、記録はご自身の端末にのみ保存されます。ブラウザのデータを消去すると削除されます。"
+],
+"僅有的對外連線：匿名訪客人數計數（不含任何 fitting 資料），以及你主動按「意見回饋」送出的文字。": [
+"The only outside connections: an anonymous visitor count (no fitting data), and text you choose to send with \"Feedback\".",
+"外部への通信は、匿名の訪問者数カウント（フィッティングデータは含まない）と、「フィードバック」で自分から送信した文章のみです。"
+],
+"網頁上方加註隱私聲明：絕不上傳或儲存任何人的 fitting 紀錄與資料": [
+"Privacy notice at the top: the site never uploads or stores anyone's fitting records or data",
+"ページ上部にプライバシー表示：フィッティング記録やデータを一切アップロード・保存しないことを明記"
 ]
 };
