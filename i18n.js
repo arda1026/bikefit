@@ -2935,5 +2935,13 @@ window.I18N={
 "網頁上方加註隱私聲明：絕不上傳或儲存任何人的 fitting 紀錄與資料": [
 "Privacy notice at the top: the site never uploads or stores anyone's fitting records or data",
 "ページ上部にプライバシー表示：フィッティング記録やデータを一切アップロード・保存しないことを明記"
+],
+"更新於 ": [
+"updated ",
+"更新 "
+],
+"首頁標題下方顯示目前版本與更新日期，點一下可看更新紀錄（使用者回饋）": [
+"Current version and update date shown under the title; click to see the changelog (user feedback)",
+"タイトル下に現在のバージョンと更新日を表示、クリックで更新履歴へ（ユーザーの要望）"
 ]
 };
