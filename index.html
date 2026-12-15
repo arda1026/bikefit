@@ -144,6 +144,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <a href="#body" data-v="body">3 騎士身材</a>
   <a href="#report" data-v="report">4 Fit 報告</a>
   <a href="#history" data-v="history">5 客戶與紀錄</a>
+  <a href="#changes" data-v="changes">更新紀錄</a>
  </nav>
 </header>
 <main>
@@ -316,6 +317,19 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
  </div>
 </section>
+<section id="v-changes">
+ <div class="card" style="max-width:860px">
+  <h2 style="font-size:28px">更新紀錄</h2>
+  <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.9 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>意見回饋改成網頁內小視窗，訪客不用登入；加入算術驗證與防機器人機制</li><li>訪客計數改為不重複訪客（同一個瀏覽器只算一次）</li><li>標題下方顯示訪客人數</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.8 <small class="note" style="font-weight:400">2026-12-14</small></h3><ul style="margin:6px 0 0 1.2em"><li>支援 iPhone：Safari 直接開啟即可用後鏡頭即時分析，分析時螢幕不會自動變暗</li><li>新增「● 錄下分析畫面」，把畫面連同骨架與角度存成影片</li><li>iPhone HEVC 影片無法播放時顯示解決方法</li><li>新增意見回饋功能</li><li>結果、紀錄與報告標示量測設備（攝影機型號）</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.7 <small class="note" style="font-weight:400">2026-12-14</small></h3><ul style="margin:6px 0 0 1.2em"><li>KOPS 改以膝蓋前緣計算（AI 抓的是膝關節中心，已自動換算），舊紀錄也一併修正</li><li>Fit 報告可下載原始數據（.json）</li><li>第二鏡頭正面分析：膝蓋左右擺動、骨盆與肩膀傾斜、頭部位置、肩寬與手肘寬、正面輪廓面積，並寫入報告</li><li>每次分析加上記錄時間與秒數</li><li>開啟攝影機或載入影片後，下一步要按的按鈕會變紅色，並加上步驟提示</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.6 <small class="note" style="font-weight:400">2026-12-14</small></h3><ul style="margin:6px 0 0 1.2em"><li>預設使用 USB 外接攝影機，不用筆電內建鏡頭，並記住手動選擇</li><li>依運動科學文獻調整流程：考慮 AI 量測誤差，接近邊界時建議用貼紙複測；加入研究依據清單與更多坐墊高度公式</li><li>版面整理：即時數值固定在畫面上方，不用捲動；支援第二鏡頭分割畫面</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.5 <small class="note" style="font-weight:400">2026-12-14</small></h3><ul style="margin:6px 0 0 1.2em"><li>功率顯示改為即時值，停止踩踏後更快歸零</li><li>同時連功率計和訓練台時，以功率計為準</li><li>顯示感測器電量與封包速率（診斷用）</li><li>Stages 等單邊功率計顯示為「左腿 ×2」</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.4 <small class="note" style="font-weight:400">2026-12-14</small></h3><ul style="margin:6px 0 0 1.2em"><li>支援 ANT+ USB 接收器（功率計、心率帶、智慧訓練台）</li><li>練習台水平檢查</li><li>新增關閉攝影機按鈕</li><li>新增計時車（UCI）與鐵人三項 fitting，含休息把尺寸與 UCI 規則檢查</li><li>螢光綠貼紙標記模式</li><li>藍牙連接功率計、心率帶、踏頻器，配對與錯誤訊息改善</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.0 <small class="note" style="font-weight:400">2026-12-14</small></h3><ul style="margin:6px 0 0 1.2em"><li>第一版上線：側拍 AI 姿勢分析（膝角、髖角、軀幹、肩肘角、KOPS）</li><li>單車尺寸（A–U 代號）、騎士身材推算、Fit 報告（可存 PDF）</li><li>客戶資料庫與多次紀錄比較、手動校正關節點、Self-fit 引導模式</li></ul></div>
+ </div>
+</section>
 
 </main>
 <div id="fbM" class="noprint" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:grid;place-items:center;padding:16px">
@@ -397,7 +411,7 @@ function camLbl(k,st){const n=camName(st);if(n&&!S.equip.man[k]){S.equip[k]=n;sa
 const equipTxt=e=>e?[e.side?'側面：'+e.side:'',e.front?'正面：'+e.front:''].filter(Boolean).join('　'):'';
 
 /* ---------- routing ---------- */
-const VIEWS=['analyze','bike','body','report','history'];
+const VIEWS=['analyze','bike','body','report','history','changes'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'analyze';
  VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);$('#nav a[data-v='+x+']').classList.toggle('on',x===v)});
  if(v==='report')renderReport();if(v==='history')renderHist();if(v==='body')renderBodyOut();}
@@ -842,7 +856,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='2026.12.14';
+const APPV='1.9 (2026-12-15)';
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
   $('#views').innerHTML='<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px">訪客 <b>'+d.value.toLocaleString()+'</b> 人</span>'}catch(e){$('#views').remove()}})()}
