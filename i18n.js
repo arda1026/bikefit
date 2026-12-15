@@ -2907,5 +2907,17 @@ window.I18N={
 "修正切換語言時，瀏覽器自動翻譯或舊快取造成的顯示錯亂": [
 "Fixed garbled display when switching languages, caused by browser auto-translate or stale cache",
 "言語切替時にブラウザの自動翻訳や古いキャッシュで表示が乱れる問題を修正"
+],
+"Bike fitting 工作台｜免費 AI 單車姿勢分析": [
+"Bike fitting workbench | Free AI bike fit posture analysis",
+"Bike fitting ワークベンチ｜無料 AI バイクフィッティング姿勢分析"
+],
+"分享網址到 LINE、Facebook、X 等時，會顯示標題、說明與預覽圖": [
+"Sharing the link on LINE, Facebook, X, etc. now shows a title, description and preview image",
+"LINE・Facebook・X などでリンクを共有するとタイトル・説明・プレビュー画像が表示されるように"
+],
+"改善搜尋引擎收錄（網站說明、sitemap）": [
+"Better search engine indexing (site description, sitemap)",
+"検索エンジン向けの改善（サイト説明・sitemap）"
 ]
 };

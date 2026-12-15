@@ -4,7 +4,32 @@
 <meta charset="utf-8">
 <script>try{if(localStorage.getItem('bf.lang')||/[?&]lang=/.test(location.search)){document.documentElement.setAttribute('translate','no');document.documentElement.classList.add('notranslate');var m=document.createElement('meta');m.name='google';m.content='notranslate';document.head.appendChild(m)}}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bike fitting 工作台</title>
+<title>Bike fitting 工作台｜免費 AI 單車姿勢分析</title>
+<meta name="description" content="免費、開源的瀏覽器版 bike fitting 工具：用攝影機或側拍影片做 AI 姿勢分析，量測膝角、髖角、軀幹角與 KOPS，正面＋側面雙鏡頭，可接藍牙功率計與心率帶，產生 Fit 報告。資料只存在自己的瀏覽器。">
+<meta name="keywords" content="bike fitting,bike fit,單車 fitting,自行車 fitting,坐墊高度,膝角,KOPS,AI 姿勢分析,自己 fit,バイクフィッティング,ポジション調整">
+<link rel="canonical" href="https://arda1026.github.io/bikefit/">
+<meta name="theme-color" content="#e1262d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bike fitting 工作台">
+<meta property="og:title" content="Bike fitting 工作台｜免費 AI 單車姿勢分析">
+<meta property="og:description" content="免費、開源的瀏覽器版 bike fitting 工具：用攝影機或側拍影片做 AI 姿勢分析，量測膝角、髖角、軀幹角與 KOPS，正面＋側面雙鏡頭，可接藍牙功率計與心率帶，產生 Fit 報告。資料只存在自己的瀏覽器。">
+<meta property="og:url" content="https://arda1026.github.io/bikefit/">
+<meta property="og:image" content="https://arda1026.github.io/bikefit/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bike fitting 工作台：AI 在騎乘側面畫面標出關節點與膝角、髖角、軀幹角">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bike fitting 工作台｜免費 AI 單車姿勢分析">
+<meta name="twitter:description" content="免費、開源的瀏覽器版 bike fitting 工具：用攝影機或側拍影片做 AI 姿勢分析，量測膝角、髖角、軀幹角與 KOPS，正面＋側面雙鏡頭，可接藍牙功率計與心率帶，產生 Fit 報告。資料只存在自己的瀏覽器。">
+<meta name="twitter:image" content="https://arda1026.github.io/bikefit/og-image.png">
+<link rel="alternate" hreflang="zh-Hant" href="https://arda1026.github.io/bikefit/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://arda1026.github.io/bikefit/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://arda1026.github.io/bikefit/?lang=ja">
+<link rel="alternate" hreflang="x-default" href="https://arda1026.github.io/bikefit/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Bike fitting 工作台","alternateName":"BikeFit","url":"https://arda1026.github.io/bikefit/","applicationCategory":"SportsApplication","operatingSystem":"Any (web browser)","inLanguage":["zh-Hant","en","ja"],"isAccessibleForFree":true,"license":"https://www.gnu.org/licenses/gpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free, open-source browser bike fitting tool: AI pose analysis from a camera or side-view video, knee/hip/torso angles and KOPS, front and side views, Bluetooth power and heart rate, printable fit report."}</script>
 <meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，含計時車 TT 與鐵人三項模式及 UCI 規則檢查，可暫停畫面手動拖曳關節點校正，支援螢光綠貼紙標記點，並可用藍牙或 ANT+ 接收器連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
 <style>
 :root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","PingFang TC","Hiragino Sans","Hiragino Kaku Gothic ProN","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","Yu Gothic UI","Noto Sans TC","Noto Sans JP",Arial,sans-serif;color-scheme:light dark;--bg:light-dark(#f5f5f3,#111316);--card:light-dark(#fff,#1a1d22);--ink:light-dark(#15171b,#eceef1);--mut:light-dark(#5b626d,#9ca5b0);--line:light-dark(#e1e2e5,#2c3139);--red:#e1262d;--redink:light-dark(#c81e25,#ff6a6f);--ok:light-dark(#1d5fd1,#7aa8ff);--warn:light-dark(#b86e00,#f0a63a);--bad:light-dark(#d01f28,#ff6b6b);--soft:light-dark(#f0f1f3,#22262c)}
@@ -323,6 +348,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.15 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>分享網址到 LINE、Facebook、X 等時，會顯示標題、說明與預覽圖</li><li>改善搜尋引擎收錄（網站說明、sitemap）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.14 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>修正切換語言時，瀏覽器自動翻譯或舊快取造成的顯示錯亂</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.13 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>字體改為 Apple 風格的系統字體（蘋果裝置用蘋方／SF，Windows 用微軟正黑體／Segoe UI），載入更快</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.12 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>右上角新增「▶ 1 分鐘教學」示範影片</li></ul></div>
@@ -357,7 +383,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.14"></script>
+<script src="i18n.js?v=1.15"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -880,7 +906,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.14 (2026-12-15)';
+const APPV='1.15 (2026-12-15)';
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
   $('#views').innerHTML=tr('<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px">訪客 <b>')+d.value.toLocaleString()+tr('</b> 人</span>')}catch(e){$('#views').remove()}})()}
