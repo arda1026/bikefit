@@ -174,6 +174,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  </nav>
 </header>
 <div class="noprint" id="privacy" style="max-width:1200px;margin:10px auto 0;padding:8px 14px;border-radius:12px;background:#e8f5ec;color:#14532d;font-size:14px;line-height:1.5"><b>🔒 本網站絕不上傳或儲存任何人的 fitting 紀錄、影片與身體資料。</b> 分析全部在你的瀏覽器內完成，紀錄只存在你自己的裝置，清除瀏覽器資料即刪除。<span class="note" style="color:#2f6b45"> 僅有的對外連線：匿名訪客人數計數（不含任何 fitting 資料），以及你主動按「意見回饋」送出的文字。</span></div>
+<div class="noprint" id="saveWarn" hidden role="alert" style="max-width:1200px;margin:10px auto 0;padding:8px 14px;border-radius:12px;background:#fdecea;color:#7f1d1d;font-size:14px;line-height:1.5"><span aria-hidden="true">⚠️ </span><span>這個瀏覽器目前無法儲存資料（可能是無痕模式或儲存空間已滿），關閉頁面後設定與紀錄會消失。請用「下載原始數據」或列印 PDF 保存結果。</span> <button type="button" onclick="this.parentNode.hidden=true" style="margin-left:6px">知道了</button></div>
 <main>
 
 <section id="v-analyze">
@@ -349,6 +350,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.19 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>儲存失敗時會顯示提示：瀏覽器無法儲存資料（例如無痕模式或空間已滿）時，頁面上方出現紅色提醒，請改用「下載原始數據」或列印 PDF 保存（Codex 審查回饋）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.18 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>調整建議暫停自動換算毫米數，只給調整方向與複測步驟（舊版會把角度直接換算成零件位移，例如登山車建議縮把 340 mm、軀幹角推出把手降低 106 mm）</li><li>貼紙模式改以實際命中判定：關鍵畫面沒有偵測到貼紙時視同 AI 量測，不會直接觸發調整；手動校正的關節點也算確認</li><li>KOPS 分開「範圍內」「接近邊界」「超出」，接近邊界時改為建議複測，不再顯示「合適」</li><li>把手寬度建議只用於公路彎把，登山車、TT 與鐵人不再套用肩寬規則</li><li>記錄時鎖定量測側與方向，避免兩條腿拼成一圈；關節被遮擋太多、速度異常的圈會被捨棄，報告顯示捨棄圈數與貼紙命中率</li><li>影片分析改用影片本身的時間分圈與計算踏頻，暫停、拖曳或改變播放速度不再影響結果</li><li>Self-fit 模式 30 秒自動停止記錄，畫面暫時找不到騎士時也會生效</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.17 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>首頁標題下方顯示目前版本與更新日期，點一下可看更新紀錄（使用者回饋）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.16 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>網頁上方加註隱私聲明：絕不上傳或儲存任何人的 fitting 紀錄與資料</li></ul></div>
@@ -387,7 +389,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.18"></script>
+<script src="i18n.js?v=1.19"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -461,9 +463,10 @@ const KFRONT=sh=>Number.isFinite(sh)&&sh>250&&sh<600?Math.round(sh*.11):45;
 const kopsFix=a=>{if(a&&!a.sample&&Number.isFinite(a.kops)&&a.kopsJC===undefined){a.kopsJC=a.kops;a.kops=a.kops+KFRONT(a.shank)}return a};
 kopsFix(S.analysis);try{const rr=JSON.parse(localStorage.getItem('bf.records'))||[];if(rr.some(x=>x.a&&x.a.kopsJC===undefined&&Number.isFinite(x.a.kops))){rr.forEach(x=>kopsFix(x.a));localStorage.setItem('bf.records',JSON.stringify(rr))}}catch(e){}
 const getCl=()=>{try{return JSON.parse(localStorage.getItem('bf.clients'))||[]}catch(e){return[]}};
-const putCl=c=>{try{localStorage.setItem('bf.clients',JSON.stringify(c))}catch(e){}};
+const putCl=c=>{try{localStorage.setItem('bf.clients',JSON.stringify(c));return true}catch(e){saveWarn();return false}};
 function syncClient(){if(!S.clientId)S.clientId='c'+Date.now();const c=getCl(),e={id:S.clientId,name:S.rider.name||tr('未命名客戶'),rider:S.rider,bike:S.bike,flex:S.flex,notes:S.notes,disc:S.disc,upd:Date.now()},i=c.findIndex(x=>x.id===e.id);if(i>=0)c[i]=e;else c.push(e);putCl(c)}
-const save=()=>{try{syncClient();localStorage.setItem('bf.state',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{syncClient();localStorage.setItem('bf.state',JSON.stringify(S));return true}catch(e){saveWarn();return false}};
+function saveWarn(){const el=document.getElementById('saveWarn');if(el)el.hidden=false}
 if(!S.studio)S.studio={};if(!S.equip)S.equip={side:'',front:'',man:{}};
 const camName=st=>{try{return (st.getVideoTracks()[0].label||'').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,'').trim().replace(/^.*(PW ?315|AVerMedia.*315|CAM ?315).*$/i,'圓剛 AVerMedia PW315')}catch(e){return ''}};
 function camLbl(k,st){const n=camName(st);if(n&&!S.equip.man[k]){S.equip[k]=n;save();const el=document.getElementById(k==='side'?'eqSide':'eqFront');if(el)el.value=n}}
@@ -933,7 +936,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.18 (2026-12-15)';
+const APPV='1.19 (2026-12-15)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
@@ -971,8 +974,8 @@ $('#bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 
 /* ---------- history ---------- */
 const getRecs=()=>{try{return JSON.parse(localStorage.getItem('bf.records'))||[]}catch(e){return[]}};
-const putRecs=r=>{try{localStorage.setItem('bf.records',JSON.stringify(r));return true}catch(e){return false}};
-$('#bSave').addEventListener('click',()=>{const a=S.analysis;if(!a||a.sample){$('#repSt').textContent=tr('範例數據不會儲存，請先完成一次分析。');return}const r=getRecs();r.unshift({id:Date.now(),clientId:S.clientId,name:S.rider.name||'',date:S.rider.date||today(),disc:S.disc,a,bike:{...S.bike}});$('#repSt').textContent=putRecs(r)?tr('已儲存到紀錄。'):tr('此瀏覽器無法儲存紀錄。')});
+const putRecs=r=>{try{localStorage.setItem('bf.records',JSON.stringify(r));return true}catch(e){saveWarn();return false}};
+$('#bSave').addEventListener('click',()=>{const a=S.analysis;if(!a||a.sample){$('#repSt').textContent=tr('範例數據不會儲存，請先完成一次分析。');return}const r=getRecs();r.unshift({id:Date.now(),clientId:S.clientId,name:S.rider.name||'',date:S.rider.date||today(),disc:S.disc,a,bike:{...S.bike}});$('#repSt').textContent=putRecs(r)?tr('已儲存到紀錄。'):tr('此瀏覽器無法儲存紀錄（可能是無痕模式或儲存空間已滿），請改用「下載原始數據」或列印 PDF 保存。')});
 function renderHist(){
  renderClients();
  const r=getRecs().filter(x=>$('#allRec').checked||x.clientId===S.clientId);

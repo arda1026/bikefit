@@ -3131,5 +3131,21 @@ window.I18N={
 "Self-fit 模式 30 秒自動停止記錄，畫面暫時找不到騎士時也會生效": [
 "Self-fit mode now stops recording after 30 seconds even when the rider is temporarily not detected",
 "Self-fit モードの 30 秒自動停止が、ライダーを一時的に検出できないときも動作するように"
+],
+"這個瀏覽器目前無法儲存資料（可能是無痕模式或儲存空間已滿），關閉頁面後設定與紀錄會消失。請用「下載原始數據」或列印 PDF 保存結果。": [
+"This browser can't save data right now (private mode or storage full). Your settings and records will be lost when you close the page. Use \"Download raw data\" or print to PDF to keep your results.",
+"このブラウザは現在データを保存できません（プライベートモードまたは容量不足の可能性）。ページを閉じると設定と記録は消えます。「生データをダウンロード」または PDF 印刷で結果を保存してください。"
+],
+"知道了": [
+"Got it",
+"了解"
+],
+"此瀏覽器無法儲存紀錄（可能是無痕模式或儲存空間已滿），請改用「下載原始數據」或列印 PDF 保存。": [
+"This browser can't save records (private mode or storage full). Use \"Download raw data\" or print to PDF instead.",
+"このブラウザでは記録を保存できません（プライベートモードまたは容量不足の可能性）。「生データをダウンロード」または PDF 印刷で保存してください。"
+],
+"儲存失敗時會顯示提示：瀏覽器無法儲存資料（例如無痕模式或空間已滿）時，頁面上方出現紅色提醒，請改用「下載原始數據」或列印 PDF 保存（Codex 審查回饋）": [
+"Save failures are now shown: when the browser can't store data (e.g. private mode or full storage), a red notice appears at the top asking you to use \"Download raw data\" or print to PDF (Codex review feedback)",
+"保存に失敗したときに通知を表示：ブラウザがデータを保存できない場合（プライベートモードや容量不足など）、ページ上部に赤い通知が出て「生データをダウンロード」または PDF 印刷での保存を案内します（Codex レビューのフィードバック）"
 ]
 };
