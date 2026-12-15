@@ -2883,5 +2883,21 @@ window.I18N={
 "新增英文與日文版本，依瀏覽器語言自動切換，右上角可手動選擇並記住": [
 "Added English and Japanese versions, chosen automatically from the browser language; pick manually at the top right and it is remembered",
 "英語版と日本語版を追加。ブラウザの言語で自動切替、右上で手動選択すると記憶されます"
+],
+"▶ 1 分鐘教學": [
+"▶ 1-min tutorial",
+"▶ 1分チュートリアル"
+],
+"1 分鐘快速上手": [
+"Get started in 1 minute",
+"1分でわかる使い方"
+],
+"（影片字幕為中文）": [
+"(subtitles in Chinese)",
+"（字幕は中国語です）"
+],
+"右上角新增「▶ 1 分鐘教學」示範影片": [
+"Added a \"▶ 1-min tutorial\" demo video at the top right",
+"右上に「▶ 1分チュートリアル」のデモ動画を追加"
 ]
 };

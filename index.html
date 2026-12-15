@@ -45,7 +45,7 @@ textarea{width:100%;min-height:100px}
 .livebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:6px;background:#0c0d10;border-radius:14px}.livebar[hidden]{display:none}.hud{display:flex;flex-wrap:wrap;gap:6px}.hud:empty{display:none}
 .stages{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.stages.split{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.stages.split{grid-template-columns:minmax(0,1fr)}}
 .an.split{grid-template-columns:minmax(0,1fr)}.an.split>aside{position:static;max-height:none}
-#stage2[hidden]{display:none}#fbM[hidden]{display:none!important}#fbF textarea,#fbF select,#fbF input{border:1px solid var(--line);border-radius:8px;padding:6px}#stage2.ana #vid2{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}#stage2:not(.ana) #cv2{display:none}#vid2{display:block;width:100%;max-height:max(240px,calc(100vh - 300px));object-fit:contain}.s2bar{position:absolute;right:8px;top:8px;display:flex;gap:6px}.s2bar select,.s2bar button{background:rgba(12,13,16,.8);color:#fff;border-color:#444}
+#stage2[hidden]{display:none}#fbM[hidden],#tutM[hidden]{display:none!important}#fbF textarea,#fbF select,#fbF input{border:1px solid var(--line);border-radius:8px;padding:6px}#stage2.ana #vid2{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}#stage2:not(.ana) #cv2{display:none}#vid2{display:block;width:100%;max-height:max(240px,calc(100vh - 300px));object-fit:contain}.s2bar{position:absolute;right:8px;top:8px;display:flex;gap:6px}.s2bar select,.s2bar button{background:rgba(12,13,16,.8);color:#fff;border-color:#444}
 .hud div{background:#1d2026;color:#fff;border-radius:10px;padding:4px 12px;min-width:92px}.hud span{display:block;font-size:12px;color:#c8ccd2}.hud b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.05}.hud small{font-size:13px;color:#c8ccd2}
 #msg{z-index:1}summary::-webkit-details-marker{display:none}summary{list-style:none}
 @media(min-width:901px){.an>aside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}}
@@ -136,6 +136,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <option value="tri">鐵人三項</option>
     <option value="mtb">登山車／礫石</option>
    </select>
+   <button id="bTut" class="noprint" style="background:#fff;color:var(--red);border-color:#fff">▶ 1 分鐘教學</button>
    <button id="bFb2" class="noprint" style="background:#fff;color:var(--red);border-color:#fff">意見回饋</button>
    <a class="btn noprint" href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.7);text-decoration:none" title="原始碼在 GitHub，歡迎一起優化">GitHub</a>
   </div>
@@ -324,6 +325,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.12 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>右上角新增「▶ 1 分鐘教學」示範影片</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.11 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>新增英文與日文版本，依瀏覽器語言自動切換，右上角可手動選擇並記住</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.10 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>原始碼公開連結放上網頁（右上角 GitHub），歡迎大家一起優化</li><li>新增「更新紀錄」頁面</li><li>採用 GPL-3.0 開源授權：可自由使用與修改，衍生版本也必須開源</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.9 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>意見回饋改成網頁內小視窗，訪客不用登入；加入算術驗證與防機器人機制</li><li>訪客計數改為不重複訪客（同一個瀏覽器只算一次）</li><li>標題下方顯示訪客人數</li></ul></div>
@@ -337,6 +339,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </section>
 
 </main>
+<div id="tutM" class="noprint" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;display:grid;place-items:center;padding:16px">
+ <div style="max-width:960px;width:100%;background:#0c0d10;border-radius:16px;padding:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>1 分鐘快速上手</b><span id="tutSub" class="note" style="color:#bbb"></span><button type="button" id="tutClose" style="background:#333;color:#fff;border-color:#555">關閉</button></div>
+  <video id="tutV" controls playsinline preload="none" style="width:100%;border-radius:10px;display:block"></video>
+ </div>
+</div>
 <div id="fbM" class="noprint" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:grid;place-items:center;padding:16px">
  <form id="fbF" style="background:var(--card,#fff);color:inherit;max-width:520px;width:100%;border-radius:16px;padding:20px;display:grid;gap:10px;max-height:90vh;overflow:auto">
   <h2 style="margin:0;font-size:24px">意見回饋</h2>
@@ -872,7 +880,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.11 (2026-12-15)';
+const APPV='1.12 (2026-12-15)';
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
   $('#views').innerHTML=tr('<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px">訪客 <b>')+d.value.toLocaleString()+tr('</b> 人</span>')}catch(e){$('#views').remove()}})()}
@@ -892,6 +900,8 @@ function feedbackUrl(){const ua=navigator.userAgent,br=(ua.match(/(Edg|Chrome|Fi
  const env=[tr('版本：')+APPV,tr('瀏覽器：')+br+tr('（')+os+tr('）'),tr('模式：')+(S.mode==='guide'?'Self-fit':tr('專業 fitter'))+tr('・')+(DISC[S.disc]||''),tr('標記：')+(S.mk==='green'?tr('螢光綠貼紙'):'AI'),tr('攝影機：')+(equipTxt(S.equip)||tr('未記錄')),tr('感測器：')+(Object.values(SEN.devs||{}).join(tr('、'))||tr('無'))].join('\n');
  return 'https://github.com/arda1026/bikefit/issues/new?template=feedback.yml&env='+encodeURIComponent(env)}
 ['#bFb','#bFb2'].forEach(x=>$(x).addEventListener('click',openFb));
+$('#bTut').addEventListener('click',()=>{const v=$('#tutV');if(!v.src)v.src='tutorial.mp4';$('#tutSub').textContent=LANG==='zh'?'':tr('（影片字幕為中文）');$('#tutM').hidden=false;v.play().catch(()=>{})});
+const tutClose=()=>{$('#tutV').pause();$('#tutM').hidden=true};$('#tutClose').addEventListener('click',tutClose);$('#tutM').addEventListener('click',e=>{if(e.target.id==='tutM')tutClose()});
 $('#bJson').addEventListener('click',()=>{const a=S.analysis;if(!a||a.sample){$('#repSt').textContent=tr('請先完成一次分析。');return}const d={app:'bikefit',exported:stamp(),disc:S.disc,mode:S.mode,rider:S.rider,bike:S.bike,analysis:a,recommend:recommend().out,front:a.front?frontRecs(a.front):null};const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='bikefit-'+(a.ts||today()).replace(/[: ]/g,'-')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#repSt').textContent=tr('已下載原始數據檔。')});
 $('#bPrint').addEventListener('click',()=>{try{window.print()}catch(e){}setTimeout(()=>$('#repSt').textContent=tr('若沒有跳出列印視窗，代表此環境不允許列印，請用本機版或「複製文字摘要」。'),800)});
 function textSummary(){
