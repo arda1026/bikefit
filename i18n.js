@@ -2903,5 +2903,9 @@ window.I18N={
 "字體改為 Apple 風格的系統字體（蘋果裝置用蘋方／SF，Windows 用微軟正黑體／Segoe UI），載入更快": [
 "Switched to Apple-style system fonts (SF / PingFang on Apple devices, Segoe UI / Microsoft JhengHei on Windows); loads faster",
 "Apple風のシステムフォントに変更（Apple端末はSF／ヒラギノ、WindowsはSegoe UI／游ゴシック）、読み込みも高速化"
+],
+"修正切換語言時，瀏覽器自動翻譯或舊快取造成的顯示錯亂": [
+"Fixed garbled display when switching languages, caused by browser auto-translate or stale cache",
+"言語切替時にブラウザの自動翻訳や古いキャッシュで表示が乱れる問題を修正"
 ]
 };

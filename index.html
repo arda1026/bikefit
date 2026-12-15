@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>try{if(localStorage.getItem('bf.lang')||/[?&]lang=/.test(location.search)){document.documentElement.setAttribute('translate','no');document.documentElement.classList.add('notranslate');var m=document.createElement('meta');m.name='google';m.content='notranslate';document.head.appendChild(m)}}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bike fitting 工作台</title>
 <meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，含計時車 TT 與鐵人三項模式及 UCI 規則檢查，可暫停畫面手動拖曳關節點校正，支援螢光綠貼紙標記點，並可用藍牙或 ANT+ 接收器連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
@@ -322,6 +323,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.14 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>修正切換語言時，瀏覽器自動翻譯或舊快取造成的顯示錯亂</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.13 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>字體改為 Apple 風格的系統字體（蘋果裝置用蘋方／SF，Windows 用微軟正黑體／Segoe UI），載入更快</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.12 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>右上角新增「▶ 1 分鐘教學」示範影片</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.11 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>新增英文與日文版本，依瀏覽器語言自動切換，右上角可手動選擇並記住</li></ul></div>
@@ -355,11 +357,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=1.14"></script>
 <script>
-const LANG=(()=>{let l='';try{l=localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
+const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
-(()=>{const sel=document.getElementById('lang');if(!sel)return;sel.value=LANG;sel.addEventListener('change',()=>{try{localStorage.setItem('bf.lang',sel.value)}catch(e){}location.reload()})})();
+(()=>{const sel=document.getElementById('lang');if(!sel)return;sel.value=LANG;sel.addEventListener('change',()=>{try{localStorage.setItem('bf.lang',sel.value)}catch(e){}location.replace(location.pathname+'?lang='+sel.value+location.hash)})})();
 const tr=s=>{if(LANG==='zh'||s==null)return s;const e=I18N[s];return e&&e[LANG==='ja'?1:0]||s};
 const srcT=x=>x?String(x).split('＋').map(y=>tr(y)).join(LANG==='zh'?'＋':' + '):'';
 (function(){if(LANG==='zh')return;document.documentElement.lang=LANG==='ja'?'ja':'en';
@@ -878,7 +880,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.13 (2026-12-15)';
+const APPV='1.14 (2026-12-15)';
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
   $('#views').innerHTML=tr('<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px">訪客 <b>')+d.value.toLocaleString()+tr('</b> 人</span>')}catch(e){$('#views').remove()}})()}
