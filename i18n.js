@@ -3279,5 +3279,6 @@ window.I18N={
 "風阻測試頁新增「3D 掃描」：用兩台攝影機或照片自動去背，重建騎士 3D 外形，並用正面照實測正面面積校正；也可匯入手機掃描 App 的 GLB／OBJ／STL／PLY 檔。Fit 報告會標示是否使用掃描模型（使用者需求）": [
 "Aero page adds \"3D scan\": two cameras or photos are auto-segmented to rebuild the rider's 3D shape, calibrated by the frontal area measured on the front photo; GLB/OBJ/STL/PLY files from phone scan apps can also be imported. The Fit report notes when a scanned model was used (user request)",
 "空力テストページに「3D スキャン」を追加：2 台のカメラまたは写真から自動で人物を切り抜き、ライダーの 3D 形状を再構築、正面写真で実測した前面投影面積で補正します。スマホのスキャンアプリの GLB／OBJ／STL／PLY も読み込み可能。Fit レポートにスキャンモデル使用の有無を表示（ユーザー要望）"
-]
+],
+"風阻測試頁加上 3D 建模示範影片（1 分 48 秒，中英雙字幕）": ["Added a 3D modelling demo video (1:48, Chinese and English subtitles) to the aero test page", "空力テストページに 3D モデリングのデモ動画を追加（1分48秒、中国語・英語字幕）"]
 };

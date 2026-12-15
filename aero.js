@@ -7,6 +7,8 @@ import * as THREE from './vendor/three-r187.min.js';
 /* ---------- i18n (key = 繁中, value = [English, 日本語]) ---------- */
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const D={
+'示範影片（1 分 48 秒）':['Demo video (1:48)','デモ動画（1分48秒）'],
+'從建模、切換視角、氣流與側風，到 3D 掃描的完整操作示範（中英雙字幕）。':['A full walkthrough: building the model, switching views, airflow and crosswind, through to 3D scanning (Chinese and English subtitles).','モデル作成、視点切り替え、気流と横風から 3D スキャンまでの操作をひと通り紹介（中国語・英語字幕）。'],
 '3D 風阻測試（估算）':['3D aero test (estimate)','3D 空気抵抗テスト（推定）'],
 '用 fit 量測建出 3D 騎士與安全帽，估算多個側風角度的迎風面積、CdA 與耗功':['Builds a 3D rider and helmet from your fit and estimates frontal area, CdA and power at several yaw angles','フィット計測から 3D ライダーとヘルメットを作り、複数のヨー角で前面投影面積・CdA・パワーを推定'],
 '← 回到 Bike fitting 工作台':['← Back to Bike fitting','← Bike fitting に戻る'],
