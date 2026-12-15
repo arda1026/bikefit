@@ -5,15 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bike fitting 工作台</title>
 <meta name="claude:search" content="專業 bike fitting 工作台：用側拍影片或攝影機做 AI 姿勢分析，量測膝角、髖角、軀幹角、肩肘角與 KOPS，並依公路、TT、登山車的建議範圍給出坐墊高度、後移、把手 reach 與 stack 的調整建議。另有身材量測推算、單車尺寸表、可列印的 fit 報告、客戶資料庫與前後紀錄比較，含計時車 TT 與鐵人三項模式及 UCI 規則檢查，可暫停畫面手動拖曳關節點校正，支援螢光綠貼紙標記點，並可用藍牙或 ANT+ 接收器連接功率計、智慧訓練台、心率帶與踏頻器，類似專業動態 fitting 系統。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f3,#111316);--card:light-dark(#fff,#1a1d22);--ink:light-dark(#15171b,#eceef1);--mut:light-dark(#5b626d,#9ca5b0);--line:light-dark(#e1e2e5,#2c3139);--red:#e1262d;--redink:light-dark(#c81e25,#ff6a6f);--ok:light-dark(#1d5fd1,#7aa8ff);--warn:light-dark(#b86e00,#f0a63a);--bad:light-dark(#d01f28,#ff6b6b);--soft:light-dark(#f0f1f3,#22262c)}
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","PingFang TC","Hiragino Sans","Hiragino Kaku Gothic ProN","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","Yu Gothic UI","Noto Sans TC","Noto Sans JP",Arial,sans-serif;color-scheme:light dark;--bg:light-dark(#f5f5f3,#111316);--card:light-dark(#fff,#1a1d22);--ink:light-dark(#15171b,#eceef1);--mut:light-dark(#5b626d,#9ca5b0);--line:light-dark(#e1e2e5,#2c3139);--red:#e1262d;--redink:light-dark(#c81e25,#ff6a6f);--ok:light-dark(#1d5fd1,#7aa8ff);--warn:light-dark(#b86e00,#f0a63a);--bad:light-dark(#d01f28,#ff6b6b);--soft:light-dark(#f0f1f3,#22262c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum";overflow-x:clip}
+h1,h2,h3{font-family:var(--font);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0}
 .scroll{overflow-x:auto}
 header{background:var(--red);color:#fff}
 .hin{max-width:1240px;margin:auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
@@ -46,11 +43,11 @@ textarea{width:100%;min-height:100px}
 .stages{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.stages.split{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.stages.split{grid-template-columns:minmax(0,1fr)}}
 .an.split{grid-template-columns:minmax(0,1fr)}.an.split>aside{position:static;max-height:none}
 #stage2[hidden]{display:none}#fbM[hidden],#tutM[hidden]{display:none!important}#fbF textarea,#fbF select,#fbF input{border:1px solid var(--line);border-radius:8px;padding:6px}#stage2.ana #vid2{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}#stage2:not(.ana) #cv2{display:none}#vid2{display:block;width:100%;max-height:max(240px,calc(100vh - 300px));object-fit:contain}.s2bar{position:absolute;right:8px;top:8px;display:flex;gap:6px}.s2bar select,.s2bar button{background:rgba(12,13,16,.8);color:#fff;border-color:#444}
-.hud div{background:#1d2026;color:#fff;border-radius:10px;padding:4px 12px;min-width:92px}.hud span{display:block;font-size:12px;color:#c8ccd2}.hud b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.05}.hud small{font-size:13px;color:#c8ccd2}
+.hud div{background:#1d2026;color:#fff;border-radius:10px;padding:4px 12px;min-width:92px}.hud span{display:block;font-size:12px;color:#c8ccd2}.hud b{font-family:var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:30px;line-height:1.05}.hud small{font-size:13px;color:#c8ccd2}
 #msg{z-index:1}summary::-webkit-details-marker{display:none}summary{list-style:none}
 @media(min-width:901px){.an>aside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}}
 #msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#e8e9ec;text-align:center;font-size:16px}
-#msg b{display:block;font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:28px;margin-bottom:6px;color:#fff}
+#msg b{display:block;font-family:var(--font);letter-spacing:-.02em;font-size:28px;margin-bottom:6px;color:#fff}
 #vid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 .st{font-size:14px;color:var(--mut)}
 #seek{flex:1 1 160px;padding:0}
@@ -59,7 +56,7 @@ textarea{width:100%;min-height:100px}
 .m:last-child{border:0}
 .mh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .mn{font-size:14px;color:var(--mut)}
-.mv{font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:700;line-height:1}
+.mv{font-family:var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:32px;font-weight:700;line-height:1}
 .mv small{font-size:16px;font-weight:500;color:var(--mut)}
 .rg{position:relative;height:8px;background:var(--soft);border-radius:4px;margin:8px 0 4px}
 .rg i{position:absolute;top:0;bottom:0;background:light-dark(#cfe0ff,#24406e);border-radius:4px}
@@ -75,9 +72,9 @@ textarea{width:100%;min-height:100px}
 #editBar{display:none;margin-top:8px;padding:12px;border-radius:12px;background:var(--soft)}#editBar.on{display:block}
 .gck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}.gck input{width:22px;height:22px;min-height:0}
 .gq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.gq label{display:grid;gap:4px;font-size:15px}
-.gbig{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:26px;font-weight:700;line-height:1.2}
+.gbig{font-family:var(--font);letter-spacing:-.02em;font-size:26px;font-weight:700;line-height:1.2}
 .sen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:600px){.sen{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.sen div{background:var(--soft);border-radius:10px;padding:8px 10px}.sen span{display:block;font-size:13px;color:var(--mut)}.sen b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1}.sen small{font-size:14px;color:var(--mut);font-weight:500}
+.sen div{background:var(--soft);border-radius:10px;padding:8px 10px}.sen span{display:block;font-size:13px;color:var(--mut)}.sen b{font-family:var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:30px;line-height:1.1}.sen small{font-size:14px;color:var(--mut);font-weight:500}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 .grp h3{font-size:20px;margin:14px 0 6px;color:var(--redink)}
@@ -86,10 +83,10 @@ textarea{width:100%;min-height:100px}
 .fr label{font-size:15px}
 .fr input{width:100%;text-align:right}
 .fr2{grid-template-columns:minmax(0,1fr) 7.5em}
-svg text{font-family:Barlow,sans-serif}
+svg text{font-family:var(--font)}
 .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .out div{background:var(--soft);border-radius:12px;padding:12px}
-.out .v{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;line-height:1.1}
+.out .v{font-family:var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;line-height:1.1}
 .out .n{font-size:14px;color:var(--mut)}
 .out .c{font-size:13px;color:var(--mut)}
 table{border-collapse:collapse;width:100%}
@@ -325,6 +322,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.13 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>字體改為 Apple 風格的系統字體（蘋果裝置用蘋方／SF，Windows 用微軟正黑體／Segoe UI），載入更快</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.12 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>右上角新增「▶ 1 分鐘教學」示範影片</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.11 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>新增英文與日文版本，依瀏覽器語言自動切換，右上角可手動選擇並記住</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.10 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>原始碼公開連結放上網頁（右上角 GitHub），歡迎大家一起優化</li><li>新增「更新紀錄」頁面</li><li>採用 GPL-3.0 開源授權：可自由使用與修改，衍生版本也必須開源</li></ul></div>
@@ -649,7 +647,7 @@ function draw(m,W){
  cx.beginPath();seg.forEach(([a,b])=>{cx.moveTo(P[a].x,P[a].y);cx.lineTo(P[b].x,P[b].y)});cx.stroke();
  cx.fillStyle='#fff';Object.keys(P).forEach(k=>{if(k==='ball')return;cx.beginPath();cx.arc(P[k].x,P[k].y,lw*(edit?4.5:2.2),0,7);cx.fill();if(edit){cx.strokeStyle='#e1262d';cx.lineWidth=lw;cx.stroke();cx.strokeStyle='#e1262d';cx.lineWidth=lw*2}});
  cx.fillStyle='#7aa8ff';cx.beginPath();cx.arc(P.ball.x,P.ball.y,lw*2.6,0,7);cx.fill();
- const lab=(pt,t,dx,dy)=>{cx.font='700 '+Math.round(lw*8)+'px Barlow,sans-serif';const x=pt.x+dx*lw*6,y=pt.y+dy*lw*6;const w=cx.measureText(t).width+lw*4;cx.fillStyle='rgba(12,13,16,.75)';cx.fillRect(x-lw*2,y-lw*8,w,lw*10);cx.fillStyle='#fff';cx.fillText(t,x,y)};
+ const lab=(pt,t,dx,dy)=>{cx.font='700 '+Math.round(lw*8)+'px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif';const x=pt.x+dx*lw*6,y=pt.y+dy*lw*6;const w=cx.measureText(t).width+lw*4;cx.fillStyle='rgba(12,13,16,.75)';cx.fillRect(x-lw*2,y-lw*8,w,lw*10);cx.fillStyle='#fff';cx.fillText(t,x,y)};
  if(m.mk){cx.strokeStyle='#39ff14';cx.lineWidth=lw*1.5;for(const k in m.mk){cx.beginPath();cx.arc(m.mk[k].x,m.mk[k].y,lw*6,0,7);cx.stroke()}}
  const d=m.dir;
  lab(P.kn,r0(m.knee)+'°',d,0);lab(P.hip,r0(m.hip)+'°',-d*3,1);lab(P.el,r0(m.elbow)+'°',d,-1);lab(P.sh,r0(m.shoulder)+'°',-d,-2);
@@ -880,7 +878,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.12 (2026-12-15)';
+const APPV='1.13 (2026-12-15)';
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
   $('#views').innerHTML=tr('<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px">訪客 <b>')+d.value.toLocaleString()+tr('</b> 人</span>')}catch(e){$('#views').remove()}})()}
@@ -1125,7 +1123,7 @@ function fDraw(f,W){
  [['sL','sR'],['hL','hR'],['sL','elL'],['elL','wL'],['sR','elR'],['elR','wR'],['sL','hL'],['sR','hR'],['hL','kL'],['kL','aL'],['hR','kR'],['kR','aR']].forEach(([a,b])=>{c.moveTo(P[a].x,P[a].y);c.lineTo(P[b].x,P[b].y)});c.stroke();
  c.fillStyle='#fff';Object.values(P).forEach(q=>{c.beginPath();c.arc(q.x,q.y,lw*2.2,0,7);c.fill()});
  c.fillStyle='#7aa8ff';[P.kL,P.kR].forEach(q=>{c.beginPath();c.arc(q.x,q.y,lw*3,0,7);c.fill()});
- const lab=(x,y,t)=>{c.font='700 '+Math.round(lw*8)+'px Barlow,sans-serif';const w=c.measureText(t).width+lw*4;c.fillStyle='rgba(12,13,16,.75)';c.fillRect(x-lw*2,y-lw*8,w,lw*10);c.fillStyle='#fff';c.fillText(t,x,y)};
+ const lab=(x,y,t)=>{c.font='700 '+Math.round(lw*8)+'px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif';const w=c.measureText(t).width+lw*4;c.fillStyle='rgba(12,13,16,.75)';c.fillRect(x-lw*2,y-lw*8,w,lw*10);c.fillStyle='#fff';c.fillText(t,x,y)};
  lab(Math.max(P.hL.x,P.hR.x)+lw*6,(P.hL.y+P.hR.y)/2,tr('骨盆 ')+sgn1(f.pel)+'°');
  lab(Math.max(P.sL.x,P.sR.x)+lw*6,(P.sL.y+P.sR.y)/2,tr('肩 ')+sgn1(f.shT)+'°');
 }

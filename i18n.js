@@ -2899,5 +2899,9 @@ window.I18N={
 "右上角新增「▶ 1 分鐘教學」示範影片": [
 "Added a \"▶ 1-min tutorial\" demo video at the top right",
 "右上に「▶ 1分チュートリアル」のデモ動画を追加"
+],
+"字體改為 Apple 風格的系統字體（蘋果裝置用蘋方／SF，Windows 用微軟正黑體／Segoe UI），載入更快": [
+"Switched to Apple-style system fonts (SF / PingFang on Apple devices, Segoe UI / Microsoft JhengHei on Windows); loads faster",
+"Apple風のシステムフォントに変更（Apple端末はSF／ヒラギノ、WindowsはSegoe UI／游ゴシック）、読み込みも高速化"
 ]
 };
