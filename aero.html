@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 風阻測試（估算）· Bike fitting 工作台</title>
+<meta name="description" content="Build a 3D rider and helmet from your bike fit, estimate frontal area and CdA at several yaw angles, see an airflow visualisation and export STL for CFD.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%B4%3C/text%3E%3C/svg%3E">
+<style>
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang TC","Hiragino Sans","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","Yu Gothic UI","Noto Sans TC","Noto Sans JP",Arial,sans-serif;color-scheme:light dark;--bg:light-dark(#f5f5f3,#111316);--card:light-dark(#fff,#1a1d22);--ink:light-dark(#15171b,#eceef1);--mut:light-dark(#5b626d,#9ca5b0);--line:light-dark(#e1e2e5,#2c3139);--red:#e1262d;--ok:light-dark(#1d5fd1,#7aa8ff);--warn:light-dark(#b86e00,#f0a63a);--soft:light-dark(#f0f1f3,#22262c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0}
+header{background:var(--red);color:#fff}
+.hin{max-width:1240px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(22px,3vw,30px)}header p{margin:2px 0 0;opacity:.92;font-size:15px}
+header a{color:#fff}
+header select{background:#fff;color:#15171b;border:0}
+button,.btn,select,input{font:inherit;font-size:16px;color:inherit}
+button,.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px}
+main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:16px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:19px;margin-bottom:8px}.card h3{font-size:16px;margin:12px 0 6px}
+#view{position:relative;background:#0c0d10;border-radius:14px;overflow:hidden;aspect-ratio:4/3;width:100%}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#legend{position:absolute;left:10px;bottom:10px;background:rgba(12,13,16,.78);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.4;max-width:70%}
+#legend i{display:inline-block;width:28px;height:8px;border-radius:4px;vertical-align:middle;margin:0 4px}
+#busy{position:absolute;right:10px;top:10px;background:rgba(12,13,16,.78);color:#fff;border-radius:10px;padding:4px 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 10px;align-items:center;margin:6px 0}
+.sl label{font-size:14px;color:var(--mut);grid-column:1/-1}
+.sl input[type=range]{width:100%;min-height:32px;padding:0;accent-color:var(--red)}
+.sl output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:2px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.big div{background:var(--soft);border-radius:12px;padding:8px 10px}
+.big span{display:block;font-size:13px;color:var(--mut)}
+.big b{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.big small{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.better{color:var(--ok);font-weight:700}.worse{color:var(--warn);font-weight:700}
+.note{font-size:14px;color:var(--mut)}
+.src{font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px}
+ol.refs{font-size:14px;color:var(--mut);padding-left:20px}
+.full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<header><div class="hin">
+ <div><h1 data-t>3D 風阻測試（估算）</h1><p data-t>用 fit 量測建出 3D 騎士與安全帽，估算多個側風角度的迎風面積、CdA 與耗功</p></div>
+ <div class="row">
+  <select id="lang" aria-label="Language" translate="no"><option value="zh">中文（繁體）</option><option value="en">English</option><option value="ja">日本語</option></select>
+  <a class="btn" href="./" style="background:#fff;color:var(--red);border-color:#fff" data-t>← 回到 Bike fitting 工作台</a>
+ </div>
+</div></header>
+<main>
+ <section>
+  <div id="view"><div id="legend"></div><div id="busy" hidden></div></div>
+  <div class="row" role="group" aria-label="View">
+   <button data-cam="front" data-t>正面</button><button data-cam="side" data-t>側面</button><button data-cam="top" data-t>俯視</button><button data-cam="iso" data-t>斜前方</button>
+  </div>
+  <div class="row">
+   <button id="tFlow" aria-pressed="true" data-t>氣流動畫</button>
+   <button id="tPress" aria-pressed="false" data-t>迎風壓力示意</button>
+   <button id="tBike" aria-pressed="true" data-t>顯示單車</button>
+   <button id="tSpin" aria-pressed="true" data-t>踩踏動畫</button>
+  </div>
+  <div class="sl"><label for="vYaw" data-t>動畫的側風角度（偏航角，右側來風為正）</label><input type="range" id="vYaw" min="-20" max="20" step="1" value="0"><output id="oYaw"></output></div>
+  <div class="card">
+   <h2 data-t>各側風角度結果</h2>
+   <div class="big">
+    <div><span data-t>迎風面積（0°）</span><b id="kA">–</b> <small>m²</small></div>
+    <div><span data-t>CdA 估算（0°）</span><b id="kC">–</b> <small>m²</small></div>
+    <div><span id="kWl"></span><b id="kW">–</b> <small>W</small></div>
+   </div>
+   <div style="overflow-x:auto"><table id="tYaw"></table></div>
+   <p class="note" id="perCda"></p>
+  </div>
+  <div class="card">
+   <h2 data-t>情境比較</h2>
+   <p class="note" data-t>先把目前設定存成基準，再改姿勢、安全帽或肘寬，就能看到差多少。</p>
+   <div class="row"><button id="bBase" class="pri" data-t>把目前設定存為基準</button><button id="bClr" data-t>清除基準</button></div>
+   <div style="overflow-x:auto"><table id="tCmp"></table></div>
+  </div>
+ </section>
+ <aside>
+  <div class="card">
+   <h2 data-t>資料來源</h2>
+   <div class="src" id="src"></div>
+   <div class="grid2" style="margin-top:8px">
+    <label><span data-t>身高（cm）</span><input id="iH" type="number" min="140" max="210" step="1"></label>
+    <label><span data-t>體重（kg）</span><input id="iW" type="number" min="40" max="130" step="1"></label>
+   </div>
+  </div>
+  <div class="card">
+   <h2 data-t>姿勢</h2>
+   <div class="row" role="group" aria-label="Position">
+    <button data-pos="hoods" data-t>握變把</button><button data-pos="drops" data-t>握下把</button><button data-pos="aero" data-t>休息把／TT</button>
+   </div>
+   <div class="sl"><label for="sTorso" data-t>軀幹角（對水平）</label><input type="range" id="sTorso" min="5" max="70" step="1"><output></output></div>
+   <div class="sl"><label for="sShoulder" data-t>肩角（軀幹–上臂）</label><input type="range" id="sShoulder" min="60" max="120" step="1"><output></output></div>
+   <div class="sl"><label for="sElbow" data-t>肘角</label><input type="range" id="sElbow" min="70" max="180" step="1"><output></output></div>
+   <div class="sl"><label for="sElw" data-t>兩肘寬度（cm）</label><input type="range" id="sElw" min="20" max="60" step="1"><output></output></div>
+   <div class="sl"><label for="sHead" data-t>頭部高低（cm，負值＝壓低）</label><input type="range" id="sHead" min="-8" max="6" step="1"><output></output></div>
+   <h3 data-t>安全帽</h3>
+   <div class="row" role="group" aria-label="Helmet">
+    <button data-helmet="road" data-t>一般公路帽</button><button data-helmet="aero" data-t>氣動公路帽</button><button data-helmet="tt" data-t>計時帽</button>
+   </div>
+   <h3 data-t>騎乘條件</h3>
+   <div class="grid2">
+    <label><span data-t>速度（km/h）</span><input id="iV" type="number" min="10" max="70" step="1" value="40"></label>
+    <label><span data-t>氣溫（°C）</span><input id="iT" type="number" min="-10" max="45" step="1" value="25"></label>
+    <label><span data-t>海拔（m）</span><input id="iAlt" type="number" min="0" max="4000" step="50" value="0"></label>
+    <label><span data-t>空氣密度</span><input id="oRho" readonly tabindex="-1"></label>
+   </div>
+  </div>
+  <div class="card">
+   <h2 data-t>匯出 3D 模型</h2>
+   <p class="note" data-t>STL 單位為 mm，騎行方向為 +X、向上為 +Y。可匯入 SimScale、OpenFOAM 等 CFD 軟體做真正的風洞模擬。</p>
+   <div class="row"><button id="bStl" data-t>下載騎士＋安全帽 STL</button><button id="bStlB" data-t>連同單車一起下載</button></div>
+  </div>
+ </aside>
+ <section class="card full">
+  <h2 data-t>方法與限制</h2>
+  <p class="note" data-t>3D 騎士由側拍的關節角度與肢段長度、正拍的肩／肘／髖寬度組成，再用身高體重推算各部位粗細。迎風面積是把模型沿風向投影後算像素（每 5 mm 一格），踩踏一圈取 8 個曲柄位置平均。</p>
+  <p class="note" data-t>CdA＝阻力係數 Cd × 迎風面積。Cd 沒辦法從外形直接算出，這裡依軀幹角套用公開風洞與 CFD 研究的典型範圍（約 0.64–0.80），安全帽差異也用研究的典型值。側風時只計入側面面積增加量的 30%。所以這些數字適合比較「同一個人改姿勢、換安全帽」的相對差異，不能取代風洞、場地測試或 CFD。</p>
+  <p class="note" data-t>氣流動畫用勢流（把身體近似成一串球體）加上簡單的尾流示意，只用來看氣流大致怎麼繞過身體，不代表真實流場。</p>
+  <ol class="refs">
+   <li>Defraeye T. et al. (2010). Aerodynamic study of different cyclist positions: CFD analysis and full-scale wind-tunnel tests. <i>Journal of Biomechanics</i> 43(7).</li>
+   <li>Debraux P. et al. (2011). Aerodynamic drag in cycling: methods of assessment. <i>Sports Biomechanics</i> 10(3).</li>
+   <li>Crouch T.N. et al. (2017). Riding against the wind: a review of competition cycling aerodynamics. <i>Sports Engineering</i> 20.</li>
+  </ol>
+ </section>
+</main>
+<script type="module" src="aero.js?v=1"></script>
+</body>
+</html>
