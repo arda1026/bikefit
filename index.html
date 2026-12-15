@@ -45,7 +45,7 @@ textarea{width:100%;min-height:100px}
 .livebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:6px;background:#0c0d10;border-radius:14px}.livebar[hidden]{display:none}.hud{display:flex;flex-wrap:wrap;gap:6px}.hud:empty{display:none}
 .stages{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.stages.split{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.stages.split{grid-template-columns:minmax(0,1fr)}}
 .an.split{grid-template-columns:minmax(0,1fr)}.an.split>aside{position:static;max-height:none}
-#stage2[hidden]{display:none}#stage2.ana #vid2{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}#stage2:not(.ana) #cv2{display:none}#vid2{display:block;width:100%;max-height:max(240px,calc(100vh - 300px));object-fit:contain}.s2bar{position:absolute;right:8px;top:8px;display:flex;gap:6px}.s2bar select,.s2bar button{background:rgba(12,13,16,.8);color:#fff;border-color:#444}
+#stage2[hidden]{display:none}#fbM[hidden]{display:none!important}#fbF textarea,#fbF select,#fbF input{border:1px solid var(--line);border-radius:8px;padding:6px}#stage2.ana #vid2{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}#stage2:not(.ana) #cv2{display:none}#vid2{display:block;width:100%;max-height:max(240px,calc(100vh - 300px));object-fit:contain}.s2bar{position:absolute;right:8px;top:8px;display:flex;gap:6px}.s2bar select,.s2bar button{background:rgba(12,13,16,.8);color:#fff;border-color:#444}
 .hud div{background:#1d2026;color:#fff;border-radius:10px;padding:4px 12px;min-width:92px}.hud span{display:block;font-size:12px;color:#c8ccd2}.hud b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.05}.hud small{font-size:13px;color:#c8ccd2}
 #msg{z-index:1}summary::-webkit-details-marker{display:none}summary{list-style:none}
 @media(min-width:901px){.an>aside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}}
@@ -318,6 +318,18 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </section>
 
 </main>
+<div id="fbM" class="noprint" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:grid;place-items:center;padding:16px">
+ <form id="fbF" style="background:var(--card,#fff);color:inherit;max-width:520px;width:100%;border-radius:16px;padding:20px;display:grid;gap:10px;max-height:90vh;overflow:auto">
+  <h2 style="margin:0;font-size:24px">意見回饋</h2>
+  <p class="note" style="margin:0">不用登入，直接填寫送出。請勿填寫姓名、身高體重等個人資料。</p>
+  <label>類型<select id="fbKind" style="width:100%"><option>錯誤</option><option>量測不對</option><option>功能建議</option><option>其他</option></select></label>
+  <label>發生了什麼？／你的建議<textarea id="fbWhat" required rows="5" style="width:100%" placeholder="你做了哪些步驟、看到什麼、原本預期什麼"></textarea></label>
+  <label>使用環境（自動帶入，可修改）<textarea id="fbEnv" rows="4" style="width:100%"></textarea></label>
+  <input id="fbHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+  <label>防機器人驗證：<b id="fbQ"></b> = ?<input id="fbA" inputmode="numeric" required style="width:6em;margin-left:8px"></label>
+  <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
+ </form>
+</div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -834,10 +846,22 @@ const APPV='2026.12.14';
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
   $('#views').innerHTML='<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px">訪客 <b>'+d.value.toLocaleString()+'</b> 人</span>'}catch(e){$('#views').remove()}})()}
+const FB_FORM='https://docs.google.com/forms/d/e/1FAIpQLSdUluDPTlVS9CrQMONnLYw5SLRBi_HvXwyjd_SHF8tkM2jk7w/formResponse',FB_E={kind:'entry.1736812863',what:'entry.1534310761',env:'entry.1683135668'};let fbAns=0,fbT0=0;
+function fbEnvTxt(){const ua=navigator.userAgent,br=(ua.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||[''])[0],os=(ua.match(/Windows NT [\d.]+|Mac OS X [\d_]+|Android [\d.]+|iPhone OS [\d_]+|Linux/)||[''])[0];return ['版本：'+APPV,'瀏覽器：'+br+'（'+os+'）','模式：'+(S.mode==='guide'?'Self-fit':'專業 fitter')+'・'+(DISC[S.disc]||''),'標記：'+(S.mk==='green'?'螢光綠貼紙':'AI'),'攝影機：'+(equipTxt(S.equip)||'未記錄'),'感測器：'+(Object.values(SEN.devs||{}).join('、')||'無')].join('\n')}
+function openFb(){const a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);fbAns=a+b;fbT0=Date.now();$('#fbQ').textContent=a+' ＋ '+b;$('#fbA').value='';$('#fbEnv').value=fbEnvTxt();$('#fbSt').textContent='';$('#fbSend').disabled=false;$('#fbM').hidden=false;$('#fbWhat').focus()}
+$('#fbClose').addEventListener('click',()=>{$('#fbM').hidden=true});
+$('#fbM').addEventListener('click',e=>{if(e.target.id==='fbM')$('#fbM').hidden=true});
+$('#fbF').addEventListener('submit',async e=>{e.preventDefault();
+ if($('#fbHp').value||Date.now()-fbT0<3000){$('#fbSt').textContent='已送出，謝謝！';setTimeout(()=>$('#fbM').hidden=true,1200);return}
+ if(+$('#fbA').value.trim()!==fbAns){$('#fbSt').textContent='驗證答案不對，請再算一次。';return}
+ const what=$('#fbWhat').value.trim();if(what.length<4){$('#fbSt').textContent='請多寫一點內容。';return}
+ const k=$('#fbKind').value,body=new URLSearchParams();if(k==='其他'){body.append(FB_E.kind,'__other_option__');body.append(FB_E.kind+'.other_option_response','其他')}else body.append(FB_E.kind,k);body.append(FB_E.what,what.slice(0,4000));body.append(FB_E.env,$('#fbEnv').value.slice(0,1000));
+ $('#fbSend').disabled=true;$('#fbSt').textContent='送出中…';
+ try{await fetch(FB_FORM,{method:'POST',mode:'no-cors',body});$('#fbSt').textContent='已送出，謝謝！我們會盡快處理。';$('#fbWhat').value='';setTimeout(()=>$('#fbM').hidden=true,1800)}catch(err){$('#fbSend').disabled=false;$('#fbSt').textContent='送出失敗，請檢查網路後再試。'}});
 function feedbackUrl(){const ua=navigator.userAgent,br=(ua.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||[''])[0],os=(ua.match(/Windows NT [\d.]+|Mac OS X [\d_]+|Android [\d.]+|iPhone OS [\d_]+|Linux/)||[''])[0];
  const env=['版本：'+APPV,'瀏覽器：'+br+'（'+os+'）','模式：'+(S.mode==='guide'?'Self-fit':'專業 fitter')+'・'+(DISC[S.disc]||''),'標記：'+(S.mk==='green'?'螢光綠貼紙':'AI'),'攝影機：'+(equipTxt(S.equip)||'未記錄'),'感測器：'+(Object.values(SEN.devs||{}).join('、')||'無')].join('\n');
  return 'https://github.com/arda1026/bikefit/issues/new?template=feedback.yml&env='+encodeURIComponent(env)}
-['#bFb','#bFb2'].forEach(x=>$(x).addEventListener('click',()=>window.open(feedbackUrl(),'_blank','noopener')));
+['#bFb','#bFb2'].forEach(x=>$(x).addEventListener('click',openFb));
 $('#bJson').addEventListener('click',()=>{const a=S.analysis;if(!a||a.sample){$('#repSt').textContent='請先完成一次分析。';return}const d={app:'bikefit',exported:stamp(),disc:S.disc,mode:S.mode,rider:S.rider,bike:S.bike,analysis:a,recommend:recommend().out,front:a.front?frontRecs(a.front):null};const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='bikefit-'+(a.ts||today()).replace(/[: ]/g,'-')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#repSt').textContent='已下載原始數據檔。'});
 $('#bPrint').addEventListener('click',()=>{try{window.print()}catch(e){}setTimeout(()=>$('#repSt').textContent='若沒有跳出列印視窗，代表此環境不允許列印，請用本機版或「複製文字摘要」。',800)});
 function textSummary(){
