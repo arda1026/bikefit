@@ -3203,5 +3203,65 @@ window.I18N={
 "首頁標題下方加上作者姓名與聯絡 email": [
 "Added the author's name and contact email under the title",
 "タイトルの下に作者名と連絡先メールを追加"
+],
+"6 風阻測試": [
+"6 Aero test",
+"6 空力テスト"
+],
+"握變把": [
+"Hoods",
+"ブラケット"
+],
+"握下把": [
+"Drops",
+"下ハンドル"
+],
+"休息把／TT": [
+"Aero bars / TT",
+"DHバー／TT"
+],
+"一般公路帽": [
+"Road helmet",
+"ロードヘルメット"
+],
+"氣動公路帽": [
+"Aero road helmet",
+"エアロロードヘルメット"
+],
+"計時帽": [
+"TT helmet",
+"TTヘルメット"
+],
+"<h3>3D 風阻估算</h3><p>": [
+"<h3>3D aero estimate</h3><p>",
+"<h3>3D 空力推定</h3><p>"
+],
+"正面面積 ": [
+"Frontal area ",
+"前面投影面積 "
+],
+" km/h 約 ": [
+" km/h ≈ ",
+" km/h 約 "
+],
+"（估算日期 ": [
+" (estimated ",
+"（推定日 "
+],
+"）</p>": [
+")</p>",
+"）</p>"
+],
+"<table class=\"stack\"><thead><tr><th>偏航角</th><th class=\"num\">正面面積</th><th class=\"num\">CdA</th></tr></thead><tbody>": [
+"<table class=\"stack\"><thead><tr><th>Yaw</th><th class=\"num\">Frontal area</th><th class=\"num\">CdA</th></tr></thead><tbody>",
+"<table class=\"stack\"><thead><tr><th>ヨー角</th><th class=\"num\">前面投影面積</th><th class=\"num\">CdA</th></tr></thead><tbody>"
+],
+"<p class=\"note\">由「6 風阻測試」頁的 3D 模型估算，不是風洞或實測數據，適合同一人前後比較。</p>": [
+"<p class=\"note\">Estimated from the 3D model on the \"6 Aero test\" page, not wind tunnel or field data; best for before/after comparison of the same rider.</p>",
+"<p class=\"note\">「6 空力テスト」ページの 3D モデルによる推定で、風洞や実測データではありません。同じ人の前後比較に適しています。</p>"
+],
+"新增「6 風阻測試」頁：依 fitting 數據建立 3D 騎士與安全帽模型，估算正面面積與多個偏航角的 CdA、顯示氣流示意，並可匯出 STL 給 CFD 使用；估算結果會顯示在 Fit 報告（使用者需求）": [
+"New \"6 Aero test\" page: builds a 3D rider and helmet from your fit data, estimates frontal area and CdA across several yaw angles, shows an airflow view and exports STL for CFD; the estimate appears in the Fit report (user request)",
+"「6 空力テスト」ページを追加：フィッティングデータから 3D のライダーとヘルメットを作り、前面投影面積と複数のヨー角での CdA を推定、気流を表示し、CFD 用に STL を書き出せます。推定結果は Fit レポートに表示（ユーザー要望）"
 ]
 };
