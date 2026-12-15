@@ -14,3 +14,7 @@
 
 本專案以 [GNU GPL v3.0](LICENSE) 授權：可以自由使用、修改與分享，但修改後再發布的版本也必須以 GPL-3.0 開源。
 `mp/` 內的 MediaPipe 檔案屬於 Google，依 Apache License 2.0 授權。
+
+## English
+
+Browser-based bike fitting tool: AI side-view posture analysis (MediaPipe Pose), knee/hip/torso/shoulder/elbow angles and KOPS, adjustment suggestions, body-based estimates, fit report and client records. UI available in 繁體中文, English and 日本語 (auto-detected from the browser language). Translations live in `i18n.js` (key = Traditional Chinese text, value = [English, Japanese]); PRs to improve them are welcome. Licensed under GPL-3.0.
