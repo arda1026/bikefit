@@ -9,3 +9,8 @@
 ## 一起優化
 
 歡迎任何人參與改進，說明見 [CONTRIBUTING.md](CONTRIBUTING.md)。沒有 GitHub 帳號也可以在網頁右上角「意見回饋」免登入回報。
+
+## 授權
+
+本專案以 [GNU GPL v3.0](LICENSE) 授權：可以自由使用、修改與分享，但修改後再發布的版本也必須以 GPL-3.0 開源。
+`mp/` 內的 MediaPipe 檔案屬於 Google，依 Apache License 2.0 授權。
