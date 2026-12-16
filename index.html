@@ -361,6 +361,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
    <p class="note">每次調整後重新分析並在報告頁「儲存到紀錄」，就能比較前後差異。資料只存在這台電腦的瀏覽器中。</p>
    <label class="note" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="allRec" style="min-height:0;width:20px;height:20px"> 顯示所有客戶的紀錄</label>
    <div class="scroll" id="hist"></div>
+   <div class="scroll" id="pcmp" style="margin-top:14px" hidden></div>
   </div>
  </div>
 </section>
@@ -369,6 +370,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.33 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>歷史紀錄新增姿勢比較。選擇同一騎士、同一項目的兩筆紀錄，並排查看各視角的中位數、P5–P95 範圍、有效數量與差值。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.32 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>Fit 報告新增上半身姿勢穩定度。側面按圈統計軀幹角，正面與後方按畫格統計肩膀傾斜與手肘間距，只有正面顯示鼻尖位置。</li><li>歷史紀錄的差值只與同一位騎士、同一騎乘項目的前一筆紀錄比較。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.31 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>首頁換上新的主標題與副標題</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.30 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>Fit 報告新增側拍膝角曲線。每圈按時間分成 24 段，可展開查看膝角中位數和有效圈數。少於 3 圈的區間留白。</li></ul></div>
@@ -421,7 +423,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.32"></script>
+<script src="i18n.js?v=1.33"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -510,11 +512,11 @@ const equipTxt=e=>e?[e.side?tr('側面：')+e.side:'',e.front?(e.v2==='rear'?tr(
 const VIEWS=['analyze','bike','body','report','history','changes'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'analyze';
  VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);$('#nav a[data-v='+x+']').classList.toggle('on',x===v)});
- if(v==='report')renderReport();if(v==='history')renderHist();if(v==='body')renderBodyOut();}
+ if(v==='report')renderReport();if(v==='history'){renderHist();renderPc()}if(v==='body')renderBodyOut();}
 addEventListener('hashchange',route);
 
 $('#disc').value=S.disc;
-$('#disc').addEventListener('change',e=>{S.disc=e.target.value;save();renderBikeForm();renderMetrics(currentData(),!S.analysis);renderBodyOut()});
+$('#disc').addEventListener('change',e=>{S.disc=e.target.value;save();renderBikeForm();renderMetrics(currentData(),!S.analysis);renderBodyOut();renderPc()});
 
 /* ---------- bike form + diagram ---------- */
 function renderBikeForm(){
@@ -1075,7 +1077,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.32 (2026-12-16)';
+const APPV='1.33 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
@@ -1123,20 +1125,64 @@ function renderHist(){
  $('#hist').innerHTML=tr('<table><thead><tr><th>日期</th><th>騎士</th><th>項目</th>')+cols.map(c=>'<th class="num">'+c[1]+'</th>').join('')+bc.map(c=>'<th class="num">'+c[1]+'</th>').join('')+'<th></th></tr></thead><tbody>'+r.map((x,i)=>{const p=x.clientId&&x.disc?r.slice(i+1).find(y=>y.clientId===x.clientId&&y.disc===x.disc):null;const df=(v,pv)=>p&&Number.isFinite(v)&&Number.isFinite(pv)&&Math.round(v-pv)?' <small class="note">('+sgn(Math.round(v-pv))+')</small>':'';
   return '<tr><td>'+esc(x.date)+(x.a&&x.a.ts?' <small class="note">'+esc(x.a.ts.slice(11,16))+'</small>':'')+'</td><td>'+esc(x.name)+'</td><td>'+esc(DISC[x.disc]||'')+'</td>'+cols.map(c=>'<td class="num">'+r0(x.a[c[0]])+df(x.a[c[0]],p&&p.a[c[0]])+'</td>').join('')+bc.map(c=>'<td class="num">'+esc(x.bike[c[0]]??'–')+df(+x.bike[c[0]],p&&+p.bike[c[0]])+'</td>').join('')+'<td><button data-del="'+x.id+tr('" aria-label="刪除">刪除</button></td></tr>')}).join('')+tr('</tbody></table><p class="note">括號內為與同一客戶、同一項目前一筆已儲存紀錄的差異；沒有可比對的紀錄時不顯示。</p>');
 }
-$('#hist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;putRecs(getRecs().filter(x=>String(x.id)!==id));renderHist()});
+$('#hist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;putRecs(getRecs().filter(x=>String(x.id)!==id));renderHist();renderPc()});
 
 $('#allRec').addEventListener('change',renderHist);
+/* ---------- posture comparison in History ---------- */
+// Two saved sessions of the active client and discipline, side by side (never other clients or disciplines, whatever #allRec shows). Reads only the v1.32
+// posture / up statistics stored in each record. Views are matched by view, never by camera slot; the side view only for the same measured side; the head is
+// never read from behind. A row needs valid statistics in both sessions: finite numbers (JSON null is not 0), p5 ≤ median ≤ p95, ≥3 cycles or ≥20 frames.
+// Older records carry no such data and are left out, nothing is estimated. Display only; nothing is stored, the selection lives in memory.
+function pcRows(a){
+ const isO=o=>!!o&&typeof o==='object',nm=v=>typeof v==='number'&&Number.isFinite(v),o={};
+ const put=(k,s,min)=>{if(isO(s)&&Number.isInteger(s.n)&&s.n>=min&&nm(s.med)&&nm(s.p5)&&nm(s.p95)&&s.p5<=s.med&&s.med<=s.p95)o[k]=s};
+ if(!isO(a)||a.sample)return o;
+ const p=a.posture;if(isO(p)&&p.v===1&&(p.side==='L'||p.side==='R'))put('side'+p.side+'.torso',p.torso,3);
+ for(const v of['front','rear']){const c=[a.front,a.cam3].filter(f=>isO(f)&&f.view===v&&isO(f.up)&&f.up.v===1);
+  if(c.length===1)for(const k of v==='rear'?['shT','elSp']:['shT','elSp','noseUp','noseX'])put(v+'.'+k,c[0].up[k],20)}
+ return o;
+}
+// → null (nothing to compare) or {opts:[{id,ts}] newest first, a, b (ids, B − A), rows:[{k,a,b}]}. Default: the newest session and the nearest older one sharing a row.
+function pcModel(recs,cid,disc,sel){
+ if(!cid||!disc||!Array.isArray(recs))return null;
+ const all=recs.filter(x=>x&&x.clientId===cid&&x.disc===disc&&x.id!=null).map(x=>({id:String(x.id),ts:x.a&&typeof x.a.ts==='string'&&x.a.ts||String(x.date??''),m:pcRows(x.a)}));
+ const common=(p,q)=>Object.keys(p.m).filter(k=>k in q.m),opts=all.filter((p,i)=>all.findIndex(q=>q.id===p.id)===i).filter((p,_,l)=>l.some(q=>q!==p&&common(p,q).length));
+ if(opts.length<2)return null;
+ const by=id=>opts.find(p=>p.id===String(id));let A=sel&&by(sel.a),B=sel&&by(sel.b);
+ if(!A||!B||A===B){B=opts[0];A=opts.find(p=>p!==B&&common(p,B).length)}
+ return {opts:opts.map(p=>({id:p.id,ts:p.ts})),a:A.id,b:B.id,rows:common(A,B).map(k=>({k,a:A.m[k],b:B.m[k]}))};
+}
+function pcHtml(m){
+ if(!m)return '';
+ const f=(v,s)=>{v=Math.round(v*10)/10||0;return (s&&v>0?'+':'')+v.toFixed(1)}; // ||0: a value that rounds to −0 prints as 0.0, never −0.0
+ const cell=(s,sg,u)=>f(s.med,sg)+u+' <small class="note">('+f(s.p5,sg)+u+tr(' ～ ')+f(s.p95,sg)+u+')</small>';
+ const V={sideL:tr('側面'),sideR:tr('側面'),front:tr('正面'),rear:tr('後方')},SD={sideL:tr('記錄側：左'),sideR:tr('記錄側：右')};
+ const M={torso:[tr('軀幹角（肩–髖連線）'),'°',0,tr(' 圈')],shT:[tr('肩膀傾斜'),'°',1],elSp:[tr('手肘間距（% 肩距）'),'%',0],noseUp:[tr('鼻尖高度（% 肩距）'),'%',1],noseX:[tr('鼻尖水平偏移（% 肩距）'),'%',1]};
+ const sel=(k,lbl)=>'<label class="note" style="flex:1 1 220px">'+lbl+' <select data-pc="'+k+'" style="width:100%">'+m.opts.map(o=>'<option value="'+esc(o.id)+'"'+(o.id===m[k]?' selected':o.id===m[k==='a'?'b':'a']?' disabled':'')+'>'+esc(o.ts)+'</option>').join('')+'</select></label>';
+ return '<h3>'+tr('姿勢比較（同一客戶、同一項目的兩筆紀錄）')+'</h3><div class="bar">'+sel('a',tr('A（基準）'))+sel('b',tr('B（比較）'))+'</div>'
+  +(m.rows.length?tr('<table class="stack"><thead><tr><th>項目</th><th class="num">A 中位數（P5–P95）</th><th class="num">B 中位數（P5–P95）</th><th class="num">B − A（中位數）</th><th class="num">有效數 A / B</th></tr></thead><tbody>')
+   +m.rows.map(r=>{const [v,k]=r.k.split('.'),[n,u,sg,cu=tr(' 格')]=M[k];return '<tr><td>'+V[v]+tr('・')+n+(SD[v]?' <small class="note">'+SD[v]+'</small>':'')+'</td><td class="num">'+cell(r.a,sg,u)+'</td><td class="num">'+cell(r.b,sg,u)+'</td><td class="num"><b>'+f(r.b.med-r.a.med,1)+u+'</b></td><td class="num">'+r.a.n+' / '+r.b.n+cu+'</td></tr>'}).join('')+'</tbody></table>'
+   :'<p class="note">'+tr('這兩筆紀錄沒有可比對的相同項目。')+'</p>')
+  +'<p class="note">'+tr('預設比較最近兩筆可比對的紀錄，也可以自行選擇。B − A 是兩筆中位數的差，正負號只表示方向。只列出兩筆紀錄都有足夠有效資料的項目：側面需為同一量測側且各至少 3 圈；正面與後方依視角配對、各至少 20 格，後方不量測頭部。這些數值只描述姿勢的差異，不表示哪一次較好。請在相同的相機位置、單車設定與騎乘強度下記錄，差異才有參考價值。')+'</p>';
+}
+let pcSel=null,pcLast=null;
+function renderPc(){
+ const el=$('#pcmp'),h=pcHtml(pcModel(getRecs(),S.clientId,S.disc,pcSel));
+ if(h!==pcLast)el.innerHTML=pcLast=h; // untouched when nothing changed, so an open or focused selector survives unrelated re-renders
+ el.hidden=!h;
+}
+$('#pcmp').addEventListener('change',()=>{const v=k=>$('#pcmp [data-pc="'+k+'"]').value;pcSel={a:v('a'),b:v('b')};renderPc()});
 /* ---------- clients ---------- */
 function renderClients(){
  $('#curClient').textContent=S.rider.name||tr('未命名客戶');
  const recs=getRecs(),c=getCl().sort((a,b)=>(b.upd||0)-(a.upd||0));
  $('#clients').innerHTML=c.map(x=>{const n=recs.filter(r=>r.clientId===x.id).length,cur=x.id===S.clientId;return '<div class="citem'+(cur?' cur':'')+'"><div><b>'+esc(x.name)+'</b><small>'+n+tr(' 筆 fit 紀錄')+(cur?tr('・目前'):'')+'</small></div><div class="bar">'+(cur?'':'<button data-open="'+esc(x.id)+tr('">開啟</button><button data-delc="')+esc(x.id)+tr('">刪除</button>'))+'</div></div>'}).join('');
 }
-function refreshAll(){$('#disc').value=S.disc;$('#crankEcho').textContent=S.bike.U??'–';renderBikeForm();renderRider();renderBodyOut();renderMetrics(S.analysis,false);renderHist()}
+function refreshAll(){$('#disc').value=S.disc;$('#crankEcho').textContent=S.bike.U??'–';renderBikeForm();renderRider();renderBodyOut();renderMetrics(S.analysis,false);renderHist();renderPc()}
 function loadClient(e){S.clientId=e.id;S.rider=e.rider||{};S.bike=e.bike||{};S.flex=e.flex||'mid';S.notes=e.notes||'';S.disc=e.disc||S.disc;S.analysis=null;snaps={};save();refreshAll()}
 $('#clients').addEventListener('click',e=>{const o=e.target.dataset.open,d=e.target.dataset.delc;
  if(o){save();const x=getCl().find(c=>c.id===o);if(x)loadClient(x)}
- if(d){if(e.target.dataset.armed){putCl(getCl().filter(c=>c.id!==d));putRecs(getRecs().filter(r=>r.clientId!==d));for(const k of['bf.aero.','bf.aeroBase.'])try{localStorage.removeItem(k+d)}catch(e){}renderHist()}else{e.target.dataset.armed=1;e.target.textContent=tr('確定刪除？');e.target.classList.add('pri')}}});
+ if(d){if(e.target.dataset.armed){putCl(getCl().filter(c=>c.id!==d));putRecs(getRecs().filter(r=>r.clientId!==d));for(const k of['bf.aero.','bf.aeroBase.'])try{localStorage.removeItem(k+d)}catch(e){}renderHist();renderPc()}else{e.target.dataset.armed=1;e.target.textContent=tr('確定刪除？');e.target.classList.add('pri')}}});
 $('#bAddClient').addEventListener('click',()=>{const n=$('#newClient').value.trim();if(!n){$('#newClient').focus();return}save();loadClient({id:'c'+Date.now(),rider:{name:n,date:today()},bike:{U:S.bike.U||170},flex:'mid',notes:'',disc:S.disc});$('#newClient').value=''});
 /* ---------- studio ---------- */
 $('#eqSide').value=S.equip.side||'';$('#eqFront').value=S.equip.front||'';$('#eqCam3').value=S.equip.cam3||'';

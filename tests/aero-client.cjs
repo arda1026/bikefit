@@ -71,15 +71,21 @@ const rep = (S, ls) => vm.runInNewContext(HSRC + '\naeroHtml()', { S, localStora
   if (a < 0 || b < 0) throw new Error('client click handler not found');
   const ls = store({ ...LEGACY, 'bf.aero.cA': '1', 'bf.aeroBase.cA': '2', 'bf.aero.cB': '3', 'bf.aeroBase.cB': '4' });
   let handler, cl = [{ id: 'cA' }, { id: 'cB' }], recs = [{ clientId: 'cA' }, { clientId: 'cB' }];
+  // each refresh stub records what the page would read at the moment it is called: [clients, records, cA's aero keys still stored]
+  const drawn = { hist: [], pc: [] }, seen = () => [cl.length, recs.length, ['bf.aero.cA', 'bf.aeroBase.cA'].filter(k => ls.m.has(k)).length].join();
   vm.runInNewContext(html.slice(a, b + 5), {
-    $: () => ({ addEventListener: (t, f) => { handler = f; } }), localStorage: ls, tr: x => x, save() {}, loadClient() {}, renderHist() {},
+    $: () => ({ addEventListener: (t, f) => { handler = f; } }), localStorage: ls, tr: x => x, save() {}, loadClient() {},
+    renderHist() { drawn.hist.push(seen()); }, renderPc() { drawn.pc.push(seen()); },
     getCl: () => cl, putCl: c => { cl = c; }, getRecs: () => recs, putRecs: r => { recs = r; },
   });
   const target = { dataset: { delc: 'cA' }, classList: { add() {} } };
   handler({ target });
   check('first click only arms the delete', ls.m.has('bf.aero.cA') && cl.length === 2 && target.dataset.armed == 1, [...ls.m]);
+  check('arming does not refresh the history or the posture comparison', drawn.hist.length === 0 && drawn.pc.length === 0, drawn);
   handler({ target });
   check('confirmed delete removes the client and its records', cl.length === 1 && cl[0].id === 'cB' && recs.length === 1);
+  check('confirmed delete refreshes the history table and the posture comparison once each, after the data is gone',
+    drawn.hist.join('|') === '1,1,0' && drawn.pc.join('|') === '1,1,0', drawn);
   check("confirmed delete removes the client's aero data", !ls.m.has('bf.aero.cA') && !ls.m.has('bf.aeroBase.cA'), [...ls.m]);
   check("other clients' aero data survives", ls.m.get('bf.aero.cB') === '3' && ls.m.get('bf.aeroBase.cB') === '4', [...ls.m]);
   check('legacy keys are left alone', ls.m.get('bf.aero') === LEGACY['bf.aero'] && ls.m.get('bf.aeroBase') === LEGACY['bf.aeroBase']);

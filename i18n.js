@@ -1,5 +1,9 @@
 // UI translations: 繁中 key -> [English, 日本語]
 window.I18N={
+  "歷史紀錄新增姿勢比較。選擇同一騎士、同一項目的兩筆紀錄，並排查看各視角的中位數、P5–P95 範圍、有效數量與差值。": [
+    "Compare two saved sessions for the same rider and discipline in History. View medians, P5–P95 ranges, valid counts and differences for each camera view.",
+    "履歴で同じライダー、同じ種目の記録を 2 件選び、各視点の中央値、P5–P95 の範囲、有効数と差分を比較できます。"
+  ],
   "Fit 報告新增上半身姿勢穩定度。側面按圈統計軀幹角，正面與後方按畫格統計肩膀傾斜與手肘間距，只有正面顯示鼻尖位置。": [
     "Fit reports now show upper-body stability. Side views summarize torso angle by cycle. Front and rear views summarize shoulder tilt and elbow spacing by frame. Nose position is shown only from the front.",
     "Fit レポートに上半身の姿勢の安定性を追加しました。側面はペダル 1 回転ごとに体幹角、正面と背面はフレームごとに肩の傾きと肘の間隔を集計します。鼻先の位置は正面のみ表示します。"
@@ -3873,5 +3877,17 @@ window.I18N={
 ],
 "沒頂風瓦數卻比別人高？還是換換病發作想改車？": ["No headwind, yet you need more watts than everyone else? Or just got the upgrade itch?", "向かい風でもないのに人よりワットが必要？それともパーツ交換病が出た？"],
 "側拍 AI 姿勢診斷 · 車架與零件（龍頭/曲柄/坐墊）幾何推算 · 30 秒生成專屬 Fit 報告": ["Side-view AI posture diagnosis · Frame and part (stem / crank / saddle) geometry · Your own Fit report in 30 seconds", "側面 AI 姿勢診断 · フレームとパーツ（ステム／クランク／サドル）のジオメトリ推定 · 30 秒で専用 Fit レポート"],
-"首頁換上新的主標題與副標題": ["New main title and subtitle on the home page", "トップページのタイトルとサブタイトルを変更"]
+"首頁換上新的主標題與副標題": ["New main title and subtitle on the home page", "トップページのタイトルとサブタイトルを変更"],
+"姿勢比較（同一客戶、同一項目的兩筆紀錄）": ["Posture comparison (two saved sessions, same client and discipline)", "姿勢の比較（同じクライアント・同じ種目の 2 件の記録）"],
+"A（基準）": ["A (baseline)", "A（基準）"],
+"B（比較）": ["B (compared)", "B（比較）"],
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">A 中位數（P5–P95）</th><th class=\"num\">B 中位數（P5–P95）</th><th class=\"num\">B − A（中位數）</th><th class=\"num\">有效數 A / B</th></tr></thead><tbody>": [
+"<table class=\"stack\"><thead><tr><th>Item</th><th class=\"num\">A median (P5–P95)</th><th class=\"num\">B median (P5–P95)</th><th class=\"num\">B − A (median)</th><th class=\"num\">Valid A / B</th></tr></thead><tbody>",
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">A 中央値（P5–P95）</th><th class=\"num\">B 中央値（P5–P95）</th><th class=\"num\">B − A（中央値）</th><th class=\"num\">有効数 A / B</th></tr></thead><tbody>"
+],
+"這兩筆紀錄沒有可比對的相同項目。": ["These two sessions have no item in common to compare.", "この 2 件の記録には比較できる共通の項目がありません。"],
+"預設比較最近兩筆可比對的紀錄，也可以自行選擇。B − A 是兩筆中位數的差，正負號只表示方向。只列出兩筆紀錄都有足夠有效資料的項目：側面需為同一量測側且各至少 3 圈；正面與後方依視角配對、各至少 20 格，後方不量測頭部。這些數值只描述姿勢的差異，不表示哪一次較好。請在相同的相機位置、單車設定與騎乘強度下記錄，差異才有參考價值。": [
+"The two most recent comparable sessions are shown by default; you can pick others. B − A is the difference between the two medians, and its sign only shows direction. Only items with enough valid data in both sessions are listed: the side view needs the same measured side and at least 3 strokes in each; front and rear are matched by view with at least 20 frames in each, and head position is not measured from behind. These figures only describe how the posture differed, not which session was better. Record with the same camera position, bike setup and riding intensity for the difference to be meaningful.",
+"既定では比較できる直近 2 件の記録を表示します。別の記録を選ぶこともできます。B − A は 2 件の中央値の差で、符号は向きを示すだけです。両方の記録に十分な有効データがある項目だけを表示します。側面は同じ計測側で各 3 回転以上、正面と後方は視点ごとに対応させて各 20 フレーム以上が必要で、後方では頭の位置を計測しません。これらの数値は姿勢の違いを示すだけで、どちらが良いかを示すものではありません。同じカメラ位置、同じバイク設定、同じ運動強度で記録すると、差を参考にできます。"
+]
 };
