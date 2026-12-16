@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D 風阻測試（估算）· Bike fitting 工作台</title>
-<meta name="description" content="Build a 3D rider and helmet from your bike fit, estimate frontal area and CdA at several yaw angles, see an airflow visualisation and export STL for CFD.">
+<meta name="description" content="Build a 3D rider and helmet from your bike fit, compute projected frontal area over the pedal stroke at several yaw angles with an illustrative (unvalidated) CdA, see an illustrative airflow animation and export STL for CFD.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%B4%3C/text%3E%3C/svg%3E">
 <style>
 :root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang TC","Hiragino Sans","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","Yu Gothic UI","Noto Sans TC","Noto Sans JP",Arial,sans-serif;color-scheme:light dark;--bg:light-dark(#f5f5f3,#111316);--card:light-dark(#fff,#1a1d22);--ink:light-dark(#15171b,#eceef1);--mut:light-dark(#5b626d,#9ca5b0);--line:light-dark(#e1e2e5,#2c3139);--red:#e1262d;--ok:light-dark(#1d5fd1,#7aa8ff);--warn:light-dark(#b86e00,#f0a63a);--soft:light-dark(#f0f1f3,#22262c)}
@@ -58,11 +58,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .vw canvas{width:96px;border-radius:6px;background:#000}
 .vw select{min-height:36px;padding:4px 6px;font-size:14px}
 .vw button{min-height:36px;padding:4px 10px}
+.vw input{min-height:36px;padding:4px 6px;font-size:14px;width:100%}
+.vr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}
+.vw .bad{color:var(--warn);font-weight:600}
+.assume{border-left:3px solid var(--warn);background:var(--soft);border-radius:0 10px 10px 0;padding:8px 10px;margin:8px 0}
 </style>
 </head>
 <body>
 <header><div class="hin">
- <div><h1 data-t>3D 風阻測試（估算）</h1><p data-t>用 fit 量測建出 3D 騎士與安全帽，估算多個側風角度的迎風面積、CdA 與耗功</p></div>
+ <div><h1 data-t>3D 風阻測試（估算）</h1><p data-t>用 fit 量測建出 3D 騎士與安全帽，計算多個側風角度的投影面積；CdA 與耗功只是未驗證的示意值</p></div>
  <div class="row">
   <select id="lang" aria-label="Language" translate="no"><option value="zh">中文（繁體）</option><option value="en">English</option><option value="ja">日本語</option></select>
   <a class="btn" href="./" style="background:#fff;color:var(--red);border-color:#fff" data-t>← 回到 Bike fitting 工作台</a>
@@ -84,10 +88,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="card">
    <h2 data-t>各側風角度結果</h2>
    <div class="big">
-    <div><span data-t>迎風面積（0°）</span><b id="kA">–</b> <small>m²</small></div>
-    <div><span data-t>CdA 估算（0°）</span><b id="kC">–</b> <small>m²</small></div>
+    <div><span data-t>投影面積（0°，平均）</span><b id="kA">–</b> <small>m²</small><small id="kAr" style="display:block"></small></div>
+    <div><span data-t>示意 CdA（0°，未驗證）</span><b id="kC">–</b> <small>m²</small></div>
     <div><span id="kWl"></span><b id="kW">–</b> <small>W</small></div>
    </div>
+   <p class="note assume" data-t>投影面積是模型的幾何計算結果。CdA、耗功與各偏航角的數值只是示意：Cd 是依軀幹角假設的數值，側風只是把增加的投影面積計入 30% 的簡化假設，都沒有用風洞、場地測試或 CFD 驗證，不是量測到的阻力。</p>
    <div style="overflow-x:auto"><table id="tYaw"></table></div>
    <p class="note" id="perCda"></p>
   </div>
@@ -127,6 +132,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
      <label><span data-t>比例參考</span><select id="scRef"><option value="L" data-t>雙手握點寬度（＝把手寬）</option><option value="PW" data-t>兩肘寬度（＝墊肘寬）</option></select></label>
      <label><span data-t>參考寬度（mm）</span><input id="scRefMm" type="number" min="200" max="600" step="1"></label>
     </div>
+    <p class="note" data-t>每張正面照可以選填一組獨立的已知長度參考（例如把手寬、輪徑或貼在車上的尺）：輸入實際長度（mm）和它在原始照片上的像素跨距。參考只在它所在、且垂直鏡頭的那個平面準確；比它靠近或遠離鏡頭的身體部位會因透視而有誤差，所以請把參考物放在騎士軀幹附近的平面，鏡頭盡量拉遠。沒填或無效時，會改用上面的雙手／兩肘關節點寬度當備援比例，較粗略，並在結果與報告中標示。</p>
     <div id="scList"></div>
     <div class="row"><button id="scBuild" class="pri" disabled data-t>建立 3D 模型</button></div>
    </div>
@@ -173,9 +179,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
  </aside>
  <section class="card full">
   <h2 data-t>方法與限制</h2>
-  <p class="note" data-t>3D 騎士由側拍的關節角度與肢段長度、正拍的肩／肘／髖寬度組成，再用身高體重推算各部位粗細。迎風面積是把模型沿風向投影後算像素（每 5 mm 一格），踩踏一圈取 8 個曲柄位置平均。</p>
-  <p class="note" data-t>CdA＝阻力係數 Cd × 迎風面積。Cd 沒辦法從外形直接算出，這裡依軀幹角套用公開風洞與 CFD 研究的典型範圍（約 0.64–0.80），安全帽差異也用研究的典型值。側風時只計入側面面積增加量的 30%。所以這些數字適合比較「同一個人改姿勢、換安全帽」的相對差異，不能取代風洞、場地測試或 CFD。</p>
-  <p class="note" data-t>氣流動畫用勢流（把身體近似成一串球體）加上簡單的尾流示意，只用來看氣流大致怎麼繞過身體，不代表真實流場。</p>
+  <p class="note" data-t>3D 騎士由側拍的關節角度與肢段長度、正拍的肩／肘／髖寬度組成，再用身高體重推算各部位粗細。投影面積是把模型沿風向投影後算像素（每 5 mm 一格），踩踏一圈取 24 個等間隔的曲柄位置（每 15°），顯示平均值與最小、最大值；靜態掃描只有一個姿勢，所以只算一次。</p>
+  <p class="note" data-t>CdA＝阻力係數 Cd × 迎風面積。Cd 沒辦法從外形直接算出，這裡只是依軀幹角給一個假設值（0.62–0.82，落在公開文獻常見的範圍內），沒有針對這個模型校正或驗證。安全帽只透過外形改變投影面積，不再另外加減固定的 CdA。側風時把增加的投影面積計入 30%，同樣只是假設。所以 CdA 與瓦數只是示意，最多用來看「同一個人改姿勢」的大致方向，不能取代風洞、場地測試或 CFD。</p>
+  <p class="note" data-t>氣流動畫用勢流（把身體近似成一串球體）加上簡單的尾流示意，只是動畫，不是 CFD，也不代表真實流場；迎風壓力著色同樣只是示意。</p>
   <ol class="refs">
    <li>Defraeye T. et al. (2010). Aerodynamic study of different cyclist positions: CFD analysis and full-scale wind-tunnel tests. <i>Journal of Biomechanics</i> 43(7).</li>
    <li>Debraux P. et al. (2011). Aerodynamic drag in cycling: methods of assessment. <i>Sports Biomechanics</i> 10(3).</li>
@@ -183,6 +189,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </ol>
  </section>
 </main>
-<script type="module" src="aero.js?v=3"></script>
+<script type="module" src="aero.js?v=4"></script>
 </body>
 </html>

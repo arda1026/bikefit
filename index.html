@@ -413,7 +413,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.28.1"></script>
+<script src="i18n.js?v=1.28.2"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -939,7 +939,9 @@ const REFS=[
 ];
 const refsHtml=()=>'<ul class="note" style="padding-left:18px">'+REFS.map(r=>'<li><b>'+esc(r[0])+tr('</b>：')+esc(r[1])+' <a href="'+r[2]+tr('" target="_blank" rel="noopener">來源</a></li>')).join('')+'</ul>';
 /* ---------- report ---------- */
-function aeroHtml(){let x;try{x=S.clientId?JSON.parse(localStorage.getItem('bf.aero.'+S.clientId)):null}catch(e){}if(!x||!Number.isFinite(x.cda))return '';const PN={hoods:'握變把',drops:'握下把',aero:'休息把／TT'},HN={road:'一般公路帽',aero:'氣動公路帽',tt:'計時帽'};let h=tr('<h3>3D 風阻估算</h3><p>')+'CdA <b>'+x.cda.toFixed(3)+'</b> m²・'+tr('正面面積 ')+(+x.A).toFixed(3)+' m²・'+esc(tr(PN[x.pos]||String(x.pos||'')))+'・'+esc(tr(HN[x.helmet]||String(x.helmet||'')))+(x.scan?'・'+tr('掃描模型')+(Number.isFinite(x.frontA)?tr('（實測正面面積 ')+(+x.frontA).toFixed(3)+tr(' m²）'):''):'')+(Number.isFinite(x.W)?'・'+x.v+tr(' km/h 約 ')+x.W+' W':'')+tr('（估算日期 ')+esc(x.date||'')+tr('）</p>');if(Array.isArray(x.yaw)&&x.yaw.length)h+=tr('<table class="stack"><thead><tr><th>偏航角</th><th class="num">正面面積</th><th class="num">CdA</th></tr></thead><tbody>')+x.yaw.map(r=>'<tr><td>'+(+r.y)+'°</td><td class="num">'+(+r.A).toFixed(3)+' m²</td><td class="num">'+(+r.cda).toFixed(3)+'</td></tr>').join('')+'</tbody></table>';return h+tr('<p class="note">由「6 風阻測試」頁的 3D 模型估算，不是風洞或實測數據，適合同一人前後比較。</p>')}
+function aeroHtml(){let x;try{x=S.clientId?JSON.parse(localStorage.getItem('bf.aero.'+S.clientId)):null}catch(e){}if(!x||!Number.isFinite(x.cda))return '';const PN={hoods:'握變把',drops:'握下把',aero:'休息把／TT'},HN={road:'一般公路帽',aero:'氣動公路帽',tt:'計時帽'};const SN={ref:'已知長度參考（只在參考物所在的平面準確）',wrist:'雙手寬備援（AI 關節點，較粗略）',elbow:'兩肘寬備援（AI 關節點，較粗略）'},sn=typeof x.scale==='string'&&Object.prototype.hasOwnProperty.call(SN,x.scale)?SN[x.scale]:'';
+ // projected area is the geometric result; CdA, watts and the yaw rows are illustrative assumptions, never measured drag
+ let h=tr('<h3>3D 投影面積與風阻示意（未驗證）</h3><p>')+tr('正面投影面積 ')+'<b>'+(+x.A).toFixed(3)+'</b> m²'+(x.phases>1&&Number.isFinite(x.Amin)&&Number.isFinite(x.Amax)?tr('（踩踏一圈 ')+(+x.phases)+tr(' 個曲柄位置平均，最小 ')+x.Amin.toFixed(3)+tr('、最大 ')+x.Amax.toFixed(3)+tr(' m²）'):'')+'・'+esc(tr(PN[x.pos]||String(x.pos||'')))+'・'+esc(tr(HN[x.helmet]||String(x.helmet||'')))+(x.scan?'・'+tr('掃描模型')+(Number.isFinite(x.frontA)?tr('（照片輪廓面積 ')+(+x.frontA).toFixed(3)+tr(' m²）'):'')+(sn?'・'+tr('比例來源：')+tr(sn):''):'')+'・'+tr('示意 CdA（未驗證假設）')+' '+x.cda.toFixed(3)+' m²'+(Number.isFinite(x.W)?'・'+esc(x.v)+tr(' km/h 示意耗功約 ')+esc(x.W)+' W':'')+tr('（估算日期 ')+esc(x.date||'')+tr('）</p>');if(Array.isArray(x.yaw)&&x.yaw.length)h+=tr('<table class="stack"><thead><tr><th>偏航角</th><th class="num">投影面積</th><th class="num">示意 CdA（未驗證）</th></tr></thead><tbody>')+x.yaw.map(r=>'<tr><td>'+(+r.y)+'°</td><td class="num">'+(+r.A).toFixed(3)+' m²</td><td class="num">'+(+r.cda).toFixed(3)+'</td></tr>').join('')+'</tbody></table>';return h+tr('<p class="note">投影面積由「6 風阻測試」頁的 3D 模型投影計算。CdA、耗功與各偏航角的數值只是示意：Cd 是假設值，側風修正也是簡化假設，沒有用風洞、場地測試或 CFD 驗證，不是量測到的阻力；該頁的氣流動畫同樣只是示意，不是 CFD。</p>')}
 function renderReport(){
  const a=S.analysis,R=RANGES[S.disc],{out,dlt}=recommend(),rd=S.rider,B=S.bike;
  let h='<h2>Bike fit report</h2><div class="note">'+esc(DISC[S.disc])+tr(' · 動態姿勢分析')+(a&&a.sample?tr(' · 目前顯示範例數據'):'')+'</div>';

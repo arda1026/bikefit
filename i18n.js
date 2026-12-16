@@ -3232,9 +3232,53 @@ window.I18N={
 "TT helmet",
 "TTヘルメット"
 ],
-"<h3>3D 風阻估算</h3><p>": [
-"<h3>3D aero estimate</h3><p>",
-"<h3>3D 空力推定</h3><p>"
+"<h3>3D 投影面積與風阻示意（未驗證）</h3><p>": [
+"<h3>3D projected area and illustrative aero (unvalidated)</h3><p>",
+"<h3>3D 投影面積と空力の参考値（未検証）</h3><p>"
+],
+"正面投影面積 ": [
+"Projected frontal area ",
+"前面投影面積 "
+],
+"（踩踏一圈 ": [
+" (mean of ",
+"（ペダル 1 回転 "
+],
+" 個曲柄位置平均，最小 ": [
+" crank phases over one pedal turn, min ",
+" 位置の平均、最小 "
+],
+"、最大 ": [
+", max ",
+"、最大 "
+],
+"（照片輪廓面積 ": [
+" (photo silhouette area ",
+"（写真のシルエット面積 "
+],
+"比例來源：": [
+"scale source: ",
+"スケール基準："
+],
+"已知長度參考（只在參考物所在的平面準確）": [
+"known-length reference (exact only in the plane of the reference)",
+"既知の長さの基準（基準物のある平面でのみ正確）"
+],
+"雙手寬備援（AI 關節點，較粗略）": [
+"hand-width fallback (AI landmarks, rougher)",
+"両手幅による代替（AI ランドマーク、粗い）"
+],
+"兩肘寬備援（AI 關節點，較粗略）": [
+"elbow-width fallback (AI landmarks, rougher)",
+"両肘幅による代替（AI ランドマーク、粗い）"
+],
+"示意 CdA（未驗證假設）": [
+"Illustrative CdA (unvalidated assumption)",
+"参考 CdA（未検証の仮定）"
+],
+" km/h 示意耗功約 ": [
+" km/h illustrative power ≈ ",
+" km/h の参考パワー 約 "
 ],
 "正面面積 ": [
 "Frontal area ",
@@ -3252,13 +3296,13 @@ window.I18N={
 ")</p>",
 "）</p>"
 ],
-"<table class=\"stack\"><thead><tr><th>偏航角</th><th class=\"num\">正面面積</th><th class=\"num\">CdA</th></tr></thead><tbody>": [
-"<table class=\"stack\"><thead><tr><th>Yaw</th><th class=\"num\">Frontal area</th><th class=\"num\">CdA</th></tr></thead><tbody>",
-"<table class=\"stack\"><thead><tr><th>ヨー角</th><th class=\"num\">前面投影面積</th><th class=\"num\">CdA</th></tr></thead><tbody>"
+"<table class=\"stack\"><thead><tr><th>偏航角</th><th class=\"num\">投影面積</th><th class=\"num\">示意 CdA（未驗證）</th></tr></thead><tbody>": [
+"<table class=\"stack\"><thead><tr><th>Yaw</th><th class=\"num\">Projected area</th><th class=\"num\">Illustrative CdA (unvalidated)</th></tr></thead><tbody>",
+"<table class=\"stack\"><thead><tr><th>ヨー角</th><th class=\"num\">投影面積</th><th class=\"num\">参考 CdA（未検証）</th></tr></thead><tbody>"
 ],
-"<p class=\"note\">由「6 風阻測試」頁的 3D 模型估算，不是風洞或實測數據，適合同一人前後比較。</p>": [
-"<p class=\"note\">Estimated from the 3D model on the \"6 Aero test\" page, not wind tunnel or field data; best for before/after comparison of the same rider.</p>",
-"<p class=\"note\">「6 空力テスト」ページの 3D モデルによる推定で、風洞や実測データではありません。同じ人の前後比較に適しています。</p>"
+"<p class=\"note\">投影面積由「6 風阻測試」頁的 3D 模型投影計算。CdA、耗功與各偏航角的數值只是示意：Cd 是假設值，側風修正也是簡化假設，沒有用風洞、場地測試或 CFD 驗證，不是量測到的阻力；該頁的氣流動畫同樣只是示意，不是 CFD。</p>": [
+"<p class=\"note\">Projected area is computed by projecting the 3D model on the \"6 Aero test\" page. CdA, watts and the yaw rows are illustrative only: Cd is an assumed value and the crosswind correction is a simplified assumption, none of it validated against a wind tunnel, field test or CFD, and it is not measured drag. The airflow animation on that page is likewise an illustration, not CFD.</p>",
+"<p class=\"note\">投影面積は「6 空力テスト」ページの 3D モデルを投影して計算しています。CdA・パワー・各ヨー角の値は参考例にすぎません：Cd は仮定値、横風補正も簡易な仮定で、風洞・実走テスト・CFD による検証はしておらず、実測の抗力ではありません。同ページの気流アニメも同じくイメージであり、CFD ではありません。</p>"
 ],
 "新增「6 風阻測試」頁：依 fitting 數據建立 3D 騎士與安全帽模型，估算正面面積與多個偏航角的 CdA、顯示氣流示意，並可匯出 STL 給 CFD 使用；估算結果會顯示在 Fit 報告（使用者需求）": [
 "New \"6 Aero test\" page: builds a 3D rider and helmet from your fit data, estimates frontal area and CdA across several yaw angles, shows an airflow view and exports STL for CFD; the estimate appears in the Fit report (user request)",
