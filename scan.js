@@ -1,6 +1,7 @@
 // 3D scan for the aero page (GPL-3.0).
 // Camera / photo scan: MediaPipe pose segmentation gives a person mask per view; views are scaled
-// (front: hand or elbow width, side: torso length, others: matched height) and anchored at the hip
+// (front: an optional per-photo known-length reference, else the hand or elbow landmark width as a rougher
+// fallback; side: torso length, others: matched height) and anchored at the hip
 // centre, then a voxel visual hull is carved and meshed with surface nets. Orthographic cameras are
 // assumed, so keep cameras 3 m+ away. Imported scans (GLB/OBJ/STL/PLY) are normalised and placed on the ground.
 import * as THREE from './vendor/three-r187.min.js';
@@ -21,7 +22,12 @@ const DICT={
 '攝影機已開啟：':['Cameras open: ','カメラ起動：'],'台。':['.',' 台。'],
 '分析中…':['Analysing…','解析中…'],'這張找不到騎士，請換一張或調整光線。':['No rider found in this image. Try another one or better light.','ライダーが見つかりません。別の画像か照明を調整してください。'],
 '正面':['Front','正面'],'背面':['Rear','背面'],'右側':['Right side','右側面'],'左側':['Left side','左側面'],
-'刪除':['Remove','削除'],'實測正面面積（騎士）':['Measured frontal area (rider)','実測前面投影面積（ライダー）'],
+'刪除':['Remove','削除'],'照片輪廓面積（騎士）':['Photo silhouette area (rider)','写真のシルエット面積（ライダー）'],
+'每張正面照可以選填一組獨立的已知長度參考（例如把手寬、輪徑或貼在車上的尺）：輸入實際長度（mm）和它在原始照片上的像素跨距。參考只在它所在、且垂直鏡頭的那個平面準確；比它靠近或遠離鏡頭的身體部位會因透視而有誤差，所以請把參考物放在騎士軀幹附近的平面，鏡頭盡量拉遠。沒填或無效時，會改用上面的雙手／兩肘關節點寬度當備援比例，較粗略，並在結果與報告中標示。':['Each front photo can take its own optional known-length reference (for example the bar width, a wheel diameter or a ruler taped to the bike): enter the real length (mm) and its span in pixels on the original photo. A reference is only exact in its own plane, square to the camera; body parts nearer to or farther from the camera are off because of perspective, so keep the reference close to the plane of the rider\'s torso and the camera as far away as you can. If it is empty or invalid, the hand / elbow landmark width above is used as a rougher fallback scale, and the results and the report say so.','正面写真ごとに、独立した既知の長さの基準を任意で入力できます（例：ハンドル幅、ホイール径、バイクに貼った定規）。実際の長さ（mm）と、元の写真上でのピクセル幅を入力します。基準はそれがある、カメラに正対した平面でのみ正確です。それよりカメラに近い・遠い体の部分は遠近により誤差が出るため、基準物はライダーの体幹に近い平面に置き、カメラはできるだけ離してください。未入力または無効な場合は、上の両手／両肘ランドマーク幅を代替スケールとして使います。こちらは粗く、結果とレポートにその旨を表示します。'],
+'已知長度（mm）':['Known length (mm)','既知の長さ（mm）'],'照片上的像素跨距（px）':['Its span on the photo (px)','写真上のピクセル幅（px）'],
+'選填的已知長度參考；像素以原始照片計（':['Optional known-length reference; pixels are those of the original photo (','任意の既知長さ基準。ピクセルは元の写真のもの（'],'）。':[').','）。'],
+'參考無效：長度與像素跨距都要是大於 0 的數字。已改用備援比例。':['Invalid reference: length and pixel span must both be numbers greater than 0. Using the fallback scale.','基準が無効です：長さとピクセル幅はどちらも 0 より大きい数値にしてください。代替スケールを使用します。'],
+'照片或比例已變更，請重新按「建立 3D 模型」才會套用。':['Photos or scale changed: press "Build 3D model" again to apply.','写真またはスケールが変わりました。「3D モデルを作成」をもう一度押すと反映されます。'],
 '比例 ':['Scale ','スケール '],' mm/像素':[' mm/px',' mm/px'],'無法定比例：':['Cannot set scale: ','スケール不明：'],
 '找不到雙手或雙肘':['hands or elbows not found','両手または両肘が見つかりません'],'需要正面照，或先有動態分析的軀幹長':['needs a front view, or torso length from a dynamic analysis','正面画像、または動的分析の体幹長が必要'],
 '至少需要一張正面和一張側面。':['Needs at least one front and one side view.','正面と側面が最低 1 枚ずつ必要です。'],
@@ -51,7 +57,7 @@ export function init(api){
  $('scImp').addEventListener('change',e=>{const f=e.target.files[0];if(f)importFile(f)});
  for(const id of ['scUnit','scUp','scHasBike'])$(id).addEventListener('change',()=>IMP&&placeImport());
  $('scRot').addEventListener('input',e=>{e.target.nextElementSibling.textContent=e.target.value+'°';IMP&&placeImport()});$('scRot').nextElementSibling.textContent='0°';
- window.__scan={addView,addMaskView,build,views:()=>VIEWS,carve,importFile};
+ window.__scan={addView,addMaskView,build,views:()=>VIEWS,carve,importFile,setRef,setViewYaw,removeView};
 }
 
 /* ---------- MediaPipe (IMAGE mode with segmentation masks) ---------- */
@@ -74,7 +80,7 @@ async function loadSeg(){
 /* ---------- views ---------- */
 const VIEWS=[];
 const MAXW=960;
-function toCanvas(src,w,h){const s=Math.min(1,MAXW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+function toCanvas(src,w,h){const s=Math.min(1,MAXW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);c.srcW=w;c.srcH=h;return c}
 function fileImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{res(toCanvas(i,i.naturalWidth,i.naturalHeight));URL.revokeObjectURL(u)};i.onerror=rej;i.src=u})}
 async function addView(canvas,ang){
  st(T('分析中…'));const l=await loadSeg();const r=l.detect(canvas);
@@ -82,13 +88,38 @@ async function addView(canvas,ang){
  const mk=r.segmentationMasks[0],w=mk.width,h=mk.height,f=mk.getAsFloat32Array(),mask=new Uint8Array(w*h);for(let i=0;i<f.length;i++)mask[i]=f[i]>.5?1:0;
  r.segmentationMasks.forEach(m=>m.close());
  const lm=r.landmarks[0].map(p=>({x:p.x*w,y:p.y*h,v:p.visibility??1}));
- addMaskView({mask,w,h,lm,img:canvas,ang});
+ // srcW/srcH: size of the original photo; pxk: analysed pixels per original pixel (photos are downscaled)
+ const srcW=canvas.srcW||w,srcH=canvas.srcH||h;
+ addMaskView({mask,w,h,lm,img:canvas,ang,srcW,srcH,pxk:w/srcW});
 }
 // also used by tests with synthetic masks: {mask,w,h,lm,img?,ang,scale?,anchor?}
 function addMaskView(v){
  v.yaw=v.ang==='auto'||v.ang==null?autoYaw(v.lm):+v.ang;v.id=Math.random().toString(36).slice(2);
  VIEWS.push(v);rescale();return v;
 }
+/* ---------- optional known-length reference (one per front photo, independent of the others) ---------- */
+// null = no reference entered, {err:true} = entered but unusable, {mm,px} = both positive finite numbers
+function parseRef(mm,px){
+ const blank=x=>x==null||String(x).trim()==='',ok=x=>!blank(x)&&Number.isFinite(+x)&&+x>0;
+ if(blank(mm)&&blank(px))return null;
+ return ok(mm)&&ok(px)?{mm:+mm,px:+px}:{err:true};
+}
+// metres per analysed pixel from a parsed reference; k = analysed pixels per original-photo pixel.
+// A single length only fixes the scale in its own plane (orthographic assumption), not at other depths.
+function refScale(r,k){
+ if(!r)return null;if(r.err)return{err:true};
+ const s=r.mm/1000/(r.px*(k>0?k:1));return Number.isFinite(s)&&s>0?{s}:{err:true};
+}
+function setRef(v,mm,px){
+ const blank=x=>x==null||String(x).trim()==='',had=!!(v.ref&&!v.ref.err);
+ v.refIn={mm,px};v.ref=parseRef(mm,px);
+ if(had||blank(mm)===blank(px))rescale(); // while the first of the two fields is being typed, keep the list (and focus) as is
+}
+// a reference belongs to one photo at one angle: changing the angle or removing the photo clears it
+function setViewYaw(v,yaw){v.yaw=yaw;v.scale=null;v.ref=null;v.refIn=null;rescale()}
+function removeView(v){const i=VIEWS.indexOf(v);if(i>=0)VIEWS.splice(i,1);v.ref=null;v.refIn=null;rescale()}
+// the front view that calibrates the others: one with a known-length reference wins over a landmark fallback
+function primaryFront(vs){return vs.find(v=>isFront(v.yaw)&&v.s&&v.src==='ref')||vs.find(v=>isFront(v.yaw)&&v.s)||null}
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function autoYaw(lm){
  const sh=mid(lm[11],lm[12]),hp=mid(lm[23],lm[24]),span=Math.abs(lm[11].x-lm[12].x),tor=dist(sh,hp);
@@ -99,15 +130,20 @@ const isFront=y=>Math.abs(y)<25||Math.abs(y)>155;const isSide=y=>Math.abs(Math.a
 function maskBox(v){let top=v.h,bot=-1,n=0;for(let y=0;y<v.h;y++){const o=y*v.w;for(let x=0;x<v.w;x++)if(v.mask[o+x]){if(y<top)top=y;bot=y;n++}}return{top,bot,n}}
 function rescale(){
  const ref=(+$('scRefMm').value||420)/1000,useEl=$('scRef').value==='PW';
- for(const v of VIEWS){v.box=v.box||maskBox(v);v.anc=v.anchor||mid(v.lm[23],v.lm[24]);v.s=v.scale||null;v.err='';
-  if(!v.scale&&isFront(v.yaw)){const a=useEl?[13,14]:[15,16],d=dist(v.lm[a[0]],v.lm[a[1]]);if(d>5)v.s=ref/d;else v.err=T('找不到雙手或雙肘')}}
- const fr=VIEWS.find(v=>isFront(v.yaw)&&v.s);
+ // v.src: where a front view's scale comes from ('ref' known length, 'wrist' / 'elbow' landmark fallback)
+ for(const v of VIEWS){v.box=v.box||maskBox(v);v.anc=v.anchor||mid(v.lm[23],v.lm[24]);v.s=v.scale||null;v.err='';v.src='';v.refErr=false;
+  if(v.scale||!isFront(v.yaw))continue;
+  const r=refScale(v.ref,v.pxk);v.refErr=!!(r&&r.err);
+  if(r&&r.s){v.s=r.s;v.src='ref';continue}
+  const a=useEl?[13,14]:[15,16],d=dist(v.lm[a[0]],v.lm[a[1]]);if(d>5){v.s=ref/d;v.src=useEl?'elbow':'wrist'}else v.err=T('找不到雙手或雙肘')}
+ const fr=primaryFront(VIEWS);
  for(const v of VIEWS){if(v.s)continue;
   if(isSide(v.yaw)&&A.P.trunk){const d=dist(mid(v.lm[11],v.lm[12]),mid(v.lm[23],v.lm[24]));if(d>5){v.s=A.P.trunk/d;continue}}
   if(fr){v.s=(fr.box.bot-fr.box.top)*fr.s/Math.max(1,v.box.bot-v.box.top);continue}
   v.err=T('需要正面照，或先有動態分析的軀幹長')}
  // with a front view, refine side scales by matching the overall height (more robust than torso landmarks)
  if(fr)for(const v of VIEWS)if(v!==fr&&!v.scale&&isSide(v.yaw)){const hs=(fr.box.bot-fr.box.top)*fr.s/Math.max(1,v.box.bot-v.box.top);v.s=v.s?(v.s+hs)/2:hs}
+ if(A.SCAN&&A.SCAN.kind==='cam')st(T('照片或比例已變更，請重新按「建立 3D 模型」才會套用。'));
  list();
 }
 const yawName=y=>isFront(y)?T(Math.abs(y)<25?'正面':'背面'):isSide(y)?T(y>0?'右側':'左側'):y+'°';
@@ -120,12 +156,22 @@ function list(){
   g.putImageData(id,0,0);
   const info=document.createElement('div');
   const sel=document.createElement('select');for(const y of [0,45,90,135,180,-135,-90,-45]){const o=document.createElement('option');o.value=y;o.textContent=yawName(y)+(isFront(y)||isSide(y)?' ('+y+'°)':'');sel.append(o)}
-  sel.value=String(Math.round(v.yaw/45)*45===-180?180:Math.round(v.yaw/45)*45);sel.addEventListener('change',()=>{v.yaw=+sel.value;v.scale=null;rescale()});
+  sel.value=String(Math.round(v.yaw/45)*45===-180?180:Math.round(v.yaw/45)*45);sel.addEventListener('change',()=>setViewYaw(v,+sel.value));
   let t=v.s?T('比例 ')+(v.s*1000).toFixed(2)+T(' mm/像素'):T('無法定比例：')+v.err;
-  if(isFront(v.yaw)&&v.s){v.frontA=v.box.n*v.s*v.s;t+=' · '+T('實測正面面積（騎士）')+' '+v.frontA.toFixed(3)+' m²'}
+  if(v.s&&v.src&&A.SCALEN[v.src])t+=' · '+T('比例來源：')+T(A.SCALEN[v.src]);
+  v.frontA=null;if(isFront(v.yaw)&&v.s){v.frontA=v.box.n*v.s*v.s;t+=' · '+T('照片輪廓面積（騎士）')+' '+v.frontA.toFixed(3)+' m²'}
   if(v.s)t+=' · '+T('整體高度 ')+Math.round((v.box.bot-v.box.top)*v.s*100)+' cm';
   info.append(sel,document.createElement('br'),document.createTextNode(t));
-  const del=document.createElement('button');del.textContent=T('刪除');del.addEventListener('click',()=>{VIEWS.splice(VIEWS.indexOf(v),1);list()});
+  if(isFront(v.yaw)&&!v.scale){ // optional known-length reference for this photo only
+   const box=document.createElement('div');box.className='vr';
+   const mk=(k,label)=>{const i=document.createElement('input');i.type='number';i.min='0';i.step='any';i.inputMode='decimal';i.placeholder=label;i.setAttribute('aria-label',label);i.value=v.refIn&&v.refIn[k]!=null?v.refIn[k]:'';return i};
+   const mm=mk('mm',T('已知長度（mm）')),px=mk('px',T('照片上的像素跨距（px）')),on=()=>setRef(v,mm.value,px.value);
+   mm.addEventListener('change',on);px.addEventListener('change',on);box.append(mm,px);
+   const note=document.createElement('div');
+   if(v.refErr){const b=document.createElement('span');b.className='bad';b.textContent=T('參考無效：長度與像素跨距都要是大於 0 的數字。已改用備援比例。')+' ';note.append(b)}
+   note.append(document.createTextNode(T('選填的已知長度參考；像素以原始照片計（')+(v.srcW||v.w)+'×'+(v.srcH||v.h)+' px'+T('）。')));
+   info.append(box,note)}
+  const del=document.createElement('button');del.textContent=T('刪除');del.addEventListener('click',()=>removeView(v));
   row.append(c,info,del);el.append(row)}
  $('scBuild').disabled=!(VIEWS.some(v=>isFront(v.yaw)&&v.s)&&VIEWS.some(v=>!isFront(v.yaw)&&v.s));
 }
@@ -198,8 +244,8 @@ function build(){
  if(filled*RES**3<.02){st(T('雕出來的形狀太小，角度或比例可能不對，請檢查每張的角度。'));return}
  const f=blur(blur(cv.occ,cv.nx,cv.ny,cv.nz),cv.nx,cv.ny,cv.nz),g=surfaceNets(f,cv.nx,cv.ny,cv.nz,[X0,Y0,Z0],RES);
  const mesh=new THREE.Mesh(g,SCANMAT());
- const fr=vs.find(v=>isFront(v.yaw));
- A.setScan(mesh,{kind:'cam',bike:false,anchor:'hip',bodies:bodiesFromOcc(cv),frontA:fr.frontA||null,views:vs.length});
+ const fr=primaryFront(vs);
+ A.setScan(mesh,{kind:'cam',bike:false,anchor:'hip',bodies:bodiesFromOcc(cv),frontA:fr.frontA||null,views:vs.length,scaleSrc:fr.src||null});
  $('scOff').disabled=false;
  st(T('3D 模型完成：')+vs.length+T(' 個角度，')+(g.index.count/3)+T(' 個面。'));
  console.log('scan build ms',Math.round(performance.now()-t0),'volume m3',(filled*RES**3).toFixed(3));

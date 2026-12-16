@@ -1,7 +1,9 @@
 // 3D rider aero estimate for Bike fitting 工作台 (GPL-3.0).
-// Builds a parametric rider + helmet + bike from the saved fit, measures projected frontal area at several
-// yaw angles by rendering silhouettes, and turns that into a CdA / watts estimate. Flow animation is
-// potential flow around a chain of spheres plus a cosmetic wake: illustration only.
+// Builds a parametric rider + helmet + bike from the saved fit and measures projected frontal area at several
+// yaw angles by rendering silhouettes (24 equally spaced crank phases; a static scan has one pose).
+// CdA and watts are ILLUSTRATIVE: an assumed Cd from the torso angle and an assumed yaw correction, not
+// validated against wind tunnel, field or CFD data. Flow animation is potential flow around a chain of
+// spheres plus a cosmetic wake: illustration only, not CFD.
 import * as THREE from './vendor/three-r187.min.js';
 
 /* ---------- i18n (key = 繁中, value = [English, 日本語]) ---------- */
@@ -10,13 +12,19 @@ const D={
 '示範影片（1 分 48 秒）':['Demo video (1:48)','デモ動画（1分48秒）'],
 '從建模、切換視角、氣流與側風，到 3D 掃描的完整操作示範（中英雙字幕）。':['A full walkthrough: building the model, switching views, airflow and crosswind, through to 3D scanning (Chinese and English subtitles).','モデル作成、視点切り替え、気流と横風から 3D スキャンまでの操作をひと通り紹介（中国語・英語字幕）。'],
 '3D 風阻測試（估算）':['3D aero test (estimate)','3D 空気抵抗テスト（推定）'],
-'用 fit 量測建出 3D 騎士與安全帽，估算多個側風角度的迎風面積、CdA 與耗功':['Builds a 3D rider and helmet from your fit and estimates frontal area, CdA and power at several yaw angles','フィット計測から 3D ライダーとヘルメットを作り、複数のヨー角で前面投影面積・CdA・パワーを推定'],
+'用 fit 量測建出 3D 騎士與安全帽，計算多個側風角度的投影面積；CdA 與耗功只是未驗證的示意值':['Builds a 3D rider and helmet from your fit and computes projected area at several yaw angles; CdA and power are unvalidated, illustrative values only','フィット計測から 3D ライダーとヘルメットを作り、複数のヨー角で投影面積を計算。CdA とパワーは未検証の参考値です'],
+'投影面積是模型的幾何計算結果。CdA、耗功與各偏航角的數值只是示意：Cd 是依軀幹角假設的數值，側風只是把增加的投影面積計入 30% 的簡化假設，都沒有用風洞、場地測試或 CFD 驗證，不是量測到的阻力。':['Projected area is a geometric result from the model. CdA, watts and the yaw rows are illustrative only: Cd is an assumed value picked from the torso angle, and yaw simply counts an assumed 30% of the extra projected area. None of this is validated against a wind tunnel, field test or CFD, and it is not measured drag.','投影面積はモデルの幾何計算の結果です。CdA・パワー・各ヨー角の値は参考例にすぎません：Cd は体幹角から仮定した値、横風は増えた投影面積の 30% を加えるだけの簡易な仮定で、風洞・実走テスト・CFD による検証はしておらず、実測の抗力ではありません。'],
+'投影面積（0°，平均）':['Projected area (0°, mean)','投影面積（0°、平均）'],'示意 CdA（0°，未驗證）':['Illustrative CdA (0°, unvalidated)','参考 CdA（0°、未検証）'],
+'踩踏一圈 ':['Over one pedal turn, ','ペダル 1 回転 '],' 個曲柄位置：最小 ':[' crank phases: min ',' 位置：最小 '],'、最大 ':[', max ','、最大 '],
+'靜態掃描：單一姿勢，沒有踩踏平均':['Static scan: one pose, no pedal-stroke average','静止スキャン：1 姿勢のみ、ペダリング平均なし'],
+'投影面積（平均）':['Projected area (mean)','投影面積（平均）'],'最小–最大':['Min–max','最小–最大'],'示意 CdA':['Illustrative CdA','参考 CdA'],'示意耗功':['Illustrative power','参考パワー'],
+'示意動畫，不是 CFD':['Illustrative animation, not CFD','イメージ用アニメで、CFD ではありません'],
+'比例來源：':['Scale source: ','スケール基準：'],'已知長度參考（只在參考物所在的平面準確）':['known-length reference (exact only in the plane of the reference)','既知の長さの基準（基準物のある平面でのみ正確）'],'雙手寬備援（AI 關節點，較粗略）':['hand-width fallback (AI landmarks, rougher)','両手幅による代替（AI ランドマーク、粗い）'],'兩肘寬備援（AI 關節點，較粗略）':['elbow-width fallback (AI landmarks, rougher)','両肘幅による代替（AI ランドマーク、粗い）'],
 '← 回到 Bike fitting 工作台':['← Back to Bike fitting','← Bike fitting に戻る'],
 '正面':['Front','正面'],'側面':['Side','側面'],'俯視':['Top','上面'],'斜前方':['Front 3/4','斜め前'],
 '氣流動畫':['Airflow','気流アニメ'],'迎風壓力示意':['Wind pressure (illustr.)','風圧イメージ'],'顯示單車':['Show bike','バイク表示'],'踩踏動畫':['Pedalling','ペダリング'],
 '動畫的側風角度（偏航角，右側來風為正）':['Yaw angle for the animation (wind from the right = positive)','アニメのヨー角（右からの風＝正）'],
 '各側風角度結果':['Results by yaw angle','ヨー角ごとの結果'],
-'迎風面積（0°）':['Frontal area (0°)','前面投影面積（0°）'],'CdA 估算（0°）':['Est. CdA (0°)','推定 CdA（0°）'],
 '情境比較':['Compare scenarios','シナリオ比較'],
 '先把目前設定存成基準，再改姿勢、安全帽或肘寬，就能看到差多少。':['Save the current setup as the baseline, then change position, helmet or elbow width to see the difference.','現在の設定を基準として保存し、姿勢・ヘルメット・肘幅を変えると差が分かります。'],
 '把目前設定存為基準':['Save current as baseline','現在の設定を基準に保存'],'清除基準':['Clear baseline','基準をクリア'],
@@ -30,17 +38,17 @@ const D={
 'STL 單位為 mm，騎行方向為 +X、向上為 +Y。可匯入 SimScale、OpenFOAM 等 CFD 軟體做真正的風洞模擬。':['STL in mm, riding direction +X, up +Y. Import it into SimScale, OpenFOAM or other CFD software for a real simulation.','STL は mm 単位、進行方向 +X、上 +Y。SimScale や OpenFOAM などの CFD で本格的なシミュレーションに使えます。'],
 '下載騎士＋安全帽 STL':['Download rider + helmet STL','ライダー＋ヘルメット STL'],'連同單車一起下載':['Download with bike','バイク込みで書き出し'],
 '方法與限制':['Method and limits','方法と限界'],
-'3D 騎士由側拍的關節角度與肢段長度、正拍的肩／肘／髖寬度組成，再用身高體重推算各部位粗細。迎風面積是把模型沿風向投影後算像素（每 5 mm 一格），踩踏一圈取 8 個曲柄位置平均。':['The 3D rider uses joint angles and segment lengths from the side camera and shoulder/elbow/hip widths from the front camera; segment thickness is scaled from height and weight. Frontal area is the model projected along the wind direction and counted in 5 mm pixels, averaged over 8 crank positions.','3D ライダーは側面カメラの関節角と体節長、正面カメラの肩・肘・股幅から作り、太さは身長と体重から推定します。前面投影面積は風向きに投影したモデルを 5 mm ピクセルで数え、クランク 8 位置で平均します。'],
-'CdA＝阻力係數 Cd × 迎風面積。Cd 沒辦法從外形直接算出，這裡依軀幹角套用公開風洞與 CFD 研究的典型範圍（約 0.64–0.80），安全帽差異也用研究的典型值。側風時只計入側面面積增加量的 30%。所以這些數字適合比較「同一個人改姿勢、換安全帽」的相對差異，不能取代風洞、場地測試或 CFD。':['CdA = drag coefficient Cd × frontal area. Cd cannot be derived from shape alone, so it follows the typical range from published wind-tunnel and CFD studies by torso angle (about 0.64–0.80); helmet effects also use typical published values. In crosswind only 30% of the added side area is counted. Use the numbers to compare changes for the same rider (position, helmet), not as a replacement for a wind tunnel, track test or CFD.','CdA＝抗力係数 Cd × 前面投影面積。Cd は形状だけでは求まらないため、公開された風洞・CFD 研究の典型値を体幹角に応じて使います（約 0.64–0.80）。ヘルメットの差も典型値です。横風では増えた側面面積の 30% のみ加算します。同じ人の姿勢やヘルメットの変更による相対差の比較用で、風洞・トラックテスト・CFD の代わりにはなりません。'],
-'氣流動畫用勢流（把身體近似成一串球體）加上簡單的尾流示意，只用來看氣流大致怎麼繞過身體，不代表真實流場。':['The airflow animation is potential flow around the body approximated by spheres, plus a simple wake. It shows roughly how air goes around the body and is not a real flow field.','気流アニメは身体を球の連なりで近似したポテンシャル流と簡単な後流の表示で、実際の流れ場ではありません。'],
+'3D 騎士由側拍的關節角度與肢段長度、正拍的肩／肘／髖寬度組成，再用身高體重推算各部位粗細。投影面積是把模型沿風向投影後算像素（每 5 mm 一格），踩踏一圈取 24 個等間隔的曲柄位置（每 15°），顯示平均值與最小、最大值；靜態掃描只有一個姿勢，所以只算一次。':['The 3D rider uses joint angles and segment lengths from the side camera and shoulder/elbow/hip widths from the front camera; segment thickness is scaled from height and weight. Projected area is the model projected along the wind direction and counted in 5 mm pixels at 24 equally spaced crank phases (every 15°) over one pedal turn, shown as the mean with its minimum and maximum; a static scan has a single pose, so it is computed once.','3D ライダーは側面カメラの関節角と体節長、正面カメラの肩・肘・股幅から作り、太さは身長と体重から推定します。投影面積は風向きに投影したモデルを 5 mm ピクセルで数え、ペダル 1 回転を等間隔の 24 クランク位置（15° ごと）で計算して平均・最小・最大を表示します。静止スキャンは 1 姿勢のみなので 1 回だけ計算します。'],
+'CdA＝阻力係數 Cd × 迎風面積。Cd 沒辦法從外形直接算出，這裡只是依軀幹角給一個假設值（0.62–0.82，落在公開文獻常見的範圍內），沒有針對這個模型校正或驗證。安全帽只透過外形改變投影面積，不再另外加減固定的 CdA。側風時把增加的投影面積計入 30%，同樣只是假設。所以 CdA 與瓦數只是示意，最多用來看「同一個人改姿勢」的大致方向，不能取代風洞、場地測試或 CFD。':['CdA = drag coefficient Cd × frontal area. Cd cannot be derived from shape alone; here it is only an assumed value picked from the torso angle (0.62–0.82, within the range commonly reported in the literature) and it has not been calibrated or validated for this model. The helmet only changes the projected area through its shape; no fixed CdA bonus is added or subtracted. In crosswind 30% of the extra projected area is counted, which is also just an assumption. CdA and watts are therefore illustrative: at most a rough direction when the same rider changes position, never a replacement for a wind tunnel, field test or CFD.','CdA＝抗力係数 Cd × 前面投影面積。Cd は形状だけでは求まらないため、ここでは体幹角から仮定した値（0.62–0.82、文献でよく報告される範囲内）を使うだけで、このモデル向けの校正や検証はしていません。ヘルメットは形状による投影面積の変化だけを反映し、固定の CdA 加減はしません。横風では増えた投影面積の 30% を加えますが、これも仮定です。したがって CdA とワット数は参考例で、同じ人が姿勢を変えたときのおおよその方向を見る程度にとどめ、風洞・実走テスト・CFD の代わりにはなりません。'],
+'氣流動畫用勢流（把身體近似成一串球體）加上簡單的尾流示意，只是動畫，不是 CFD，也不代表真實流場；迎風壓力著色同樣只是示意。':['The airflow animation is potential flow around the body approximated by spheres, plus a simple wake. It is an animation only, not CFD and not a real flow field; the wind-pressure colouring is likewise only an illustration.','気流アニメは身体を球の連なりで近似したポテンシャル流と簡単な後流の表示です。あくまでアニメであり、CFD でも実際の流れ場でもありません。風圧の色分けも同様にイメージです。'],
 '讀取到最新動態分析（':['Using your latest dynamic analysis (','最新の動的分析を使用（'],'）':[')','）'],
 '還沒有動態分析，先用範例姿勢。到「1 動態分析」錄一段後再回來，就會換成你的數據。':['No dynamic analysis yet, so a sample position is used. Record one in "1 Dynamic analysis" and come back to use your own data.','動的分析がまだないため、サンプル姿勢を使っています。「1 動的分析」で記録すると自分のデータになります。'],
 '目前是範例數據。':['This is sample data.','サンプルデータです。'],
 '有正面分析：肩寬 ':['Front analysis found: shoulder width ','正面分析あり：肩幅 '],'、肘寬 ':[', elbow width ','、肘幅 '],
 '沒有正面分析，肩寬與肘寬用身高推算。':['No front analysis, so shoulder and elbow widths are estimated from height.','正面分析がないため、肩幅と肘幅は身長から推定しています。'],
 '騎乘項目：':['Discipline: ','種目：'],
-'偏航角':['Yaw','ヨー角'],'迎風面積':['Frontal area','投影面積'],'其中騎士':['Rider only','うちライダー'],'估算耗功':['Est. aero power','推定空力パワー'],
-'速度 ':['Power at ','速度 '],' 的空氣阻力耗功':[' (aero only)',' の空気抵抗パワー'],
+'偏航角':['Yaw','ヨー角'],'迎風面積':['Frontal area','投影面積'],'其中騎士':['Rider only','うちライダー'],
+'速度 ':['At ','速度 '],' 的示意耗功（未驗證）':[': illustrative aero power (unvalidated)',' の参考空力パワー（未検証）'],
 'CdA 每少 0.01 m²，在 ':['Each 0.01 m² less CdA saves about ','CdA が 0.01 m² 減るごとに '],' km/h 約省 ':[' W at ',' km/h で約 '],' W。':[' km/h.',' W 節約。'],
 '計算中…':['Calculating…','計算中…'],
 '項目':['Item','項目'],'基準':['Baseline','基準'],'目前':['Current','現在'],'差異':['Difference','差'],
@@ -49,8 +57,7 @@ const D={
 '快的氣流':['faster air','速い流れ'],'慢的氣流／尾流':['slow air / wake','遅い流れ／後流'],'迎風面受壓大':['high windward pressure','風圧が高い面'],
 '受壓小':['low','低い'],
 '只拍了 2–3 個角度時，側風角度的面積會偏大，多拍幾個斜角會更準。':['With only 2–3 views the yawed areas come out too large; add a few diagonal views for better numbers.','2〜3 方向だけだとヨー角での面積が大きめに出ます。斜めの角度を追加すると正確になります。'],
-'目前使用掃描模型計算面積；Cd 仍依軀幹角滑桿估算。':['Area now comes from the scanned model; Cd is still estimated from the torso-angle slider.','面積はスキャンモデルから計算中。Cd は体幹角スライダーから推定します。'],
-'計時帽的尾巴翹起太多（頭壓太低），優勢會變小。':['The TT helmet tail is lifted (head too low), so its advantage shrinks.','TT ヘルメットの尾が上がっていて（頭が低すぎ）、効果が小さくなります。'],
+'目前使用掃描模型計算面積；Cd 仍是依軀幹角滑桿的假設值。':['Area now comes from the scanned model; Cd is still the assumed value from the torso-angle slider.','面積はスキャンモデルから計算中。Cd は引き続き体幹角スライダーによる仮定値です。'],
 '公路・競賽':['Road race','ロード・レース'],'公路・耐力／休閒':['Road endurance','ロード・エンデュランス'],'計時車 TT（UCI）':['TT (UCI)','TT（UCI）'],'鐵人三項':['Triathlon','トライアスロン'],'登山車／礫石':['MTB / gravel','MTB／グラベル']
 };
 const tr=s=>{if(LANG==='zh')return s;const v=D[s];return v?v[LANG==='en'?0:1]:s};
@@ -62,6 +69,11 @@ if(LANG!=='zh')document.title=tr('3D 風阻測試（估算）')+' · Bike fittin
 /* ---------- read the saved fit ---------- */
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const ST=LS('bf.state')||{};
+// aero results are stored per client (id captured once at page load); without an id nothing is read or written
+const CID=typeof ST.clientId==='string'&&ST.clientId?ST.clientId:null;
+const aKey=k=>CID?k+'.'+CID:null;
+const aGet=k=>{const key=aKey(k);return key?LS(key):null};
+const aSet=(k,v)=>{const key=aKey(k);if(!key)return;try{if(v==null)localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
 const AN=ST.analysis&&!ST.analysis.sample?ST.analysis:null;
 const RIDER=ST.rider||{},BIKE=ST.bike||{};
 const DISC=ST.disc||'race';
@@ -271,7 +283,7 @@ function rebuild(){buildBike();buildRider();updatePose(crank);placeScan()}
 function placeScan(){if(SCAN&&SCAN.anchor==='hip')scanG.position.copy(pose(0).hip);else scanG.position.set(0,0,0)}
 function bikeVis(){bikeG.visible=OPT.bike&&!(SCAN&&SCAN.bike)}
 function setScan(obj,info){
- disposeGroup(scanG);SCAN=null;
+ disposeGroup(scanG);SCAN=null;scanSeq++;
  if(obj){scanG.add(obj);obj.traverse(o=>{o.layers.set(1);if(o.isMesh&&OPT.press){o.userData.mat=o.material;o.material=PRESS}});SCAN=info}
  riderG.visible=!SCAN;bikeVis();placeScan();flowBodies=bodies();changed(false);
 }
@@ -293,55 +305,85 @@ function silhouette(yaw,layers){
 // test helper: rider silhouette as a mask image (top row first) plus the hip centre in pixels
 function maskAt(yaw){silhouette(yaw,[1]);const mask=new Uint8Array(AW*AH);for(let y=0;y<AH;y++)for(let x=0;x<AW;x++)mask[(AH-1-y)*AW+x]=buf[(y*AW+x)*4]>127?1:0;
  const h=pose(0).hip.clone().add(world.position).project(ocam);return{mask,w:AW,h:AH,s:PX,anchor:{x:(h.x+1)/2*AW,y:(1-h.y)/2*AH}}}
+// Rider + bike and rider-only areas from ONE read-back: the bike (layer 2) is drawn in green, the depth buffer
+// is cleared, then the rider (layer 1) is drawn in red on top. Red = rider, red or green = rider + bike.
+const mRider=new THREE.MeshBasicMaterial({color:0xff0000,side:THREE.DoubleSide});
+const mBike=new THREE.MeshBasicMaterial({color:0x00ff00,side:THREE.DoubleSide});
+function areas(yaw){
+ const b=yaw*Math.PI/180;ocam.position.set(6*Math.cos(b),1.05,6*Math.sin(b));ocam.up.set(0,1,0);ocam.lookAt(0,1.05,0);ocam.updateMatrixWorld();
+ const bg=scene.background,ov=scene.overrideMaterial,ac=renderer.autoClear;scene.background=null;renderer.autoClear=false;
+ renderer.setRenderTarget(rt);renderer.setClearColor(0x000000,1);renderer.clear();
+ scene.overrideMaterial=mBike;ocam.layers.set(2);renderer.render(scene,ocam);
+ renderer.clearDepth();scene.overrideMaterial=mRider;ocam.layers.set(1);renderer.render(scene,ocam);
+ renderer.readRenderTargetPixels(rt,0,0,AW,AH,buf);renderer.setRenderTarget(null);renderer.autoClear=ac;scene.background=bg;scene.overrideMaterial=ov;
+ let n=0,nr=0;for(let i=0;i<buf.length;i+=4){const r=buf[i]>127;if(r)nr++;if(r||buf[i+1]>127)n++}
+ return{A:n*PX*PX,Ar:nr*PX*PX};
+}
 const YAWS=[0,5,10,15,20];
+const NPH=24; // crank phases per pedal turn for the parametric rider (every 15°)
+function crankPhases(n){return Array.from({length:n},(_,i)=>i*360/n)}
+// Mean, minimum and maximum projected area per yaw over the crank phases. A scan is a static pose, so it is
+// projected once (cranks level, as it was shot). The animation pose and bike visibility are always restored.
 function measure(){
- const out=YAWS.map(y=>({yaw:y,A:0,Ar:0})),N=SCAN?1:8,bv=bikeG.visible;bikeG.visible=!(SCAN&&SCAN.bike);
- for(let i=0;i<N;i++){updatePose(i*360/N);out.forEach(o=>{o.A+=silhouette(o.yaw,[1,2])/N;o.Ar+=silhouette(o.yaw,[1])/N})}
- bikeG.visible=bv;updatePose(crank);return out;
+ const ph=crankPhases(SCAN?1:NPH),N=ph.length,out=YAWS.map(y=>({yaw:y,A:0,Ar:0,Amin:Infinity,Amax:-Infinity,n:N})),bv=bikeG.visible;
+ bikeG.visible=!(SCAN&&SCAN.bike);
+ try{for(const c of ph){updatePose(c);for(const o of out){const a=areas(o.yaw);o.A+=a.A/N;o.Ar+=a.Ar/N;if(a.A<o.Amin)o.Amin=a.A;if(a.A>o.Amax)o.Amax=a.A}}}
+ finally{bikeG.visible=bv;updatePose(crank)}
+ return out;
 }
 
-/* ---------- aero model ---------- */
+/* ---------- illustrative CdA / watts (assumptions, not validated) ---------- */
+const METHOD=2; // 2: 24 crank phases, no fixed helmet CdA terms; older saved baselines are not comparable
+const YAWK=.3; // assumed share of the extra projected area that counts in crosswind
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const cdOf=th=>clamp(.58+.004*th,.62,.82);
-function helmetD(J){ // ΔCdA (m²) relative to a vented road helmet
- if(P.helmet==='aero')return{d:-.004,warn:false};
- if(P.helmet==='tt'){const tail=J.headPitch;const k=clamp(1-(tail-10)/15,0,1);return{d:-.009*k+.004*(1-k),warn:tail>12}}
- return{d:0,warn:false};
+const cdOf=th=>clamp(.58+.004*th,.62,.82); // assumed Cd from the torso angle; not fitted to or validated on this model
+// a camera scan is calibrated to the rider silhouette area taken from the front photo (returns new rows)
+function calibrate(m,frontA){
+ if(!(frontA>0&&m[0].Ar>0))return m;
+ const k=frontA/m[0].Ar;return m.map(o=>{const d=(k-1)*o.Ar;return{...o,A:o.A+d,Amin:o.Amin+d,Amax:o.Amax+d,Ar:o.Ar*k}});
+}
+// CdA = assumed Cd × (A at 0° + YAWK × extra area at yaw). The helmet only acts through its projected area.
+function cdaRows(m,cd,power){const A0=m[0].A;return m.map(o=>{const cda=cd*(A0+YAWK*(o.A-A0));return{...o,cda,W:power(cda)}})}
+function aeroRec(R,p,scan,date){
+ const r3=v=>+v.toFixed(3);
+ return{m:METHOD,date,pos:p.pos,helmet:p.helmet,torso:p.torso,A:r3(R.A),Amin:r3(R.Amin),Amax:r3(R.Amax),phases:R.n,cd:r3(R.cd),cda:r3(R.cda),v:p.v,W:Math.round(R.W),
+  yaw:R.rows.map(r=>({y:r.yaw,A:r3(r.A),cda:r3(r.cda)})),scan:scan?scan.kind:null,frontA:scan&&scan.frontA?r3(scan.frontA):null,scale:scan&&scan.scaleSrc||null};
 }
 const rho=()=>{const p=101325*Math.pow(1-2.25577e-5*P.alt,5.25588);return p/(287.05*(P.T+273.15))};
 const watts=(cda,v=P.v)=>.5*rho()*cda*Math.pow(v/3.6,3);
-let RES=null;
+let RES=null,MEAS=null,scanSeq=0;
+// the projection only depends on the geometry, so speed / temperature / altitude changes reuse the last one
+const geoSig=()=>JSON.stringify({...P,v:0,T:0,alt:0,scan:SCAN?scanSeq:0});
 function compute(){
- const m=measure(),cd=cdOf(P.torso),h=helmetD(pose(0));
- // a camera scan is calibrated to the frontal area measured directly on the front photo
- if(SCAN&&SCAN.frontA&&m[0].Ar>0){const k=SCAN.frontA/m[0].Ar;for(const o of m){o.A+=(k-1)*o.Ar;o.Ar*=k}}
- const A0=m[0].A;
- RES={cd,helmet:h,rows:m.map(o=>{const cda=cd*(A0+.3*(o.A-A0))+h.d;return{...o,cda,W:watts(cda)}})};
- RES.cda=RES.rows[0].cda;RES.A=A0;RES.W=RES.rows[0].W;
- try{localStorage.setItem('bf.aero',JSON.stringify({date:new Date().toISOString().slice(0,10),pos:P.pos,helmet:P.helmet,torso:P.torso,A:+A0.toFixed(3),cda:+RES.cda.toFixed(3),v:P.v,W:Math.round(RES.W),yaw:RES.rows.map(r=>({y:r.yaw,A:+r.A.toFixed(3),cda:+r.cda.toFixed(3)})),scan:SCAN?SCAN.kind:null,frontA:SCAN&&SCAN.frontA?+SCAN.frontA.toFixed(3):null}))}catch(e){}
+ const sig=geoSig();if(!MEAS||MEAS.sig!==sig)MEAS={sig,rows:measure()};
+ const cd=cdOf(P.torso),rows=cdaRows(calibrate(MEAS.rows,SCAN&&SCAN.frontA),cd,watts),r0=rows[0];
+ RES={cd,rows,cda:r0.cda,A:r0.A,Amin:r0.Amin,Amax:r0.Amax,n:r0.n,W:r0.W};
+ aSet('bf.aero',aeroRec(RES,P,SCAN,new Date().toISOString().slice(0,10)));
  show();
 }
 const f3=v=>v.toFixed(3),f0=v=>Math.round(v);
 const POSN={hoods:'握變把',drops:'握下把',aero:'休息把／TT'},HELN={road:'一般公路帽',aero:'氣動公路帽',tt:'計時帽'};
-let BASE=LS('bf.aeroBase');
+const SCALEN={ref:'已知長度參考（只在參考物所在的平面準確）',wrist:'雙手寬備援（AI 關節點，較粗略）',elbow:'兩肘寬備援（AI 關節點，較粗略）'};
+let BASE=aGet('bf.aeroBase');if(BASE&&BASE.m!==METHOD)BASE=null;
 function show(){
  const R=RES;document.getElementById('kA').textContent=f3(R.A);document.getElementById('kC').textContent=f3(R.cda);
- document.getElementById('kW').textContent=f0(R.W);document.getElementById('kWl').textContent=tr('速度 ')+P.v+' km/h'+tr(' 的空氣阻力耗功');
- let h=`<tr><th>${tr('偏航角')}</th><th>${tr('迎風面積')} m²</th><th>${tr('其中騎士')} m²</th><th>CdA m²</th><th>${tr('估算耗功')} W</th></tr>`;
- for(const r of R.rows)h+=`<tr><td>${r.yaw}°</td><td>${f3(r.A)}</td><td>${f3(r.Ar)}</td><td>${f3(r.cda)}</td><td>${f0(r.W)}</td></tr>`;
+ document.getElementById('kAr').textContent=R.n>1?tr('踩踏一圈 ')+R.n+tr(' 個曲柄位置：最小 ')+f3(R.Amin)+tr('、最大 ')+f3(R.Amax)+' m²':tr('靜態掃描：單一姿勢，沒有踩踏平均');
+ document.getElementById('kW').textContent=f0(R.W);document.getElementById('kWl').textContent=tr('速度 ')+P.v+' km/h'+tr(' 的示意耗功（未驗證）');
+ let h=`<tr><th>${tr('偏航角')}</th><th>${tr('投影面積（平均）')} m²</th><th>${tr('最小–最大')} m²</th><th>${tr('其中騎士')} m²</th><th>${tr('示意 CdA')} m²</th><th>${tr('示意耗功')} W</th></tr>`;
+ for(const r of R.rows)h+=`<tr><td>${r.yaw}°</td><td>${f3(r.A)}</td><td>${r.n>1?f3(r.Amin)+'–'+f3(r.Amax):'–'}</td><td>${f3(r.Ar)}</td><td>${f3(r.cda)}</td><td>${f0(r.W)}</td></tr>`;
  document.getElementById('tYaw').innerHTML=h;
- document.getElementById('perCda').textContent=tr('CdA 每少 0.01 m²，在 ')+P.v+tr(' km/h 約省 ')+(watts(.01)).toFixed(1)+tr(' W。')+(R.helmet.warn&&!SCAN?' '+tr('計時帽的尾巴翹起太多（頭壓太低），優勢會變小。'):'')+(SCAN?' '+tr('目前使用掃描模型計算面積；Cd 仍依軀幹角滑桿估算。')+(SCAN.kind==='cam'&&SCAN.views<4?' '+tr('只拍了 2–3 個角度時，側風角度的面積會偏大，多拍幾個斜角會更準。'):''):'');
+ document.getElementById('perCda').textContent=tr('CdA 每少 0.01 m²，在 ')+P.v+tr(' km/h 約省 ')+(watts(.01)).toFixed(1)+tr(' W。')+(SCAN?' '+tr('目前使用掃描模型計算面積；Cd 仍是依軀幹角滑桿的假設值。')+(SCALEN[SCAN.scaleSrc]?' '+tr('比例來源：')+tr(SCALEN[SCAN.scaleSrc])+(LANG==='zh'?'。':'.'):'')+(SCAN.kind==='cam'&&SCAN.views<4?' '+tr('只拍了 2–3 個角度時，側風角度的面積會偏大，多拍幾個斜角會更準。'):''):'');
  showCmp();
 }
-function snapshot(){return{pos:P.pos,helmet:P.helmet,torso:P.torso,shoulder:P.shoulder,elbow:P.elbow,elW:P.elW,head:P.head,A:RES.A,cda:RES.cda,W:RES.W,v:P.v}}
+function snapshot(){return{m:METHOD,pos:P.pos,helmet:P.helmet,torso:P.torso,shoulder:P.shoulder,elbow:P.elbow,elW:P.elW,head:P.head,A:RES.A,cda:RES.cda,W:RES.W,v:P.v}}
 function showCmp(){
  const t=document.getElementById('tCmp');if(!BASE||!RES){t.innerHTML=`<tr><td class="note">${tr('還沒有基準。')}</td></tr>`;return}
  const C=snapshot(),Wb=watts(BASE.cda);
  const d=(a,b,fmt,lowGood=true)=>{const x=b-a;if(Math.abs(x)<1e-9)return'0';const cls=(x<0)===lowGood?'better':'worse';return`<span class="${cls}">${x>0?'+':''}${fmt(x)}</span>`};
  const rows=[[tr('姿勢 '),tr(POSN[BASE.pos]),tr(POSN[C.pos]),''],[tr('安全帽 '),tr(HELN[BASE.helmet]),tr(HELN[C.helmet]),''],
   [tr('軀幹角（對水平）'),BASE.torso+'°',C.torso+'°',''],[tr('兩肘寬度（cm）'),f0(BASE.elW*100),f0(C.elW*100),''],[tr('頭部高低（cm，負值＝壓低）'),BASE.head,C.head,''],
-  [tr('迎風面積')+' m²',f3(BASE.A),f3(C.A),d(BASE.A,C.A,f3)],['CdA m²',f3(BASE.cda),f3(C.cda),d(BASE.cda,C.cda,f3)],
-  [tr('估算耗功')+` W @ ${P.v} km/h`,f0(Wb),f0(C.W),d(Wb,C.W,v=>f0(v))]];
+  [tr('投影面積（0°，平均）')+' m²',f3(BASE.A),f3(C.A),d(BASE.A,C.A,f3)],[tr('示意 CdA')+' m²',f3(BASE.cda),f3(C.cda),d(BASE.cda,C.cda,f3)],
+  [tr('示意耗功')+` W @ ${P.v} km/h`,f0(Wb),f0(C.W),d(Wb,C.W,v=>f0(v))]];
  t.innerHTML=`<tr><th>${tr('項目')}</th><th>${tr('基準')}</th><th>${tr('目前')}</th><th>${tr('差異')}</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 }
 
@@ -399,6 +441,7 @@ function stepFlow(dt){
 function legend(){const el=document.getElementById('legend');let h='';
  if(OPT.flow)h+=`<div><i style="background:#5ad8ff"></i>${tr('快的氣流')}<i style="background:#ff8c26"></i>${tr('慢的氣流／尾流')}</div>`;
  if(OPT.press)h+=`<div><i style="background:linear-gradient(90deg,#2952bf,#33bf8c,#f22e26)"></i>${tr('受壓小')} → ${tr('迎風面受壓大')}</div>`;
+ if(h)h+=`<div>${tr('示意動畫，不是 CFD')}</div>`;
  el.innerHTML=h;el.hidden=!h}
 
 /* ---------- UI ---------- */
@@ -428,8 +471,8 @@ tog('tPress','press',()=>[riderG,scanG].forEach(g=>g.traverse(o=>{if(o.isMesh&&!
 tog('tBike','bike',bikeVis);
 tog('tSpin','spin');
 document.getElementById('vYaw').addEventListener('input',e=>{setYaw(+e.target.value);syncUI()});
-document.getElementById('bBase').addEventListener('click',()=>{if(!RES)return;BASE=snapshot();try{localStorage.setItem('bf.aeroBase',JSON.stringify(BASE))}catch(e){}showCmp()});
-document.getElementById('bClr').addEventListener('click',()=>{BASE=null;try{localStorage.removeItem('bf.aeroBase')}catch(e){}showCmp()});
+document.getElementById('bBase').addEventListener('click',()=>{if(!RES)return;BASE=snapshot();aSet('bf.aeroBase',BASE);showCmp()});
+document.getElementById('bClr').addEventListener('click',()=>{BASE=null;aSet('bf.aeroBase',null);showCmp()});
 
 /* ---------- STL export (binary, mm) ---------- */
 function exportSTL(withBike){
@@ -460,5 +503,5 @@ function loop(){const now=performance.now(),dt=Math.min((now-last)/1000,.05);las
  if(OPT.spin){crank=(crank+dt*120)%360;updatePose(crank);if(OPT.flow&&!SCAN)flowBodies=bodies()}
  if(OPT.flow)stepFlow(dt);ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__aero={maskAt,updatePose,setScan,get SCAN(){return SCAN},D,tr,LANG,BBH,AN,BIKE,isTT,P,get RES(){return RES},compute,setPos,rebuild,measure,pose,setYaw,stepFlow,renderer,scene,cam,setView,OPT};
-import('./scan.js?v=2').then(m=>m.init(window.__aero)).catch(e=>console.error(e));
+window.__aero={maskAt,updatePose,setScan,get SCAN(){return SCAN},D,tr,LANG,BBH,AN,BIKE,isTT,P,get RES(){return RES},compute,setPos,rebuild,measure,areas,NPH,SCALEN,pose,setYaw,stepFlow,renderer,scene,cam,setView,OPT};
+import('./scan.js?v=3').then(m=>m.init(window.__aero)).catch(e=>console.error(e));

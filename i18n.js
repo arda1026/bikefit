@@ -1,5 +1,65 @@
 // UI translations: 繁中 key -> [English, 日本語]
 window.I18N={
+  "風阻模擬與 3D 掃描": [
+    "Aerodynamic estimates and 3D scanning",
+    "空力推定と 3D スキャン"
+  ],
+  "用照片或攝影機建立 3D 模型，也可匯入掃描檔。正面照片可用已知長度設定比例。": [
+    "Build a 3D model from photos or cameras, or import a scan. Scale a front photo using a known length.",
+    "写真やカメラから 3D モデルを作成するか、スキャンを読み込めます。正面写真は既知の長さで縮尺を設定できます。"
+  ],
+  "參數模型每圈取樣 24 個曲柄位置，比較不同偏航角的投影面積。CdA 與功率為示意值，未經風洞實測驗證。": [
+    "The parametric model samples 24 crank positions per turn to compare projected areas at different yaw angles. CdA and power are illustrative and have not been validated in a wind tunnel.",
+    "クランク 1 回転の 24 位置でモデルを計算し、ヨー角ごとの投影面積を比較します。CdA とパワーは風洞実験で検証していない参考値です。"
+  ],
+  "騎姿量測與比較": [
+    "Posture measurement and comparison",
+    "ライディングフォームの計測と比較"
+  ],
+  "支援三鏡頭和拍攝位置檢查。Fit 報告顯示每圈 24 個時間區間的膝角，以及頭部、肩膀、手肘和軀幹的穩定度。": [
+    "Use three cameras and check their placement. The Fit report charts knee angles across 24 time intervals per cycle and describes head, shoulder, elbow and torso stability.",
+    "カメラを 3 台同時に使い、撮影位置を確認できます。Fit レポートには 1 回転を時間で 24 等分した膝角度と、頭・肩・肘・体幹の安定性を表示します。"
+  ],
+  "在歷史紀錄中選擇同一騎士、同一項目的兩次量測，並排查看中位數、變動範圍與差值。": [
+    "In History, choose two sessions for the same rider and discipline to compare medians, ranges and differences.",
+    "履歴で同じライダー・種目の 2 回の計測を選び、中央値、変動範囲、差分を比較できます。"
+  ],
+  "查看當日各版本明細": [
+    "Release details for this day",
+    "この日のバージョン別の詳細"
+  ],
+  "過往版本": [
+    "Earlier releases",
+    "過去のバージョン"
+  ],
+  "歷史紀錄新增姿勢比較。選擇同一騎士、同一項目的兩筆紀錄，並排查看各視角的中位數、P5–P95 範圍、有效數量與差值。": [
+    "Compare two saved sessions for the same rider and discipline in History. View medians, P5–P95 ranges, valid counts and differences for each camera view.",
+    "履歴で同じライダー、同じ種目の記録を 2 件選び、各視点の中央値、P5–P95 の範囲、有効数と差分を比較できます。"
+  ],
+  "Fit 報告新增上半身姿勢穩定度。側面按圈統計軀幹角，正面與後方按畫格統計肩膀傾斜與手肘間距，只有正面顯示鼻尖位置。": [
+    "Fit reports now show upper-body stability. Side views summarize torso angle by cycle. Front and rear views summarize shoulder tilt and elbow spacing by frame. Nose position is shown only from the front.",
+    "Fit レポートに上半身の姿勢の安定性を追加しました。側面はペダル 1 回転ごとに体幹角、正面と背面はフレームごとに肩の傾きと肘の間隔を集計します。鼻先の位置は正面のみ表示します。"
+  ],
+  "歷史紀錄的差值只與同一位騎士、同一騎乘項目的前一筆紀錄比較。": [
+    "History differences now use the previous saved record for the same rider and discipline only.",
+    "履歴の差分は、同じライダーの同じ種目で前回保存した記録とのみ比較します。"
+  ],
+  "Fit 報告新增側拍膝角曲線。每圈按時間分成 24 段，可展開查看膝角中位數和有效圈數。少於 3 圈的區間留白。": [
+    "Fit reports now chart side-view knee angles across 24 time intervals per pedal cycle. Expand the table for median angles and contributing cycles. Intervals with fewer than 3 cycles are left blank.",
+    "Fit レポートに側面から見た膝角度のグラフを追加しました。1 回転を時間で 24 等分し、表を開くと中央値と有効な回転数を確認できます。3 回転分に満たない区間は空白になります。"
+  ],
+  "正面照片可用已知長度定標。3D 騎士模型每圈取樣 24 次，顯示投影面積的平均值與範圍。": [
+    "Calibrate front photos with a known length. The 3D rider model samples 24 positions per turn and shows the mean and range of projected area.",
+    "正面写真に既知の長さを使って縮尺を設定できます。3D ライダーモデルではペダル 1 回転につき 24 回投影面積を測り、平均と範囲を表示します。"
+  ],
+  "風阻結果與比較基準依客戶分開儲存。報告標明 CdA 和功率為示意值，並取消固定的安全帽減阻加成。": [
+    "Aero results and baselines are saved separately for each client. Reports label CdA and power as illustrative. Fixed helmet drag reductions have been removed.",
+    "空力の結果と比較基準を顧客別に保存します。レポートでは CdA とパワーを参考値と明記し、ヘルメットによる固定の抵抗低減補正を廃止しました。"
+  ],
+  "修正多鏡頭重複選取、切換後殘留舊資料、鏡頭位置檢查及 TT 寬度換算問題。": [
+    "Fixed duplicate camera selection, stale measurements after switching cameras, camera placement checks and TT width scaling.",
+    "カメラの重複選択、切り替え後に残る測定データ、カメラ位置チェック、TT の幅の換算に関する問題を修正しました。"
+  ],
 "公路・競賽": [
 "Road · Race",
 "ロード・レース"
@@ -1516,9 +1576,9 @@ window.I18N={
 "\" aria-label=\"Delete\">Delete</button></td></tr>",
 "\" aria-label=\"削除\">削除</button></td></tr>"
 ],
-"</tbody></table><p class=\"note\">括號內為與前一筆的差異。</p>": [
-"</tbody></table><p class=\"note\">Values in brackets are the change from the previous record.</p>",
-"</tbody></table><p class=\"note\">括弧内は前回の記録との差です。</p>"
+"</tbody></table><p class=\"note\">括號內為與同一客戶、同一項目前一筆已儲存紀錄的差異；沒有可比對的紀錄時不顯示。</p>": [
+"</tbody></table><p class=\"note\">Values in brackets are the change from the same client's previous saved record in the same discipline; nothing is shown when there is no such record.</p>",
+"</tbody></table><p class=\"note\">括弧内は同じクライアント・同じ種目の前回の保存記録との差です。該当する記録がない場合は表示されません。</p>"
 ],
 " 筆 fit 紀錄": [
 " fit records",
@@ -1812,9 +1872,9 @@ window.I18N={
 "Second camera failed to open: ",
 "第2カメラを開けませんでした："
 ],
-"這台攝影機正被使用，請在右上角選另一台。": [
-"This camera is in use; choose another one at the top right.",
-"このカメラは使用中です。右上で別のカメラを選んでください。"
+"無法讀取攝影機，請確認其他程式已釋放鏡頭後重試。": [
+"Cannot read the camera. Close other apps using it and try again.",
+"カメラを読み取れません。使用中のアプリを閉じてから再試行してください。"
 ],
 "骨盆 ": [
 "Pelvis ",
@@ -1956,25 +2016,9 @@ window.I18N={
 "Could be habit or neck tension; watch for neck and shoulder pain on long rides.",
 "癖や首のこわばりの可能性。長時間走行では首・肩の痛みに注意してください。"
 ],
-"墊肘可再收窄": [
-"Pads could be narrower",
-"パッドをもう少し狭くできます"
-],
-"手肘寬度約為肩寬的 ": [
-"Elbow width is about ",
-"肘幅は肩幅の約 "
-],
 "%。": [
 "% of shoulder width.",
 "%。"
-],
-"手肘收到肩膀內側通常能減少正面面積；每次縮 10–20 mm，確認呼吸與操控仍舒適。": [
-"Bringing elbows inside the shoulders usually reduces frontal area; narrow 10–20 mm at a time and make sure breathing and handling stay comfortable.",
-"肘を肩の内側に収めると通常は前面投影面積が減ります。1回10–20 mmずつ狭め、呼吸と操作性が快適か確認してください。"
-],
-"手肘寬度在肩膀內側": [
-"Elbows are inside shoulder width",
-"肘幅は肩幅の内側"
 ],
 "<h3>正面分析（第二鏡頭）</h3><table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">量測</th><th>說明</th></tr></thead><tbody>": [
 "<h3>Front-view analysis (second camera)</h3><table class=\"stack\"><thead><tr><th>Item</th><th class=\"num\">Measured</th><th>Notes</th></tr></thead><tbody>",
@@ -2035,10 +2079,6 @@ window.I18N={
 "頭部高於肩線": [
 "Head above shoulder line",
 "肩ラインからの頭の高さ"
-],
-"以肩寬百分比；計時車越低越空力": [
-"As % of shoulder width; for TT, lower is more aero",
-"肩幅に対する%。TTでは低いほどエアロ"
 ],
 "肩寬": [
 "Shoulder width",
@@ -3232,9 +3272,53 @@ window.I18N={
 "TT helmet",
 "TTヘルメット"
 ],
-"<h3>3D 風阻估算</h3><p>": [
-"<h3>3D aero estimate</h3><p>",
-"<h3>3D 空力推定</h3><p>"
+"<h3>3D 投影面積與風阻示意（未驗證）</h3><p>": [
+"<h3>3D projected area and illustrative aero (unvalidated)</h3><p>",
+"<h3>3D 投影面積と空力の参考値（未検証）</h3><p>"
+],
+"正面投影面積 ": [
+"Projected frontal area ",
+"前面投影面積 "
+],
+"（踩踏一圈 ": [
+" (mean of ",
+"（ペダル 1 回転 "
+],
+" 個曲柄位置平均，最小 ": [
+" crank phases over one pedal turn, min ",
+" 位置の平均、最小 "
+],
+"、最大 ": [
+", max ",
+"、最大 "
+],
+"（照片輪廓面積 ": [
+" (photo silhouette area ",
+"（写真のシルエット面積 "
+],
+"比例來源：": [
+"scale source: ",
+"スケール基準："
+],
+"已知長度參考（只在參考物所在的平面準確）": [
+"known-length reference (exact only in the plane of the reference)",
+"既知の長さの基準（基準物のある平面でのみ正確）"
+],
+"雙手寬備援（AI 關節點，較粗略）": [
+"hand-width fallback (AI landmarks, rougher)",
+"両手幅による代替（AI ランドマーク、粗い）"
+],
+"兩肘寬備援（AI 關節點，較粗略）": [
+"elbow-width fallback (AI landmarks, rougher)",
+"両肘幅による代替（AI ランドマーク、粗い）"
+],
+"示意 CdA（未驗證假設）": [
+"Illustrative CdA (unvalidated assumption)",
+"参考 CdA（未検証の仮定）"
+],
+" km/h 示意耗功約 ": [
+" km/h illustrative power ≈ ",
+" km/h の参考パワー 約 "
 ],
 "正面面積 ": [
 "Frontal area ",
@@ -3252,13 +3336,13 @@ window.I18N={
 ")</p>",
 "）</p>"
 ],
-"<table class=\"stack\"><thead><tr><th>偏航角</th><th class=\"num\">正面面積</th><th class=\"num\">CdA</th></tr></thead><tbody>": [
-"<table class=\"stack\"><thead><tr><th>Yaw</th><th class=\"num\">Frontal area</th><th class=\"num\">CdA</th></tr></thead><tbody>",
-"<table class=\"stack\"><thead><tr><th>ヨー角</th><th class=\"num\">前面投影面積</th><th class=\"num\">CdA</th></tr></thead><tbody>"
+"<table class=\"stack\"><thead><tr><th>偏航角</th><th class=\"num\">投影面積</th><th class=\"num\">示意 CdA（未驗證）</th></tr></thead><tbody>": [
+"<table class=\"stack\"><thead><tr><th>Yaw</th><th class=\"num\">Projected area</th><th class=\"num\">Illustrative CdA (unvalidated)</th></tr></thead><tbody>",
+"<table class=\"stack\"><thead><tr><th>ヨー角</th><th class=\"num\">投影面積</th><th class=\"num\">参考 CdA（未検証）</th></tr></thead><tbody>"
 ],
-"<p class=\"note\">由「6 風阻測試」頁的 3D 模型估算，不是風洞或實測數據，適合同一人前後比較。</p>": [
-"<p class=\"note\">Estimated from the 3D model on the \"6 Aero test\" page, not wind tunnel or field data; best for before/after comparison of the same rider.</p>",
-"<p class=\"note\">「6 空力テスト」ページの 3D モデルによる推定で、風洞や実測データではありません。同じ人の前後比較に適しています。</p>"
+"<p class=\"note\">投影面積由「6 風阻測試」頁的 3D 模型投影計算。CdA、耗功與各偏航角的數值只是示意：Cd 是假設值，側風修正也是簡化假設，沒有用風洞、場地測試或 CFD 驗證，不是量測到的阻力；該頁的氣流動畫同樣只是示意，不是 CFD。</p>": [
+"<p class=\"note\">Projected area is computed by projecting the 3D model on the \"6 Aero test\" page. CdA, watts and the yaw rows are illustrative only: Cd is an assumed value and the crosswind correction is a simplified assumption, none of it validated against a wind tunnel, field test or CFD, and it is not measured drag. The airflow animation on that page is likewise an illustration, not CFD.</p>",
+"<p class=\"note\">投影面積は「6 空力テスト」ページの 3D モデルを投影して計算しています。CdA・パワー・各ヨー角の値は参考例にすぎません：Cd は仮定値、横風補正も簡易な仮定で、風洞・実走テスト・CFD による検証はしておらず、実測の抗力ではありません。同ページの気流アニメも同じくイメージであり、CFD ではありません。</p>"
 ],
 "新增「6 風阻測試」頁：依 fitting 數據建立 3D 騎士與安全帽模型，估算正面面積與多個偏航角的 CdA、顯示氣流示意，並可匯出 STL 給 CFD 使用；估算結果會顯示在 Fit 報告（使用者需求）": [
 "New \"6 Aero test\" page: builds a 3D rider and helmet from your fit data, estimates frontal area and CdA across several yaw angles, shows an airflow view and exports STL for CFD; the estimate appears in the Fit report (user request)",
@@ -3280,5 +3364,562 @@ window.I18N={
 "Aero page adds \"3D scan\": two cameras or photos are auto-segmented to rebuild the rider's 3D shape, calibrated by the frontal area measured on the front photo; GLB/OBJ/STL/PLY files from phone scan apps can also be imported. The Fit report notes when a scanned model was used (user request)",
 "空力テストページに「3D スキャン」を追加：2 台のカメラまたは写真から自動で人物を切り抜き、ライダーの 3D 形状を再構築、正面写真で実測した前面投影面積で補正します。スマホのスキャンアプリの GLB／OBJ／STL／PLY も読み込み可能。Fit レポートにスキャンモデル使用の有無を表示（ユーザー要望）"
 ],
-"風阻測試頁加上 3D 建模示範影片（1 分 48 秒，中英雙字幕）": ["Added a 3D modelling demo video (1:48, Chinese and English subtitles) to the aero test page", "空力テストページに 3D モデリングのデモ動画を追加（1分48秒、中国語・英語字幕）"]
+"風阻測試頁加上 3D 建模示範影片（1 分 48 秒，中英雙字幕）": ["Added a 3D modelling demo video (1:48, Chinese and English subtitles) to the aero test page", "空力テストページに 3D モデリングのデモ動画を追加（1分48秒、中国語・英語字幕）"],
+"後方：": [
+"Rear: ",
+"後方："
+],
+"後方": [
+"Rear",
+"後方"
+],
+"正面": [
+"Front",
+"正面"
+],
+"</span><b style=\"font-size:16px\">找不到騎士</b></div>": [
+"</span><b style=\"font-size:16px\">No rider found</b></div>",
+"</span><b style=\"font-size:16px\">ライダーが見つかりません</b></div>"
+],
+"<h3>後方分析（第二鏡頭）</h3>": [
+"<h3>Rear-view analysis (second camera)</h3>",
+"<h3>後方解析（2台目カメラ）</h3>"
+],
+"<h3>正面分析（第二鏡頭）</h3>": [
+"<h3>Front-view analysis (second camera)</h3>",
+"<h3>正面解析（2台目カメラ）</h3>"
+],
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">量測</th><th>說明</th></tr></thead><tbody>": [
+"<table class=\"stack\"><thead><tr><th>Item</th><th class=\"num\">Measured</th><th>Notes</th></tr></thead><tbody>",
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">計測値</th><th>説明</th></tr></thead><tbody>"
+],
+"</tbody></table><p class=\"note\">後方共 ": [
+"</tbody></table><p class=\"note\">Rear view: ",
+"</tbody></table><p class=\"note\">後方 計 "
+],
+"後方視角看骨盆擺動與膝蓋軌跡最清楚；AI 從背後判斷左右時以畫面位置為準（騎士左側＝畫面左側），接近門檻的結果請用貼紙模式複測。</p>": [
+"The rear view shows pelvic sway and knee tracking most clearly. From behind, left and right are assigned by image position (rider's left = image left). Re-test results near a threshold with markers.</p>",
+"後方視点は骨盤の揺れと膝の軌跡が最もよく見えます。背後からの左右は画面上の位置で判定します（ライダーの左＝画面の左）。しきい値に近い結果はマーカーモードで再測定してください。</p>"
+],
+"後方視角": [
+"Rear view",
+"後方視点"
+],
+"正面視角": [
+"Front view",
+"正面視点"
+],
+"＋ 第二鏡頭（正面／後方分析）": [
+"+ Second camera (front / rear analysis)",
+"＋ 2台目カメラ（正面／後方解析）"
+],
+"第二鏡頭可選「正面」或「後方」：後方視角最適合看骨盆左右擺動、骨盆高低差與左右膝蓋軌跡，左右以畫面位置判斷；報告會標示為後方分析（使用者需求）": [
+"The second camera can be set to \"Front\" or \"Rear\". The rear view is best for pelvic sway, pelvic height difference and left/right knee tracking; sides are assigned by image position, and the report labels it as rear-view analysis (user request)",
+"2台目カメラを「正面」または「後方」に設定可能に。後方視点は骨盤の左右の揺れ・高さの差・左右の膝の軌跡を見るのに最適で、左右は画面上の位置で判定。レポートには後方解析と表示（ユーザー要望）"
+],
+"後方輪廓面積": ["Rear outline area","後方輪郭面積"],
+"＋ 第三鏡頭（": [
+"+ Third camera (",
+"＋ 3台目カメラ（"
+],
+"分析）": [
+" analysis)",
+"解析）"
+],
+"分析模型載入失敗：": [
+" analysis model failed to load: ",
+"解析モデルの読み込みに失敗："
+],
+"只偵測到兩台攝影機。接上第三台後，在第三畫面右上角選擇它。": [
+"Only two cameras detected. Connect a third one, then pick it at the top right of the third view.",
+"カメラが 2 台しか検出されません。3 台目を接続し、3 つ目の画面右上で選択してください。"
+],
+"第三鏡頭開啟失敗：": [
+"Third camera failed to open: ",
+"3台目カメラを開けません："
+],
+"這台攝影機已用於另一個畫面，請選另一台。": [
+"This camera is already used by another view; choose a different one.",
+"このカメラは別の画面で使用中です。別のカメラを選んでください。"
+],
+"沒有其他可用的攝影機，請再接上一台。": [
+"No spare camera available; connect another one.",
+"空いているカメラがありません。もう1台接続してください。"
+],
+"<h3>後方分析</h3>": [
+"<h3>Rear-view analysis</h3>",
+"<h3>後方解析</h3>"
+],
+"<h3>正面分析</h3>": [
+"<h3>Front-view analysis</h3>",
+"<h3>正面解析</h3>"
+],
+"第二鏡頭方向": [
+"Second camera direction",
+"2台目カメラの向き"
+],
+"第三鏡頭": [
+"Third camera",
+"3台目カメラ"
+],
+"第二鏡頭（正面／後方）型號": [
+"Second camera (front / rear) model",
+"2台目カメラ（正面／後方）の機種"
+],
+"第二鏡頭型號": [
+"Second camera model",
+"2台目カメラの機種"
+],
+"第三鏡頭型號": [
+"Third camera model",
+"3台目カメラの機種"
+],
+"＋ 第三鏡頭（後方分析）": [
+"+ Third camera (rear analysis)",
+"＋ 3台目カメラ（後方解析）"
+],
+"可以三個鏡頭同時開：側面＋正面＋後方。開了第二鏡頭後會出現「＋ 第三鏡頭」，第三鏡頭自動取第二鏡頭的另一個方向（第二選正面，第三就是後方），報告會分別列出正面分析與後方分析（使用者需求）": [
+"All three cameras can run at once: side + front + rear. After opening the second camera, a \"+ Third camera\" button appears; the third camera automatically takes the other direction (if the second is front, the third is rear), and the report lists front and rear analysis separately (user request)",
+"3 台のカメラを同時に使用可能に：側面＋正面＋後方。2台目を開くと「＋ 3台目カメラ」が表示され、3台目は自動的に2台目と反対の向き（2台目が正面なら3台目は後方）になります。レポートには正面解析と後方解析を別々に表示（ユーザー要望）"
+],
+"三鏡頭分析方式": [
+"Three-camera analysis mode",
+"3 台カメラの解析方式"
+],
+"三鏡頭同時分析": [
+"Analyse all three cameras at once",
+"3 台同時に解析"
+],
+"正面／後方輪流（每 10 秒）": [
+"Alternate front / rear (every 10 s)",
+"正面／後方を交互に（10 秒ごと）"
+],
+"正面／後方輪流（每 20 秒）": [
+"Alternate front / rear (every 20 s)",
+"正面／後方を交互に（20 秒ごと）"
+],
+"正面／後方輪流（每 30 秒）": [
+"Alternate front / rear (every 30 s)",
+"正面／後方を交互に（30 秒ごと）"
+],
+"</span><b style=\"font-size:16px\">輪流暫停，": [
+"</span><b style=\"font-size:16px\">Paused (alternating), analysing in ",
+"</span><b style=\"font-size:16px\">交互解析で一時停止、あと "
+],
+" 秒後分析</b></div>": [
+" s</b></div>",
+" 秒で解析</b></div>"
+],
+"三鏡頭可選「正面／後方輪流分析」（每 10、20 或 30 秒切換）：側面一直分析，正面與後方輪流跑 AI，電腦負擔約減少三分之一；沒輪到的畫面照常顯示（使用者建議）": [
+"Three cameras can now use \"alternate front / rear\" analysis (switching every 10, 20 or 30 s): the side view is always analysed while front and rear take turns running the AI, cutting the load by about a third; the idle view keeps showing live video (user suggestion)",
+"3 台カメラで「正面／後方を交互に解析」を選択可能に（10・20・30 秒ごとに切替）：側面は常に解析し、正面と後方が交互に AI を実行するため負荷が約 3 分の 1 減ります。待機中の画面も映像は表示されます（ユーザー提案）"
+],
+"檢查中…請騎士正常踩踏約 8 秒": [
+"Checking… keep pedalling normally for about 8 seconds",
+"チェック中…約 8 秒間ふだん通りペダリングしてください"
+],
+"有效畫面不足，請確認騎士全身入鏡並持續踩踏後再檢查一次。": [
+"Not enough usable frames. Make sure the whole rider is in view and keep pedalling, then check again.",
+"有効なフレームが足りません。ライダー全身が映っていることを確認し、ペダリングを続けてから再チェックしてください。"
+],
+"騎士碰到畫面邊緣": [
+"Rider touches the frame edge",
+"ライダーが画面の端にかかっています"
+],
+"身體有部分超出或貼近畫面邊緣，邊緣是廣角變形最大的位置。": [
+"Part of the body is outside or close to the frame edge, where wide-angle distortion is largest.",
+"体の一部が画面外か端に近く、端は広角の歪みが最も大きい位置です。"
+],
+"攝影機往後退，或改用 1×／2× 鏡頭，讓整個人和單車都在畫面內並留一點空間。": [
+"Move the camera back or switch to the 1×/2× lens so the whole rider and bike fit with some margin.",
+"カメラを後ろに下げるか 1×／2× レンズに切り替え、ライダーとバイク全体が余裕をもって収まるようにしてください。"
+],
+"鏡頭太近": [
+"Camera too close",
+"カメラが近すぎます"
+],
+"騎士佔畫面高度約 ": [
+"Rider fills about ",
+"ライダーが画面の高さの約 "
+],
+"退到 3–5 公尺並用較窄的畫角（1× 或 2×），佔畫面 6–8 成即可。": [
+"Move back to 3–5 m and use a narrower field of view (1× or 2×); 60–80% of the frame is enough.",
+"3–5 m 下がって画角を狭く（1× か 2×）し、画面の 6–8 割に収めてください。"
+],
+"鏡頭太遠": [
+"Camera too far",
+"カメラが遠すぎます"
+],
+"騎士只佔畫面高度約 ": [
+"Rider fills only about ",
+"ライダーが画面の高さの約 "
+],
+"%，關節點解析度不足。": [
+"% of the frame height, too few pixels for the joints.",
+"% しかなく、関節点の解像度が足りません。"
+],
+"靠近一點或用 2× 鏡頭，讓騎士佔畫面約 6–8 成。": [
+"Move closer or use the 2× lens so the rider fills about 60–80% of the frame.",
+"少し近づくか 2× レンズを使い、ライダーが画面の 6–8 割になるようにしてください。"
+],
+"距離與構圖合適": [
+"Distance and framing are good",
+"距離と構図は適切です"
+],
+"騎士不在畫面中央": [
+"Rider is not centred",
+"ライダーが画面の中央にいません"
+],
+"偏向畫面": [
+"Offset toward the ",
+"画面の"
+],
+"側約 ": [
+" by about ",
+"側に約 "
+],
+"% 畫面寬。": [
+"% of the frame width.",
+"%（画面幅比）ずれています。"
+],
+"把鏡頭對準 BB 與坐墊之間，讓騎士在畫面正中央；越靠邊緣變形越大。": [
+"Aim the camera between the BB and the saddle so the rider is in the middle; distortion grows toward the edges.",
+"BB とサドルの間にカメラを向け、ライダーを画面中央にしてください。端に行くほど歪みが大きくなります。"
+],
+"騎士在畫面中央": [
+"Rider is centred",
+"ライダーは画面中央です"
+],
+"偏移約 ": [
+"Offset about ",
+"ずれ約 "
+],
+"透視變形明顯": [
+"Strong perspective distortion",
+"遠近の歪みが大きいです"
+],
+"靠鏡頭那條腿看起來比另一條長 ": [
+"The leg nearer the camera looks longer than the other by ",
+"カメラ側の脚がもう一方より長く見えます："
+],
+"鏡頭離騎士太近。退到 3–5 公尺再用 2× 拉近，遠近兩腳的比例會接近 1。": [
+"The camera is too close to the rider. Move back to 3–5 m and zoom with 2×; the near/far leg ratio will approach 1.",
+"カメラがライダーに近すぎます。3–5 m 下がって 2× でズームすると、手前と奥の脚の比率が 1 に近づきます。"
+],
+"有些透視變形": [
+"Some perspective distortion",
+"やや遠近の歪みがあります"
+],
+"可以再退後一點，角度會更準。": [
+"Moving back a little more will make the angles more accurate.",
+"もう少し下がると角度がより正確になります。"
+],
+"透視變形小": [
+"Little perspective distortion",
+"遠近の歪みは小さいです"
+],
+"遠近兩腳長度差 ": [
+"Near/far leg length difference ",
+"手前と奥の脚の長さの差 "
+],
+"無法判斷透視變形": [
+"Can't judge perspective distortion",
+"遠近の歪みを判定できません"
+],
+"另一側的腿被擋住，AI 看不到。": [
+"The far leg is hidden, so the AI can't see it.",
+"奥側の脚が隠れていて AI が見えません。"
+],
+"不影響量測；只要確認攝影機距離 3 公尺以上即可。": [
+"This doesn't affect measurement; just make sure the camera is at least 3 m away.",
+"計測には影響しません。カメラが 3 m 以上離れていることだけ確認してください。"
+],
+"鏡頭可能沒有正對車身側面": [
+"Camera may not be square to the bike",
+"カメラがバイクの真横を向いていない可能性"
+],
+"腳的踩踏軌跡左右被壓扁（寬高比 ": [
+"The pedalling path is squashed horizontally (aspect ",
+"ペダリングの軌跡が左右につぶれています（縦横比 "
+],
+"）。": [
+").",
+"）。"
+],
+"鏡頭朝車頭或車尾偏了，請轉到和車身垂直，角度會被低估或高估。": [
+"The camera points toward the front or rear of the bike. Turn it perpendicular to the bike, otherwise angles are under- or over-estimated.",
+"カメラが前輪側か後輪側を向いています。バイクと垂直になるように回してください。角度が過小・過大になります。"
+],
+"鏡頭可能往上或往下傾斜": [
+"Camera may be tilted up or down",
+"カメラが上下に傾いている可能性"
+],
+"腳的踩踏軌跡上下被壓扁（寬高比 ": [
+"The pedalling path is squashed vertically (aspect ",
+"ペダリングの軌跡が上下につぶれています（縦横比 "
+],
+"把鏡頭放在 BB 到坐墊之間的高度並保持水平，不要俯拍或仰拍。": [
+"Place the camera between BB and saddle height and keep it level; don't shoot from above or below.",
+"カメラを BB からサドルの間の高さに置いて水平に保ち、見下ろしや見上げで撮らないでください。"
+],
+"鏡頭與車身垂直": [
+"Camera is square to the bike",
+"カメラはバイクと垂直です"
+],
+"踩踏軌跡寬高比 ": [
+"Pedalling path aspect ",
+"ペダリング軌跡の縦横比 "
+],
+"，接近正圓。": [
+", close to a circle.",
+"、ほぼ正円です。"
+],
+"鏡頭可能太高": [
+"Camera may be too high",
+"カメラが高すぎる可能性"
+],
+"畫面中心高於骨盆。": [
+"The frame centre is above the pelvis.",
+"画面の中心が骨盤より上です。"
+],
+"把鏡頭降到 BB 與坐墊之間的高度。": [
+"Lower the camera to between BB and saddle height.",
+"カメラを BB とサドルの間の高さまで下げてください。"
+],
+"鏡頭可能太低": [
+"Camera may be too low",
+"カメラが低すぎる可能性"
+],
+"畫面中心低於腳踏位置。": [
+"The frame centre is below the pedals.",
+"画面の中心がペダルより下です。"
+],
+"把鏡頭升到 BB 與坐墊之間的高度。": [
+"Raise the camera to between BB and saddle height.",
+"カメラを BB とサドルの間の高さまで上げてください。"
+],
+"鏡頭位置需要調整": [
+"Camera position needs adjusting",
+"カメラ位置の調整が必要です"
+],
+"大致可以，有幾點可以再改善": [
+"Mostly fine, a few things could be better",
+"おおむね良好、いくつか改善できます"
+],
+"鏡頭位置良好": [
+"Camera position is good",
+"カメラ位置は良好です"
+],
+"鏡頭位置檢查": [
+"Camera placement check",
+"カメラ位置チェック"
+],
+"重新檢查": [
+"Check again",
+"再チェック"
+],
+"廣角鏡頭在畫面邊緣與近距離時變形最大。手機請用 1× 或 2×，不要用 0.5× 超廣角；攝影機放在車子正側面 3–5 公尺、高度約在 BB 到坐墊之間，騎士與單車放在畫面中央並佔畫面高度約 6–8 成。": [
+"Wide-angle lenses distort most at the frame edges and at close range. On a phone use 1× or 2×, not the 0.5× ultra-wide. Put the camera square to the side of the bike, 3–5 m away, between BB and saddle height, with rider and bike centred and filling about 60–80% of the frame height.",
+"広角レンズは画面の端と近距離で最も歪みます。スマホは 0.5× の超広角ではなく 1× か 2× を使ってください。カメラはバイクの真横 3–5 m、高さは BB からサドルの間に置き、ライダーとバイクを画面中央に、高さの 6–8 割程度に収めてください。"
+],
+"新增「鏡頭位置檢查」：騎士踩踏約 8 秒後，自動檢查距離與構圖、是否在畫面中央、遠近兩腳比例（透視變形）、鏡頭是否與車身垂直、鏡頭高度，並提醒手機不要用 0.5× 超廣角，避免廣角失真（使用者需求）": [
+"New \"Camera placement check\": after about 8 seconds of pedalling it checks distance and framing, centring, the near/far leg ratio (perspective distortion), whether the camera is square to the bike, and camera height, and reminds phone users not to use the 0.5× ultra-wide, to avoid wide-angle distortion (user request)",
+"「カメラ位置チェック」を追加：約 8 秒のペダリングで、距離と構図、画面中央か、手前と奥の脚の比率（遠近の歪み）、カメラがバイクと垂直か、カメラの高さを自動チェックし、スマホは 0.5× 超広角を使わないよう案内。広角歪みを防ぎます（ユーザー要望）"
+],
+"更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）": ["Updated the 1-minute tutorial video: re-recorded on the latest interface (including the camera placement check and the second and third cameras), with Chinese and English subtitles (user request)", "1 分チュートリアル動画を更新：最新の画面で撮り直し（カメラ位置チェック、2台目・3台目カメラを含む）、中国語・英語の字幕付き（ユーザー要望）"],
+"膝角曲線（側面錄影記錄）": [
+"Knee angle curve (side-view recording)",
+"膝角度カーブ（側面の記録）"
+],
+"記錄側：左": [
+"Recorded side: left",
+"記録側：左"
+],
+"記錄側：右": [
+"Recorded side: right",
+"記録側：右"
+],
+"記錄側：未知": [
+"Recorded side: unknown",
+"記録側：不明"
+],
+"納入完整圈數：": [
+"Complete strokes included: ",
+"採用した完全な回転数："
+],
+"有數值的時間區間：": [
+"Time bins with a value: ",
+"値のある時間区間："
+],
+"沒有任何時間區間累積到 3 圈可靠資料，因此不畫曲線。": [
+"No time bin reached 3 strokes of reliable data, so no curve is drawn.",
+"信頼できるデータが 3 回転分そろった時間区間がないため、カーブは描画しません。"
+],
+"一圈時間的百分比（不是曲柄角度）": [
+"% of stroke time (not crank angle)",
+"1 回転の時間に対する割合（クランク角ではありません）"
+],
+"膝角曲線圖：橫軸為一圈時間的百分比，縱軸為膝角": [
+"Knee angle curve: horizontal axis is % of stroke time, vertical axis is knee angle",
+"膝角度カーブ：横軸は 1 回転の時間に対する割合、縦軸は膝角度"
+],
+"曲線最低：": [
+"Curve minimum: ",
+"カーブの最小："
+],
+"曲線最高：": [
+"Curve maximum: ",
+"カーブの最大："
+],
+"資料不足的區間：": [
+"Bins without enough data: ",
+"データ不足の区間："
+],
+"（灰色，未內插）": [
+" (grey, not interpolated)",
+"（灰色、補間なし）"
+],
+"沒有資料不足的區間": [
+"No bins without enough data",
+"データ不足の区間はありません"
+],
+"。這些是各區間的中位數，會比上表的最大、最小膝角平緩，兩者不能互相取代。": [
+". These are per-bin medians, so they are flatter than the maximum and minimum knee angles in the table above; the two are not interchangeable.",
+"。これらは各区間の中央値で、上の表の最大・最小膝角度より平坦になります。互いに置き換えることはできません。"
+],
+"顯示各時間區間的數值表": [
+"Show the table of values for each time bin",
+"各時間区間の数値表を表示"
+],
+"時間區間": [
+"Time bin",
+"時間区間"
+],
+"膝角中位數": [
+"Median knee angle",
+"膝角度の中央値"
+],
+"納入圈數": [
+"Strokes included",
+"採用回転数"
+],
+"資料不足": [
+"Not enough data",
+"データ不足"
+],
+"橫軸是時間，不是量測到的曲柄角度：每一圈從偵測到腳掌越過踏板軌跡上方的時刻起算，到下一次為止，依實際畫格時間戳記等分成 24 個時間區間。一圈內踩踏速度並不均勻，所以時間百分比不能換算成曲柄位置。每圈先取各區間的中位數，再取各圈的中位數；可靠度不足的畫格、被捨棄的圈與量測側改變的圈都不計入，不足 3 圈的區間留空，不做內插。此曲線只供觀察，不影響其他量測與調整建議，也不用於任何風阻估算。": [
+"The horizontal axis is time, not a measured crank angle: each stroke runs from the moment the foot is detected crossing over the top of the pedal path to the next such moment, and is split into 24 equal time bins using the real frame timestamps. Pedalling speed is not constant within a stroke, so % of time cannot be converted to crank position. Each stroke gives a median per bin, then the median across strokes is taken; unreliable frames, rejected strokes and strokes where the measured side changed are left out, and a bin with fewer than 3 strokes stays empty with no interpolation. This curve is for observation only: it does not affect the other measurements or the recommendations, and is not used for any aerodynamic estimate.",
+"横軸は時間で、計測したクランク角ではありません。各回転は、足がペダル軌道の上側を越えたと検出した時点から次に検出した時点までとし、実際のフレームのタイムスタンプで 24 の等しい時間区間に分けます。1 回転の中でペダリング速度は一定ではないため、時間の割合をクランク位置に換算することはできません。回転ごとに各区間の中央値を取り、さらに回転間の中央値を取ります。信頼度の低いフレーム、除外された回転、計測側が変わった回転は含めず、3 回転に満たない区間は空白のままで補間しません。このカーブは観察用で、他の計測値や調整の提案には影響せず、空力の推定にも使いません。"
+],
+"此曲線來自錄影記錄，不包含之後的手動校正。": [
+"This curve comes from the recording and does not include later manual corrections.",
+"このカーブは記録時のもので、その後の手動補正は反映されません。"
+],
+"上半身姿勢穩定度（風阻比較用）": [
+"Upper-body posture stability (for aero comparisons)",
+"上半身の姿勢の安定性（空力比較用）"
+],
+"比較兩次風阻測試前，先確認上半身姿勢是否相同、是否穩定。每個項目列出中位數、P5–P95 區間（第 5 到第 95 百分位）與有效數量；側面以「圈」為單位，正面與後方以「畫格」為單位，各鏡頭分開統計。": [
+"Before comparing two aero tests, check that the upper-body posture was the same and steady in both. Each item shows the median, the P5–P95 interval (5th to 95th percentile) and the number of valid samples. The side view is counted per pedal stroke, the front and rear views per video frame, and each camera is summarized separately.",
+"2 回の空力テストを比べる前に、上半身の姿勢が同じで安定していたかを確認します。各項目に中央値、P5–P95 区間（5～95 パーセンタイル）、有効数を表示します。側面は「回転」単位、正面と後方は「フレーム」単位で、カメラごとに分けて集計します。"
+],
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">中位數</th><th class=\"num\">P5–P95</th><th class=\"num\">有效數</th><th>說明</th></tr></thead><tbody>": [
+"<table class=\"stack\"><thead><tr><th>Item</th><th class=\"num\">Median</th><th class=\"num\">P5–P95</th><th class=\"num\">Valid</th><th>Notes</th></tr></thead><tbody>",
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">中央値</th><th class=\"num\">P5–P95</th><th class=\"num\">有効数</th><th>説明</th></tr></thead><tbody>"
+],
+"側面鏡頭（每圈統計）": [
+"Side camera (per pedal stroke)",
+"側面カメラ（回転ごとの集計）"
+],
+"正面鏡頭（每畫格統計）": [
+"Front camera (per frame)",
+"正面カメラ（フレームごとの集計）"
+],
+"後方鏡頭（每畫格統計）": [
+"Rear camera (per frame)",
+"後方カメラ（フレームごとの集計）"
+],
+"軀幹角（肩–髖連線）": [
+"Torso angle (shoulder–hip line)",
+"体幹角（肩–股関節ライン）"
+],
+"肩–髖連線與水平線的夾角，不是脊椎彎曲度。每圈先取中位數，再跨圈統計。": [
+"Angle between the shoulder–hip line and horizontal; not spinal curvature. One median per stroke, then summarized across strokes.",
+"肩–股関節ラインと水平線の角度で、背骨の曲がり具合ではありません。回転ごとに中央値を取り、回転間で集計します。"
+],
+"手肘間距（% 肩距）": [
+"Elbow span (% of shoulder span)",
+"肘の間隔（肩間距離比 %）"
+],
+"左右手肘距離 ÷ 左右肩膀距離": [
+"Distance between the elbows ÷ distance between the shoulders",
+"左右の肘の距離 ÷ 左右の肩の距離"
+],
+"鼻尖高度（% 肩距）": [
+"Nose height (% of shoulder span)",
+"鼻先の高さ（肩間距離比 %）"
+],
+"鼻尖高於肩線的距離 ÷ 肩距；正值＝在肩線上方": [
+"Height of the nose above the shoulder line ÷ shoulder span; positive = above the line",
+"肩ラインから鼻先までの高さ ÷ 肩間距離。正の値＝肩ラインより上"
+],
+"鼻尖水平偏移（% 肩距）": [
+"Nose horizontal offset (% of shoulder span)",
+"鼻先の左右のずれ（肩間距離比 %）"
+],
+"鼻尖偏離兩肩中點的水平距離 ÷ 肩距；正值＝偏向畫面右側": [
+"Horizontal distance of the nose from the shoulder midpoint ÷ shoulder span; positive = toward frame right",
+"両肩の中点から鼻先までの水平距離 ÷ 肩間距離。正の値＝画面右寄り"
+],
+" ～ ": [
+" to ",
+" ～ "
+],
+"（需 ≥": [
+" (needs ≥",
+"（必要数 ≥"
+],
+"後方視角看不到臉，因此不量測頭部位置。": [
+"The face is not visible from behind, so head position is not measured in the rear view.",
+"後方からは顔が見えないため、頭の位置は計測しません。"
+],
+"側面": [
+"Side",
+"側面"
+],
+"此紀錄沒有以下視角的姿勢穩定度資料：": [
+"This record has no posture stability data for: ",
+"この記録には次の視点の姿勢安定性データがありません："
+],
+"門檻：側面至少要有 3 圈被接受、且肩與髖關節點可靠的完整圈；正面與後方的每個項目至少要有 20 個相關關節點（肩、肘、鼻尖）清楚可見、且肩距有效的畫格。未達門檻的項目顯示「資料不足」，不以 0 或估計值代替。這些數值只描述記錄期間的姿勢，不代表空氣阻力大小，不用於任何風阻估算，也不產生調整建議。": [
+"Thresholds: the side view needs at least 3 accepted full strokes with reliable shoulder and hip landmarks. Each front or rear item needs at least 20 frames in which its landmarks (shoulders, elbows, nose) are clearly visible and the shoulder span is usable. Items below the threshold show \"Not enough data\" instead of 0 or an estimate. These figures only describe the posture during the recording. They do not indicate how much air resistance there is, are not used in any aero estimate, and produce no adjustment advice.",
+"基準：側面は、採用された完全な回転のうち肩と股関節の点が信頼できるものが 3 回転以上必要です。正面と後方の各項目は、関係する点（肩、肘、鼻先）がはっきり見え、肩間距離が有効なフレームが 20 以上必要です。基準に満たない項目は「データ不足」と表示し、0 や推定値で埋めません。これらの数値は記録中の姿勢を示すだけで、空気抵抗の大小を表すものではなく、空力の推定には使わず、調整の提案も行いません。"
+],
+"軀幹角穩定度來自錄影記錄，不包含之後的手動校正。": [
+"Torso angle stability comes from the recording and does not include later manual corrections.",
+"体幹角の安定性は記録時のもので、その後の手動補正は反映されません。"
+],
+"沒有可用的比例尺（未填把手寬度 L／計時車的 PW，或手腕、手肘清楚可見的畫格不足 20 格），長度以像素表示。": [
+"No usable scale (bar width L, or PW for TT, not entered, or fewer than 20 frames with clearly visible wrists or elbows); lengths shown in pixels.",
+"使える縮尺がありません（ハンドル幅 L／TT の PW が未入力、または手首・肘がはっきり見えるフレームが 20 未満）。長さはピクセル表示です。"
+],
+"此紀錄來自舊版，當時未檢查頭、肘、腕關節點的可見度，因此不顯示頭部、手肘、握點數值與 mm 換算；重新記錄即可取得。": [
+"This record is from an older version that did not check head, elbow and wrist landmark visibility, so head, elbow and grip values and mm conversions are not shown. Record again to get them.",
+"この記録は旧バージョンのもので、頭・肘・手首の点の見え方を確認していなかったため、頭部・肘・グリップの数値と mm 換算は表示しません。記録し直すと表示されます。"
+],
+"沒頂風瓦數卻比別人高？還是換換病發作想改車？": ["No headwind, yet you need more watts than everyone else? Or just got the upgrade itch?", "向かい風でもないのに人よりワットが必要？それともパーツ交換病が出た？"],
+"側拍 AI 姿勢診斷 · 車架與零件（龍頭/曲柄/坐墊）幾何推算 · 30 秒生成專屬 Fit 報告": ["Side-view AI posture diagnosis · Frame and part (stem / crank / saddle) geometry · Your own Fit report in 30 seconds", "側面 AI 姿勢診断 · フレームとパーツ（ステム／クランク／サドル）のジオメトリ推定 · 30 秒で専用 Fit レポート"],
+"首頁換上新的主標題與副標題": ["New main title and subtitle on the home page", "トップページのタイトルとサブタイトルを変更"],
+"姿勢比較（同一客戶、同一項目的兩筆紀錄）": ["Posture comparison (two saved sessions, same client and discipline)", "姿勢の比較（同じクライアント・同じ種目の 2 件の記録）"],
+"A（基準）": ["A (baseline)", "A（基準）"],
+"B（比較）": ["B (compared)", "B（比較）"],
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">A 中位數（P5–P95）</th><th class=\"num\">B 中位數（P5–P95）</th><th class=\"num\">B − A（中位數）</th><th class=\"num\">有效數 A / B</th></tr></thead><tbody>": [
+"<table class=\"stack\"><thead><tr><th>Item</th><th class=\"num\">A median (P5–P95)</th><th class=\"num\">B median (P5–P95)</th><th class=\"num\">B − A (median)</th><th class=\"num\">Valid A / B</th></tr></thead><tbody>",
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">A 中央値（P5–P95）</th><th class=\"num\">B 中央値（P5–P95）</th><th class=\"num\">B − A（中央値）</th><th class=\"num\">有効数 A / B</th></tr></thead><tbody>"
+],
+"這兩筆紀錄沒有可比對的相同項目。": ["These two sessions have no item in common to compare.", "この 2 件の記録には比較できる共通の項目がありません。"],
+"預設比較最近兩筆可比對的紀錄，也可以自行選擇。B − A 是兩筆中位數的差，正負號只表示方向。只列出兩筆紀錄都有足夠有效資料的項目：側面需為同一量測側且各至少 3 圈；正面與後方依視角配對、各至少 20 格，後方不量測頭部。這些數值只描述姿勢的差異，不表示哪一次較好。請在相同的相機位置、單車設定與騎乘強度下記錄，差異才有參考價值。": [
+"The two most recent comparable sessions are shown by default; you can pick others. B − A is the difference between the two medians, and its sign only shows direction. Only items with enough valid data in both sessions are listed: the side view needs the same measured side and at least 3 strokes in each; front and rear are matched by view with at least 20 frames in each, and head position is not measured from behind. These figures only describe how the posture differed, not which session was better. Record with the same camera position, bike setup and riding intensity for the difference to be meaningful.",
+"既定では比較できる直近 2 件の記録を表示します。別の記録を選ぶこともできます。B − A は 2 件の中央値の差で、符号は向きを示すだけです。両方の記録に十分な有効データがある項目だけを表示します。側面は同じ計測側で各 3 回転以上、正面と後方は視点ごとに対応させて各 20 フレーム以上が必要で、後方では頭の位置を計測しません。これらの数値は姿勢の違いを示すだけで、どちらが良いかを示すものではありません。同じカメラ位置、同じバイク設定、同じ運動強度で記録すると、差を参考にできます。"
+]
 };
