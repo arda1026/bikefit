@@ -3633,5 +3633,6 @@ window.I18N={
 "新增「鏡頭位置檢查」：騎士踩踏約 8 秒後，自動檢查距離與構圖、是否在畫面中央、遠近兩腳比例（透視變形）、鏡頭是否與車身垂直、鏡頭高度，並提醒手機不要用 0.5× 超廣角，避免廣角失真（使用者需求）": [
 "New \"Camera placement check\": after about 8 seconds of pedalling it checks distance and framing, centring, the near/far leg ratio (perspective distortion), whether the camera is square to the bike, and camera height, and reminds phone users not to use the 0.5× ultra-wide, to avoid wide-angle distortion (user request)",
 "「カメラ位置チェック」を追加：約 8 秒のペダリングで、距離と構図、画面中央か、手前と奥の脚の比率（遠近の歪み）、カメラがバイクと垂直か、カメラの高さを自動チェックし、スマホは 0.5× 超広角を使わないよう案内。広角歪みを防ぎます（ユーザー要望）"
-]
+],
+"更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）": ["Updated the 1-minute tutorial video: re-recorded on the latest interface (including the camera placement check and the second and third cameras), with Chinese and English subtitles (user request)", "1 分チュートリアル動画を更新：最新の画面で撮り直し（カメラ位置チェック、2台目・3台目カメラを含む）、中国語・英語の字幕付き（ユーザー要望）"]
 };

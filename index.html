@@ -365,6 +365,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.28 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.27 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>新增「鏡頭位置檢查」：騎士踩踏約 8 秒後，自動檢查距離與構圖、是否在畫面中央、遠近兩腳比例（透視變形）、鏡頭是否與車身垂直、鏡頭高度，並提醒手機不要用 0.5× 超廣角，避免廣角失真（使用者需求）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.26 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>三鏡頭可選「正面／後方輪流分析」（每 10、20 或 30 秒切換）：側面一直分析，正面與後方輪流跑 AI，電腦負擔約減少三分之一；沒輪到的畫面照常顯示（使用者建議）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.25 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>可以三個鏡頭同時開：側面＋正面＋後方。開了第二鏡頭後會出現「＋ 第三鏡頭」，第三鏡頭自動取第二鏡頭的另一個方向（第二選正面，第三就是後方），報告會分別列出正面分析與後方分析（使用者需求）</li></ul></div>
@@ -412,7 +413,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.27"></script>
+<script src="i18n.js?v=1.28"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -964,7 +965,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.27 (2026-12-16)';
+const APPV='1.28 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
@@ -985,7 +986,7 @@ function feedbackUrl(){const ua=navigator.userAgent,br=(ua.match(/(Edg|Chrome|Fi
  const env=[tr('版本：')+APPV,tr('瀏覽器：')+br+tr('（')+os+tr('）'),tr('模式：')+(S.mode==='guide'?'Self-fit':tr('專業 fitter'))+tr('・')+(DISC[S.disc]||''),tr('標記：')+(S.mk==='green'?tr('螢光綠貼紙'):'AI'),tr('攝影機：')+(equipTxt(S.equip)||tr('未記錄')),tr('感測器：')+(Object.values(SEN.devs||{}).join(tr('、'))||tr('無'))].join('\n');
  return 'https://github.com/arda1026/bikefit/issues/new?template=feedback.yml&env='+encodeURIComponent(env)}
 ['#bFb','#bFb2'].forEach(x=>$(x).addEventListener('click',openFb));
-$('#bTut').addEventListener('click',()=>{const v=$('#tutV');if(!v.src)v.src='tutorial.mp4';$('#tutSub').textContent=LANG==='zh'?'':tr('（影片字幕為中文）');$('#tutM').hidden=false;v.play().catch(()=>{})});
+$('#bTut').addEventListener('click',()=>{const v=$('#tutV');if(!v.src)v.src='tutorial.mp4?v=1.28';$('#tutSub').textContent='';$('#tutM').hidden=false;v.play().catch(()=>{})});
 const tutClose=()=>{$('#tutV').pause();$('#tutM').hidden=true};$('#tutClose').addEventListener('click',tutClose);$('#tutM').addEventListener('click',e=>{if(e.target.id==='tutM')tutClose()});
 $('#bJson').addEventListener('click',()=>{const a=S.analysis;if(!a||a.sample){$('#repSt').textContent=tr('請先完成一次分析。');return}const d={app:'bikefit',exported:stamp(),disc:S.disc,mode:S.mode,rider:S.rider,bike:S.bike,analysis:a,recommend:recommend().out,front:a.front?frontRecs(a.front):null};const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='bikefit-'+(a.ts||today()).replace(/[: ]/g,'-')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#repSt').textContent=tr('已下載原始數據檔。')});
 $('#bPrint').addEventListener('click',()=>{try{window.print()}catch(e){}setTimeout(()=>$('#repSt').textContent=tr('若沒有跳出列印視窗，代表此環境不允許列印，請用本機版或「複製文字摘要」。'),800)});
