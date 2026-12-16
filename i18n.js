@@ -3421,5 +3421,217 @@ window.I18N={
 "三鏡頭可選「正面／後方輪流分析」（每 10、20 或 30 秒切換）：側面一直分析，正面與後方輪流跑 AI，電腦負擔約減少三分之一；沒輪到的畫面照常顯示（使用者建議）": [
 "Three cameras can now use \"alternate front / rear\" analysis (switching every 10, 20 or 30 s): the side view is always analysed while front and rear take turns running the AI, cutting the load by about a third; the idle view keeps showing live video (user suggestion)",
 "3 台カメラで「正面／後方を交互に解析」を選択可能に（10・20・30 秒ごとに切替）：側面は常に解析し、正面と後方が交互に AI を実行するため負荷が約 3 分の 1 減ります。待機中の画面も映像は表示されます（ユーザー提案）"
+],
+"檢查中…請騎士正常踩踏約 8 秒": [
+"Checking… keep pedalling normally for about 8 seconds",
+"チェック中…約 8 秒間ふだん通りペダリングしてください"
+],
+"有效畫面不足，請確認騎士全身入鏡並持續踩踏後再檢查一次。": [
+"Not enough usable frames. Make sure the whole rider is in view and keep pedalling, then check again.",
+"有効なフレームが足りません。ライダー全身が映っていることを確認し、ペダリングを続けてから再チェックしてください。"
+],
+"騎士碰到畫面邊緣": [
+"Rider touches the frame edge",
+"ライダーが画面の端にかかっています"
+],
+"身體有部分超出或貼近畫面邊緣，邊緣是廣角變形最大的位置。": [
+"Part of the body is outside or close to the frame edge, where wide-angle distortion is largest.",
+"体の一部が画面外か端に近く、端は広角の歪みが最も大きい位置です。"
+],
+"攝影機往後退，或改用 1×／2× 鏡頭，讓整個人和單車都在畫面內並留一點空間。": [
+"Move the camera back or switch to the 1×/2× lens so the whole rider and bike fit with some margin.",
+"カメラを後ろに下げるか 1×／2× レンズに切り替え、ライダーとバイク全体が余裕をもって収まるようにしてください。"
+],
+"鏡頭太近": [
+"Camera too close",
+"カメラが近すぎます"
+],
+"騎士佔畫面高度約 ": [
+"Rider fills about ",
+"ライダーが画面の高さの約 "
+],
+"退到 3–5 公尺並用較窄的畫角（1× 或 2×），佔畫面 6–8 成即可。": [
+"Move back to 3–5 m and use a narrower field of view (1× or 2×); 60–80% of the frame is enough.",
+"3–5 m 下がって画角を狭く（1× か 2×）し、画面の 6–8 割に収めてください。"
+],
+"鏡頭太遠": [
+"Camera too far",
+"カメラが遠すぎます"
+],
+"騎士只佔畫面高度約 ": [
+"Rider fills only about ",
+"ライダーが画面の高さの約 "
+],
+"%，關節點解析度不足。": [
+"% of the frame height, too few pixels for the joints.",
+"% しかなく、関節点の解像度が足りません。"
+],
+"靠近一點或用 2× 鏡頭，讓騎士佔畫面約 6–8 成。": [
+"Move closer or use the 2× lens so the rider fills about 60–80% of the frame.",
+"少し近づくか 2× レンズを使い、ライダーが画面の 6–8 割になるようにしてください。"
+],
+"距離與構圖合適": [
+"Distance and framing are good",
+"距離と構図は適切です"
+],
+"騎士不在畫面中央": [
+"Rider is not centred",
+"ライダーが画面の中央にいません"
+],
+"偏向畫面": [
+"Offset toward the ",
+"画面の"
+],
+"側約 ": [
+" by about ",
+"側に約 "
+],
+"% 畫面寬。": [
+"% of the frame width.",
+"%（画面幅比）ずれています。"
+],
+"把鏡頭對準 BB 與坐墊之間，讓騎士在畫面正中央；越靠邊緣變形越大。": [
+"Aim the camera between the BB and the saddle so the rider is in the middle; distortion grows toward the edges.",
+"BB とサドルの間にカメラを向け、ライダーを画面中央にしてください。端に行くほど歪みが大きくなります。"
+],
+"騎士在畫面中央": [
+"Rider is centred",
+"ライダーは画面中央です"
+],
+"偏移約 ": [
+"Offset about ",
+"ずれ約 "
+],
+"透視變形明顯": [
+"Strong perspective distortion",
+"遠近の歪みが大きいです"
+],
+"靠鏡頭那條腿看起來比另一條長 ": [
+"The leg nearer the camera looks longer than the other by ",
+"カメラ側の脚がもう一方より長く見えます："
+],
+"鏡頭離騎士太近。退到 3–5 公尺再用 2× 拉近，遠近兩腳的比例會接近 1。": [
+"The camera is too close to the rider. Move back to 3–5 m and zoom with 2×; the near/far leg ratio will approach 1.",
+"カメラがライダーに近すぎます。3–5 m 下がって 2× でズームすると、手前と奥の脚の比率が 1 に近づきます。"
+],
+"有些透視變形": [
+"Some perspective distortion",
+"やや遠近の歪みがあります"
+],
+"可以再退後一點，角度會更準。": [
+"Moving back a little more will make the angles more accurate.",
+"もう少し下がると角度がより正確になります。"
+],
+"透視變形小": [
+"Little perspective distortion",
+"遠近の歪みは小さいです"
+],
+"遠近兩腳長度差 ": [
+"Near/far leg length difference ",
+"手前と奥の脚の長さの差 "
+],
+"無法判斷透視變形": [
+"Can't judge perspective distortion",
+"遠近の歪みを判定できません"
+],
+"另一側的腿被擋住，AI 看不到。": [
+"The far leg is hidden, so the AI can't see it.",
+"奥側の脚が隠れていて AI が見えません。"
+],
+"不影響量測；只要確認攝影機距離 3 公尺以上即可。": [
+"This doesn't affect measurement; just make sure the camera is at least 3 m away.",
+"計測には影響しません。カメラが 3 m 以上離れていることだけ確認してください。"
+],
+"鏡頭可能沒有正對車身側面": [
+"Camera may not be square to the bike",
+"カメラがバイクの真横を向いていない可能性"
+],
+"腳的踩踏軌跡左右被壓扁（寬高比 ": [
+"The pedalling path is squashed horizontally (aspect ",
+"ペダリングの軌跡が左右につぶれています（縦横比 "
+],
+"）。": [
+").",
+"）。"
+],
+"鏡頭朝車頭或車尾偏了，請轉到和車身垂直，角度會被低估或高估。": [
+"The camera points toward the front or rear of the bike. Turn it perpendicular to the bike, otherwise angles are under- or over-estimated.",
+"カメラが前輪側か後輪側を向いています。バイクと垂直になるように回してください。角度が過小・過大になります。"
+],
+"鏡頭可能往上或往下傾斜": [
+"Camera may be tilted up or down",
+"カメラが上下に傾いている可能性"
+],
+"腳的踩踏軌跡上下被壓扁（寬高比 ": [
+"The pedalling path is squashed vertically (aspect ",
+"ペダリングの軌跡が上下につぶれています（縦横比 "
+],
+"把鏡頭放在 BB 到坐墊之間的高度並保持水平，不要俯拍或仰拍。": [
+"Place the camera between BB and saddle height and keep it level; don't shoot from above or below.",
+"カメラを BB からサドルの間の高さに置いて水平に保ち、見下ろしや見上げで撮らないでください。"
+],
+"鏡頭與車身垂直": [
+"Camera is square to the bike",
+"カメラはバイクと垂直です"
+],
+"踩踏軌跡寬高比 ": [
+"Pedalling path aspect ",
+"ペダリング軌跡の縦横比 "
+],
+"，接近正圓。": [
+", close to a circle.",
+"、ほぼ正円です。"
+],
+"鏡頭可能太高": [
+"Camera may be too high",
+"カメラが高すぎる可能性"
+],
+"畫面中心高於骨盆。": [
+"The frame centre is above the pelvis.",
+"画面の中心が骨盤より上です。"
+],
+"把鏡頭降到 BB 與坐墊之間的高度。": [
+"Lower the camera to between BB and saddle height.",
+"カメラを BB とサドルの間の高さまで下げてください。"
+],
+"鏡頭可能太低": [
+"Camera may be too low",
+"カメラが低すぎる可能性"
+],
+"畫面中心低於腳踏位置。": [
+"The frame centre is below the pedals.",
+"画面の中心がペダルより下です。"
+],
+"把鏡頭升到 BB 與坐墊之間的高度。": [
+"Raise the camera to between BB and saddle height.",
+"カメラを BB とサドルの間の高さまで上げてください。"
+],
+"鏡頭位置需要調整": [
+"Camera position needs adjusting",
+"カメラ位置の調整が必要です"
+],
+"大致可以，有幾點可以再改善": [
+"Mostly fine, a few things could be better",
+"おおむね良好、いくつか改善できます"
+],
+"鏡頭位置良好": [
+"Camera position is good",
+"カメラ位置は良好です"
+],
+"鏡頭位置檢查": [
+"Camera placement check",
+"カメラ位置チェック"
+],
+"重新檢查": [
+"Check again",
+"再チェック"
+],
+"廣角鏡頭在畫面邊緣與近距離時變形最大。手機請用 1× 或 2×，不要用 0.5× 超廣角；攝影機放在車子正側面 3–5 公尺、高度約在 BB 到坐墊之間，騎士與單車放在畫面中央並佔畫面高度約 6–8 成。": [
+"Wide-angle lenses distort most at the frame edges and at close range. On a phone use 1× or 2×, not the 0.5× ultra-wide. Put the camera square to the side of the bike, 3–5 m away, between BB and saddle height, with rider and bike centred and filling about 60–80% of the frame height.",
+"広角レンズは画面の端と近距離で最も歪みます。スマホは 0.5× の超広角ではなく 1× か 2× を使ってください。カメラはバイクの真横 3–5 m、高さは BB からサドルの間に置き、ライダーとバイクを画面中央に、高さの 6–8 割程度に収めてください。"
+],
+"新增「鏡頭位置檢查」：騎士踩踏約 8 秒後，自動檢查距離與構圖、是否在畫面中央、遠近兩腳比例（透視變形）、鏡頭是否與車身垂直、鏡頭高度，並提醒手機不要用 0.5× 超廣角，避免廣角失真（使用者需求）": [
+"New \"Camera placement check\": after about 8 seconds of pedalling it checks distance and framing, centring, the near/far leg ratio (perspective distortion), whether the camera is square to the bike, and camera height, and reminds phone users not to use the 0.5× ultra-wide, to avoid wide-angle distortion (user request)",
+"「カメラ位置チェック」を追加：約 8 秒のペダリングで、距離と構図、画面中央か、手前と奥の脚の比率（遠近の歪み）、カメラがバイクと垂直か、カメラの高さを自動チェックし、スマホは 0.5× 超広角を使わないよう案内。広角歪みを防ぎます（ユーザー要望）"
 ]
 };
