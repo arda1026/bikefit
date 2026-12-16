@@ -3389,5 +3389,37 @@ window.I18N={
 "可以三個鏡頭同時開：側面＋正面＋後方。開了第二鏡頭後會出現「＋ 第三鏡頭」，第三鏡頭自動取第二鏡頭的另一個方向（第二選正面，第三就是後方），報告會分別列出正面分析與後方分析（使用者需求）": [
 "All three cameras can run at once: side + front + rear. After opening the second camera, a \"+ Third camera\" button appears; the third camera automatically takes the other direction (if the second is front, the third is rear), and the report lists front and rear analysis separately (user request)",
 "3 台のカメラを同時に使用可能に：側面＋正面＋後方。2台目を開くと「＋ 3台目カメラ」が表示され、3台目は自動的に2台目と反対の向き（2台目が正面なら3台目は後方）になります。レポートには正面解析と後方解析を別々に表示（ユーザー要望）"
+],
+"三鏡頭分析方式": [
+"Three-camera analysis mode",
+"3 台カメラの解析方式"
+],
+"三鏡頭同時分析": [
+"Analyse all three cameras at once",
+"3 台同時に解析"
+],
+"正面／後方輪流（每 10 秒）": [
+"Alternate front / rear (every 10 s)",
+"正面／後方を交互に（10 秒ごと）"
+],
+"正面／後方輪流（每 20 秒）": [
+"Alternate front / rear (every 20 s)",
+"正面／後方を交互に（20 秒ごと）"
+],
+"正面／後方輪流（每 30 秒）": [
+"Alternate front / rear (every 30 s)",
+"正面／後方を交互に（30 秒ごと）"
+],
+"</span><b style=\"font-size:16px\">輪流暫停，": [
+"</span><b style=\"font-size:16px\">Paused (alternating), analysing in ",
+"</span><b style=\"font-size:16px\">交互解析で一時停止、あと "
+],
+" 秒後分析</b></div>": [
+" s</b></div>",
+" 秒で解析</b></div>"
+],
+"三鏡頭可選「正面／後方輪流分析」（每 10、20 或 30 秒切換）：側面一直分析，正面與後方輪流跑 AI，電腦負擔約減少三分之一；沒輪到的畫面照常顯示（使用者建議）": [
+"Three cameras can now use \"alternate front / rear\" analysis (switching every 10, 20 or 30 s): the side view is always analysed while front and rear take turns running the AI, cutting the load by about a third; the idle view keeps showing live video (user suggestion)",
+"3 台カメラで「正面／後方を交互に解析」を選択可能に（10・20・30 秒ごとに切替）：側面は常に解析し、正面と後方が交互に AI を実行するため負荷が約 3 分の 1 減ります。待機中の画面も映像は表示されます（ユーザー提案）"
 ]
 };
