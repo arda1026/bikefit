@@ -62,6 +62,11 @@ if(LANG!=='zh')document.title=tr('3D 風阻測試（估算）')+' · Bike fittin
 /* ---------- read the saved fit ---------- */
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const ST=LS('bf.state')||{};
+// aero results are stored per client (id captured once at page load); without an id nothing is read or written
+const CID=typeof ST.clientId==='string'&&ST.clientId?ST.clientId:null;
+const aKey=k=>CID?k+'.'+CID:null;
+const aGet=k=>{const key=aKey(k);return key?LS(key):null};
+const aSet=(k,v)=>{const key=aKey(k);if(!key)return;try{if(v==null)localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
 const AN=ST.analysis&&!ST.analysis.sample?ST.analysis:null;
 const RIDER=ST.rider||{},BIKE=ST.bike||{};
 const DISC=ST.disc||'race';
@@ -318,12 +323,12 @@ function compute(){
  const A0=m[0].A;
  RES={cd,helmet:h,rows:m.map(o=>{const cda=cd*(A0+.3*(o.A-A0))+h.d;return{...o,cda,W:watts(cda)}})};
  RES.cda=RES.rows[0].cda;RES.A=A0;RES.W=RES.rows[0].W;
- try{localStorage.setItem('bf.aero',JSON.stringify({date:new Date().toISOString().slice(0,10),pos:P.pos,helmet:P.helmet,torso:P.torso,A:+A0.toFixed(3),cda:+RES.cda.toFixed(3),v:P.v,W:Math.round(RES.W),yaw:RES.rows.map(r=>({y:r.yaw,A:+r.A.toFixed(3),cda:+r.cda.toFixed(3)})),scan:SCAN?SCAN.kind:null,frontA:SCAN&&SCAN.frontA?+SCAN.frontA.toFixed(3):null}))}catch(e){}
+ aSet('bf.aero',{date:new Date().toISOString().slice(0,10),pos:P.pos,helmet:P.helmet,torso:P.torso,A:+A0.toFixed(3),cda:+RES.cda.toFixed(3),v:P.v,W:Math.round(RES.W),yaw:RES.rows.map(r=>({y:r.yaw,A:+r.A.toFixed(3),cda:+r.cda.toFixed(3)})),scan:SCAN?SCAN.kind:null,frontA:SCAN&&SCAN.frontA?+SCAN.frontA.toFixed(3):null});
  show();
 }
 const f3=v=>v.toFixed(3),f0=v=>Math.round(v);
 const POSN={hoods:'握變把',drops:'握下把',aero:'休息把／TT'},HELN={road:'一般公路帽',aero:'氣動公路帽',tt:'計時帽'};
-let BASE=LS('bf.aeroBase');
+let BASE=aGet('bf.aeroBase');
 function show(){
  const R=RES;document.getElementById('kA').textContent=f3(R.A);document.getElementById('kC').textContent=f3(R.cda);
  document.getElementById('kW').textContent=f0(R.W);document.getElementById('kWl').textContent=tr('速度 ')+P.v+' km/h'+tr(' 的空氣阻力耗功');
@@ -428,8 +433,8 @@ tog('tPress','press',()=>[riderG,scanG].forEach(g=>g.traverse(o=>{if(o.isMesh&&!
 tog('tBike','bike',bikeVis);
 tog('tSpin','spin');
 document.getElementById('vYaw').addEventListener('input',e=>{setYaw(+e.target.value);syncUI()});
-document.getElementById('bBase').addEventListener('click',()=>{if(!RES)return;BASE=snapshot();try{localStorage.setItem('bf.aeroBase',JSON.stringify(BASE))}catch(e){}showCmp()});
-document.getElementById('bClr').addEventListener('click',()=>{BASE=null;try{localStorage.removeItem('bf.aeroBase')}catch(e){}showCmp()});
+document.getElementById('bBase').addEventListener('click',()=>{if(!RES)return;BASE=snapshot();aSet('bf.aeroBase',BASE);showCmp()});
+document.getElementById('bClr').addEventListener('click',()=>{BASE=null;aSet('bf.aeroBase',null);showCmp()});
 
 /* ---------- STL export (binary, mm) ---------- */
 function exportSTL(withBike){

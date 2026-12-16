@@ -4,8 +4,9 @@
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-function fn(name) { // a top-level `function name(` … matching `}`
-  const i = html.indexOf('\nfunction ' + name + '(');
+function fn(name) { // a top-level `function name(` (or `async function name(`) … matching `}`
+  let i = html.indexOf('\nfunction ' + name + '(');
+  if (i < 0) i = html.indexOf('\nasync function ' + name + '(');
   if (i < 0) throw new Error('function not found: ' + name);
   let j = html.indexOf('{', i), d = 0;
   for (; j < html.length; j++) { if (html[j] === '{') d++; else if (html[j] === '}' && --d === 0) break; }
@@ -128,5 +129,96 @@ check('feed: 2 s gap (stall/seek forward) → no cycle spans the gap', t.cycles.
 t = pedal(fr(0, 10000, 0.2));
 check('feed: low landmark visibility → cycles rejected as occluded', t.cycles.length === 0 && t.rej.occl >= 12, t.rej);
 
-console.log(fail ? '\n' + fail + ' failed' : '\nall passed');
-process.exit(fail ? 1 : 0);
+// ---- summarizeFront uses the same scale rule as the live tiles (fScaleLive) ----
+const FSRC = [line('median'), line('isTT'), line('fPct'), line('v2View'), line('camView'), fn('fScaleLive'), fn('summarizeFront')].join('\n');
+const fsc = (disc, bike) => {
+  const arr = v => Array(30).fill(v);
+  const F = { t0: 0, n: 30, pel: arr(1), shT: arr(1), head: arr(0), headUp: arr(0), kL: arr(10), kR: arr(12), shW: arr(200), elW: arr(100), wrW: arr(200), hipW: arr(150), area: arr(5e4) };
+  return vm.runInNewContext(FSRC + '\nconst s=summarizeFront(C);({sc:s.sc,src:s.scSrc,live:fScaleLive({elW:100,wrW:200})})',
+    { performance, tr: x => x, S: { disc, bike, equip: {} }, C: { n: 2, stream: {}, lmk: {}, F } });
+};
+let q = fsc('tt', { L: 400 });
+check('summarizeFront TT without PW → no handlebar fallback, no scale', Number.isNaN(q.sc) && q.src === '' && Number.isNaN(q.live), q);
+q = fsc('tri', { L: 400, PW: 250 });
+check('summarizeFront TT with PW → elbow-pad scale, same as live', q.sc === 2.5 && q.live === 2.5 && /PW/.test(q.src), q);
+q = fsc('race', { L: 400, PW: 250 });
+check('summarizeFront road → handlebar scale, same as live', q.sc === 2 && q.live === 2 && /L /.test(q.src), q);
+
+// ---- extra cameras: no device shared between views, state cleared on switch / close / failure ----
+const CSRC = [line('BUILTIN'), line('devId'), line('v2View'), line('camView'), line('viewLbl'),
+  fn('mkF'), fn('camOpen'), fn('camOthers'), fn('camClear'), fn('camDrop'), fn('openCam'), fn('closeCam')].join('\n');
+function camEnv(devs, opt = {}) { // devs: device ids present; opt.side: device of the side camera; opt.failOn: id whose getUserMedia rejects
+  const mkStream = id => ({ id, live: true, getTracks() { return [{ stop: () => { this.live = false; } }]; }, getVideoTracks() { return [{ getSettings: () => ({ deviceId: id }) }]; } });
+  const els = {}, el = k => els[k] || (els[k] = { value: '', innerHTML: '', hidden: true, cls: new Set(), classList: { add(c) { els[k].cls.add(c); }, remove(c) { els[k].cls.delete(c); } } });
+  const mkC = n => ({ n, gen: 0, stream: null, vid: { srcObject: null, play: async () => {} }, cv: { width: 10, height: 10 }, cleared: 0, cx: { clearRect() { C_[n].cleared++; } },
+    lmk: {}, F: null, roll: { kL: [], kR: [], pel: [] }, lastT: -1, lastTs: 0, lastUi: 0, tiles: { innerHTML: '' } });
+  const C_ = { 2: mkC(2), 3: mkC(3) }, msgs = [], asked = [];
+  const ctx = { performance, tr: x => x, esc: x => x, S: { equip: {} }, CAMS: C_, stream: opt.side ? mkStream(opt.side) : null, $: el, msgs, asked, mkStream,
+    setSt: m => msgs.push(m), camLbl() {}, layoutCams() {}, lbShow() {}, getLmkC: async () => {},
+    navigator: { mediaDevices: {
+      enumerateDevices: async () => devs.map(d => ({ kind: 'videoinput', deviceId: d, label: d })),
+      getUserMedia: async c => { const id = c.video.deviceId ? c.video.deviceId.exact : (opt.def || devs[0]); asked.push(id); if (id === opt.failOn) throw Object.assign(new Error('boom'), { name: 'NotReadableError' }); return mkStream(id); } } } };
+  vm.createContext(ctx); vm.runInContext(CSRC, ctx);
+  return { ctx, C: C_, els, msgs, asked, open: (n, manual) => vm.runInContext('openCam(' + n + ',' + !!manual + ')', ctx), close: n => vm.runInContext('closeCam(' + n + ')', ctx) };
+}
+const dirty = C => { C.F.n = 99; C.F.pel.push(1); C.roll.kL.push(1); C.tiles.innerHTML = 'stale'; C.cleared = 0; };
+const clean = C => C.F.n === 0 && !C.F.pel.length && !C.roll.kL.length && C.tiles.innerHTML === '' && C.cleared > 0;
+
+(async () => {
+  let e = camEnv(['a', 'b', 'c'], { side: 'a' });
+  await e.open(2); await e.open(3);
+  check('openCam: each view gets its own device', e.C[2].stream.id === 'b' && e.C[3].stream.id === 'c', [e.C[2].stream.id, e.C[3].stream.id]);
+
+  e = camEnv(['a'], { side: 'a' });
+  await e.open(2);
+  check('openCam: no spare camera → refused, side camera not reused', !e.C[2].stream && !e.asked.length && e.msgs.length === 1, { asked: e.asked, msgs: e.msgs });
+
+  e = camEnv(['a', 'b'], { side: 'a' });
+  await e.open(2); await e.open(3);
+  check('openCam: third view with only two cameras → refused', e.C[2].stream.id === 'b' && !e.C[3].stream && e.asked.join() === 'b', e.asked);
+
+  e = camEnv(['a', 'b', 'c'], { side: 'a' });
+  await e.open(2); await e.open(3); dirty(e.C[2]); dirty(e.C[3]);
+  const s2 = e.C[2].stream, s3 = e.C[3].stream;
+  e.els['#cam2Sel'].value = 'c'; await e.open(2, true);
+  check('openCam: manual pick of a device used by another view → rejected, both views untouched',
+    e.C[2].stream === s2 && s2.live && e.C[3].stream === s3 && s3.live && e.els['#cam2Sel'].value === 'b' && e.C[2].F.n === 99 && e.C[3].F.n === 99 && e.asked.join() === 'b,c', { asked: e.asked, sel: e.els['#cam2Sel'].value });
+  e.els['#cam3Sel'].value = 'a'; await e.open(3, true);
+  check('openCam: manual pick of the side camera → rejected', e.C[3].stream === s3 && s3.live && e.els['#cam3Sel'].value === 'c', e.els['#cam3Sel'].value);
+
+  e = camEnv(['a', 'b', 'c', 'd'], { side: 'a' });
+  await e.open(2); await e.open(3); dirty(e.C[2]); dirty(e.C[3]);
+  const o2 = e.C[2].stream;
+  e.els['#cam2Sel'].value = 'd'; await e.open(2, true);
+  check('openCam: switching device clears that view (F, roll, tiles, canvas) and stops the old stream', e.C[2].stream.id === 'd' && !o2.live && clean(e.C[2]), e.C[2].F);
+  check('openCam: switching one view leaves the other alone', e.C[3].stream.id === 'c' && e.C[3].stream.live && e.C[3].F.n === 99 && e.C[3].tiles.innerHTML === 'stale', e.C[3].F.n);
+
+  e = camEnv(['a', 'b', 'c', 'd'], { side: 'a', failOn: 'd' });
+  await e.open(2); await e.open(3); dirty(e.C[2]); dirty(e.C[3]);
+  const p2 = e.C[2].stream;
+  e.els['#cam2Sel'].value = 'd'; await e.open(2, true);
+  check('openCam: failed replacement → view closed, not left pointing at a stopped stream', e.C[2].stream === null && !p2.live && e.C[2].vid.srcObject === null && e.els['#stage2'].hidden && clean(e.C[2]), { stream: e.C[2].stream });
+  check('openCam: failed replacement leaves the other view running', e.C[3].stream.id === 'c' && e.C[3].stream.live && e.C[3].F.n === 99, e.C[3].F.n);
+
+  e = camEnv(['a', 'b', 'c'], { side: 'a' });
+  await e.open(2); await e.open(3); dirty(e.C[2]); dirty(e.C[3]);
+  const c3 = e.C[3].stream;
+  e.close(3);
+  check('closeCam: clears the closed view, keeps the other', e.C[3].stream === null && !c3.live && clean(e.C[3]) && e.C[2].stream.live && e.C[2].F.n === 99, e.C[2].F.n);
+  e.ctx.stream = e.ctx.mkStream('c'); // side camera now uses the device the third view had; its menu still says 'c'
+  await e.open(3);
+  check('openCam: reopening with a remembered device that is now in use → takes the spare one, clean state',
+    e.C[3].stream && e.C[3].stream.id === 'a' && e.asked.join() === 'b,c,a' && e.C[3].F.n === 0 && !e.C[3].roll.kL.length, e.asked);
+
+  e = camEnv(['a', 'b', 'c'], { side: 'a' });
+  await e.open(2);
+  const openingThird = e.open(3); e.close(2); await openingThird;
+  check('closing second camera cancels pending third camera', !e.C[3].stream && e.asked.join() === 'b', e.asked);
+
+  e = camEnv(['a', 'b'], { side: 'a' });
+  const pending = e.open(2); e.close(2); await pending;
+  check('openCam: closed while still opening → stays closed, no stream acquired', e.C[2].stream === null && !e.asked.length, e.asked);
+
+  console.log(fail ? '\n' + fail + ' failed' : '\nall passed');
+  process.exit(fail ? 1 : 0);
+})().catch(err => { console.error(err); process.exit(1); });

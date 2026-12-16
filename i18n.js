@@ -1812,9 +1812,9 @@ window.I18N={
 "Second camera failed to open: ",
 "第2カメラを開けませんでした："
 ],
-"這台攝影機正被使用，請在右上角選另一台。": [
-"This camera is in use; choose another one at the top right.",
-"このカメラは使用中です。右上で別のカメラを選んでください。"
+"無法讀取攝影機，請確認其他程式已釋放鏡頭後重試。": [
+"Cannot read the camera. Close other apps using it and try again.",
+"カメラを読み取れません。使用中のアプリを閉じてから再試行してください。"
 ],
 "骨盆 ": [
 "Pelvis ",
@@ -3353,6 +3353,14 @@ window.I18N={
 "第三鏡頭開啟失敗：": [
 "Third camera failed to open: ",
 "3台目カメラを開けません："
+],
+"這台攝影機已用於另一個畫面，請選另一台。": [
+"This camera is already used by another view; choose a different one.",
+"このカメラは別の画面で使用中です。別のカメラを選んでください。"
+],
+"沒有其他可用的攝影機，請再接上一台。": [
+"No spare camera available; connect another one.",
+"空いているカメラがありません。もう1台接続してください。"
 ],
 "<h3>後方分析</h3>": [
 "<h3>Rear-view analysis</h3>",

@@ -413,7 +413,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.28"></script>
+<script src="i18n.js?v=1.28.1"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -622,6 +622,7 @@ const BUILTIN=/integrated|built-?in|internal|facetime|front|user facing|前置|�
 async function pickCam(){
  try{let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
   if(!ds.some(d=>d.label)){const t=await navigator.mediaDevices.getUserMedia({video:true});t.getTracks().forEach(x=>x.stop());ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}
+  const used=camOthers(1).map(devId).filter(Boolean);ds=ds.filter(d=>!used.includes(d.deviceId));
   const back=ds.find(d=>/^(back camera|後置相機|後鏡頭)$/i.test(d.label.trim()));if(back)return back.deviceId;
   const ext=ds.filter(d=>!BUILTIN.test(d.label));const c=ext.length?ext[ext.length-1]:ds[ds.length-1];return c?c.deviceId:'';
  }catch(e){return ''}
@@ -636,9 +637,11 @@ async function startCam(){
  try{
   if(stream)stream.getTracks().forEach(t=>t.stop());
   let id=camManual?$('#camSel').value:(S.camManual&&S.camId)||'';
+  if(id&&camOthers(1).map(devId).includes(id)){$('#camSel').value='';camManual=false;S.camManual=false;S.camId='';id=''}
   if(!id)id=await pickCam();
   const gum=i=>navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:i?{exact:i}:undefined,facingMode:i?undefined:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
   try{stream=await gum(id)}catch(e){if(e.name==='OverconstrainedError'||e.name==='NotFoundError'){S.camId='';S.camManual=false;id=await pickCam();stream=await gum(id)}else throw e}
+  if(devId(stream)&&camOthers(1).map(devId).includes(devId(stream))){stopCam();setSt(tr('這台攝影機已用於另一個畫面，請選另一台。'));return}
   if(vid.src){URL.revokeObjectURL(vid.src);vid.removeAttribute('src')}
   vid.srcObject=stream;srcKind='cam';await vid.play();$('#bCam').textContent=tr('關閉攝影機');
   hideMsg();camLbl('side',stream);$('#bRec').disabled=false;$('#bFull').disabled=true;hl('#bRec');setSt(tr('攝影機已開啟：開始穩定踩踏後，按下方紅色「開始記錄」，踩約 30 秒再按「停止記錄」。'));$('#bPlay').disabled=false;$('#seek').disabled=true;
@@ -653,7 +656,7 @@ function stopCam(){if(wakeL){wakeL.release().catch(()=>{});wakeL=null}if(rec)sto
  cx.clearRect(0,0,cv.width,cv.height);showMsg(tr('攝影機已關閉'),tr('按「開啟攝影機」重新開始，或上傳側拍影片。'));setSt(tr('攝影機已關閉。'))}
 $('#bCam').addEventListener('click',()=>{if(srcKind==='cam'&&stream)stopCam();else startCam()});
 let camManual=false;
-$('#camSel').addEventListener('change',e=>{camManual=true;S.camId=e.target.value;S.camManual=!!e.target.value;save();if(srcKind==='cam')startCam()});
+$('#camSel').addEventListener('change',e=>{if(e.target.value&&camOthers(1).map(devId).includes(e.target.value)){e.target.value=stream?devId(stream):'';setSt(tr('這台攝影機已用於另一個畫面，請選另一台。'));return}camManual=true;S.camId=e.target.value;S.camManual=!!e.target.value;save();if(srcKind==='cam')startCam()});
 $('#fVid').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;stopRec(false);
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('#bCam').textContent=tr('開啟攝影機')}
@@ -936,7 +939,7 @@ const REFS=[
 ];
 const refsHtml=()=>'<ul class="note" style="padding-left:18px">'+REFS.map(r=>'<li><b>'+esc(r[0])+tr('</b>：')+esc(r[1])+' <a href="'+r[2]+tr('" target="_blank" rel="noopener">來源</a></li>')).join('')+'</ul>';
 /* ---------- report ---------- */
-function aeroHtml(){let x;try{x=JSON.parse(localStorage.getItem('bf.aero'))}catch(e){}if(!x||!Number.isFinite(x.cda))return '';const PN={hoods:'握變把',drops:'握下把',aero:'休息把／TT'},HN={road:'一般公路帽',aero:'氣動公路帽',tt:'計時帽'};let h=tr('<h3>3D 風阻估算</h3><p>')+'CdA <b>'+x.cda.toFixed(3)+'</b> m²・'+tr('正面面積 ')+(+x.A).toFixed(3)+' m²・'+esc(tr(PN[x.pos]||String(x.pos||'')))+'・'+esc(tr(HN[x.helmet]||String(x.helmet||'')))+(x.scan?'・'+tr('掃描模型')+(Number.isFinite(x.frontA)?tr('（實測正面面積 ')+(+x.frontA).toFixed(3)+tr(' m²）'):''):'')+(Number.isFinite(x.W)?'・'+x.v+tr(' km/h 約 ')+x.W+' W':'')+tr('（估算日期 ')+esc(x.date||'')+tr('）</p>');if(Array.isArray(x.yaw)&&x.yaw.length)h+=tr('<table class="stack"><thead><tr><th>偏航角</th><th class="num">正面面積</th><th class="num">CdA</th></tr></thead><tbody>')+x.yaw.map(r=>'<tr><td>'+(+r.y)+'°</td><td class="num">'+(+r.A).toFixed(3)+' m²</td><td class="num">'+(+r.cda).toFixed(3)+'</td></tr>').join('')+'</tbody></table>';return h+tr('<p class="note">由「6 風阻測試」頁的 3D 模型估算，不是風洞或實測數據，適合同一人前後比較。</p>')}
+function aeroHtml(){let x;try{x=S.clientId?JSON.parse(localStorage.getItem('bf.aero.'+S.clientId)):null}catch(e){}if(!x||!Number.isFinite(x.cda))return '';const PN={hoods:'握變把',drops:'握下把',aero:'休息把／TT'},HN={road:'一般公路帽',aero:'氣動公路帽',tt:'計時帽'};let h=tr('<h3>3D 風阻估算</h3><p>')+'CdA <b>'+x.cda.toFixed(3)+'</b> m²・'+tr('正面面積 ')+(+x.A).toFixed(3)+' m²・'+esc(tr(PN[x.pos]||String(x.pos||'')))+'・'+esc(tr(HN[x.helmet]||String(x.helmet||'')))+(x.scan?'・'+tr('掃描模型')+(Number.isFinite(x.frontA)?tr('（實測正面面積 ')+(+x.frontA).toFixed(3)+tr(' m²）'):''):'')+(Number.isFinite(x.W)?'・'+x.v+tr(' km/h 約 ')+x.W+' W':'')+tr('（估算日期 ')+esc(x.date||'')+tr('）</p>');if(Array.isArray(x.yaw)&&x.yaw.length)h+=tr('<table class="stack"><thead><tr><th>偏航角</th><th class="num">正面面積</th><th class="num">CdA</th></tr></thead><tbody>')+x.yaw.map(r=>'<tr><td>'+(+r.y)+'°</td><td class="num">'+(+r.A).toFixed(3)+' m²</td><td class="num">'+(+r.cda).toFixed(3)+'</td></tr>').join('')+'</tbody></table>';return h+tr('<p class="note">由「6 風阻測試」頁的 3D 模型估算，不是風洞或實測數據，適合同一人前後比較。</p>')}
 function renderReport(){
  const a=S.analysis,R=RANGES[S.disc],{out,dlt}=recommend(),rd=S.rider,B=S.bike;
  let h='<h2>Bike fit report</h2><div class="note">'+esc(DISC[S.disc])+tr(' · 動態姿勢分析')+(a&&a.sample?tr(' · 目前顯示範例數據'):'')+'</div>';
@@ -1026,7 +1029,7 @@ function refreshAll(){$('#disc').value=S.disc;$('#crankEcho').textContent=S.bike
 function loadClient(e){S.clientId=e.id;S.rider=e.rider||{};S.bike=e.bike||{};S.flex=e.flex||'mid';S.notes=e.notes||'';S.disc=e.disc||S.disc;S.analysis=null;snaps={};save();refreshAll()}
 $('#clients').addEventListener('click',e=>{const o=e.target.dataset.open,d=e.target.dataset.delc;
  if(o){save();const x=getCl().find(c=>c.id===o);if(x)loadClient(x)}
- if(d){if(e.target.dataset.armed){putCl(getCl().filter(c=>c.id!==d));putRecs(getRecs().filter(r=>r.clientId!==d));renderHist()}else{e.target.dataset.armed=1;e.target.textContent=tr('確定刪除？');e.target.classList.add('pri')}}});
+ if(d){if(e.target.dataset.armed){putCl(getCl().filter(c=>c.id!==d));putRecs(getRecs().filter(r=>r.clientId!==d));for(const k of['bf.aero.','bf.aeroBase.'])try{localStorage.removeItem(k+d)}catch(e){}renderHist()}else{e.target.dataset.armed=1;e.target.textContent=tr('確定刪除？');e.target.classList.add('pri')}}});
 $('#bAddClient').addEventListener('click',()=>{const n=$('#newClient').value.trim();if(!n){$('#newClient').focus();return}save();loadClient({id:'c'+Date.now(),rider:{name:n,date:today()},bike:{U:S.bike.U||170},flex:'mid',notes:'',disc:S.disc});$('#newClient').value=''});
 /* ---------- studio ---------- */
 $('#eqSide').value=S.equip.side||'';$('#eqFront').value=S.equip.front||'';$('#eqCam3').value=S.equip.cam3||'';
@@ -1072,17 +1075,39 @@ function lvDraw(){
 /* ---------- camera placement check (wide-angle / perspective) ---------- */
 var cc=null;
 const CC_MS=8000;
-function ccStart(){if(vid.paused&&srcKind==='file')vid.play().catch(()=>{});cc={t0:performance.now(),n:0,box:[],ratio:[],bx:[],by:[],hipY:[]};$('#ccBar').style.display='block';$('#ccList').innerHTML='';$('#ccHead').textContent=tr('檢查中…請騎士正常踩踏約 8 秒');$('#bCamChk').disabled=true;const me=cc;setTimeout(()=>{if(cc===me)ccFinish()},CC_MS+4000)}
+function ccStart(){
+ if(cc&&cc.tm)clearInterval(cc.tm); // a restart cancels the previous run's watchdog
+ if(vid.paused&&srcKind==='file')vid.play().catch(()=>{});
+ // kind/obj/url identify the media being sampled; W/H are its frame size (set by the first frame)
+ const me=cc={t0:performance.now(),n:0,box:[],ratio:[],bx:[],by:[],hipY:[],W:0,H:0,kind:srcKind,obj:vid.srcObject,url:vid.src||'',live:!vid.ended,tm:0};
+ // source switched (other camera, new file, camera closed): never mix samples from two media —
+ // drop what was collected and start over on the new source, or end the check if there is none
+ me.changed=()=>{if(srcKind===me.kind&&vid.srcObject===me.obj&&(vid.src||'')===me.url)return false;if(srcKind)ccStart();else{me.n=0;ccFinish()}return true};
+ $('#ccBar').style.display='block';$('#ccList').innerHTML='';$('#ccHead').textContent=tr('檢查中…請騎士正常踩踏約 8 秒');$('#bCamChk').disabled=true;
+ // watchdog: ccFeed only runs on frames with a detected rider, so the time limit and end-of-video are
+ // checked here too. It stops itself as soon as this run is no longer the current one (完成 / restart).
+ me.tm=setInterval(()=>{
+  if(cc!==me){clearInterval(me.tm);return}
+  if(me.changed())return;
+  if(!vid.ended)me.live=true;else if(me.live&&me.kind==='file'){ccFinish();return} // file played to its end
+  if(performance.now()-me.t0>=CC_MS)ccFinish();
+ },250);
+}
 function ccFeed(lm,m,now){
+ if(cc.changed())return;
+ const W=cv.width,H=cv.height;
+ if(cc.W&&(cc.W!==W||cc.H!==H)){ccStart();return} // frame size changed mid-check: different picture, start over
+ cc.W=W;cc.H=H;
  const vis=lm.filter(l=>(l.visibility??1)>.5);if(vis.length<10)return;
  const xs=vis.map(l=>l.x),ys=vis.map(l=>l.y);cc.box.push([Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]);
- const len=(a,b)=>Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y),ok=i=>(lm[i].visibility??1)>.5;
+ // landmarks are normalised separately in x and y, so scale to pixels before measuring lengths
+ const len=(a,b)=>Math.hypot((lm[a].x-lm[b].x)*W,(lm[a].y-lm[b].y)*H),ok=i=>(lm[i].visibility??1)>.5;
  if([23,25,27,24,26,28].every(ok)){const L=len(23,25)+len(25,27),R=len(24,26)+len(26,28),n=m.side==='L'?L:R,f=m.side==='L'?R:L;if(f>0)cc.ratio.push(n/f)}
- cc.bx.push(m.pts.ball.x/cv.width);cc.by.push(m.pts.ball.y/cv.height);cc.hipY.push(m.pts.hip.y/cv.height);cc.n++;
+ cc.bx.push(m.pts.ball.x/W);cc.by.push(m.pts.ball.y/H);cc.hipY.push(m.pts.hip.y/H);cc.n++;
  if(now-cc.t0>CC_MS)ccFinish();
 }
 function ccFinish(){
- const c=cc;cc=null;$('#bCamChk').disabled=false;
+ const c=cc;cc=null;if(c&&c.tm)clearInterval(c.tm);$('#bCamChk').disabled=!vid.readyState;
  if(!c||c.n<30){$('#ccHead').textContent=tr('有效畫面不足，請確認騎士全身入鏡並持續踩踏後再檢查一次。');return}
  const q=(a,p)=>fPct(a,p),items=[];
  const minX=q(c.box.map(b=>b[0]),.05),maxX=q(c.box.map(b=>b[1]),.95),minY=q(c.box.map(b=>b[2]),.05),maxY=q(c.box.map(b=>b[3]),.95),h=maxY-minY;
@@ -1102,7 +1127,7 @@ function ccFinish(){
   else items.push({ok:1,t:tr('透視變形小'),w:tr('遠近兩腳長度差 ')+Math.round(Math.abs(r-1)*100)+tr('%。')});
  } else items.push({t:tr('無法判斷透視變形'),w:tr('另一側的腿被擋住，AI 看不到。'),a:tr('不影響量測；只要確認攝影機距離 3 公尺以上即可。')});
  // 4 perpendicularity from the pedal-circle aspect ratio
- const xr=q(c.bx,.95)-q(c.bx,.05),yr=(q(c.by,.95)-q(c.by,.05))*cv.height/cv.width,asp=yr>0?xr/yr:NaN;
+ const xr=q(c.bx,.95)-q(c.bx,.05),yr=(q(c.by,.95)-q(c.by,.05))*c.H/c.W,asp=yr>0?xr/yr:NaN;
  if(Number.isFinite(asp)&&yr>.02){
   if(asp<.85)items.push({b:asp<.75,t:tr('鏡頭可能沒有正對車身側面'),w:tr('腳的踩踏軌跡左右被壓扁（寬高比 ')+r2(asp)+tr('）。'),a:tr('鏡頭朝車頭或車尾偏了，請轉到和車身垂直，角度會被低估或高估。')});
   else if(asp>1.18)items.push({b:asp>1.3,t:tr('鏡頭可能往上或往下傾斜'),w:tr('腳的踩踏軌跡上下被壓扁（寬高比 ')+r2(asp)+tr('）。'),a:tr('把鏡頭放在 BB 到坐墊之間的高度並保持水平，不要俯拍或仰拍。')});
@@ -1216,31 +1241,53 @@ $('#bVrec').addEventListener('click',()=>{
 });
 /* ---------- extra cameras: #2 (front or rear) and #3 (the other view) ---------- */
 var CAMS={};
-function mkCam(n){const cv=$('#cv'+n);return CAMS[n]={n,stream:null,vid:$('#vid'+n),cv,cx:cv.getContext('2d'),lmk:null,lmkL:null,F:null,roll:{kL:[],kR:[],pel:[]},lastT:-1,lastTs:0,lastUi:0,tiles:$('#fr'+n+'Tiles')}}
+function mkCam(n){const cv=$('#cv'+n);return CAMS[n]={n,stream:null,vid:$('#vid'+n),cv,cx:cv.getContext('2d'),lmk:null,lmkL:null,gen:0,F:null,roll:{kL:[],kR:[],pel:[]},lastT:-1,lastTs:0,lastUi:0,tiles:$('#fr'+n+'Tiles')}}
 const v2View=()=>S.equip&&S.equip.v2==='rear'?'rear':'front';
 const camView=C=>C.n===2?v2View():(v2View()==='rear'?'front':'rear');
 const viewLbl=v=>v==='rear'?tr('後方'):tr('正面');
 function camOpen(){return [CAMS[2],CAMS[3]].filter(C=>C&&C.stream).length}
 function layoutCams(){const k=camOpen(),st=$('#stages');st.classList.toggle('split',k===1);st.classList.toggle('split3',k===2);document.querySelector('.an').classList.toggle('split',k>0);
  $('#rotSel').hidden=k<2;$('#b2Cam').disabled=!!CAMS[2].stream;$('#b3Cam').hidden=!CAMS[2].stream;$('#b3Cam').disabled=!!CAMS[3].stream;$('#b3Cam').textContent=tr('＋ 第三鏡頭（')+viewLbl(camView(CAMS[3]))+tr('分析）')}
-async function openCam(n){
- const C=CAMS[n],others=[stream,CAMS[2].stream,CAMS[3].stream].filter((x,i)=>x&&!(i===n-1));
+const devId=s=>{try{return s.getVideoTracks()[0].getSettings().deviceId||''}catch(e){return ''}};
+// streams of every camera slot except n (1 = side camera, 2 / 3 = extra cameras)
+function camOthers(n){return [[1,stream],[2,CAMS[2].stream],[3,CAMS[3].stream]].filter(x=>x[0]!==n&&x[1]).map(x=>x[1])}
+// forget everything measured or drawn from the device this slot was showing
+function camClear(C){C.F=mkF();C.roll={kL:[],kR:[],pel:[]};C.lastT=-1;C.lastTs=0;C.lastUi=0;C.tiles.innerHTML='';C.cx.clearRect(0,0,C.cv.width,C.cv.height)}
+function camDrop(n){const C=CAMS[n];if(C.stream){C.stream.getTracks().forEach(t=>t.stop());C.stream=null}C.vid.srcObject=null;$('#stage'+n).hidden=true;$('#stage'+n).classList.remove('ana');camClear(C)}
+// manual = the user picked a device in this slot's menu; otherwise the slot picks a spare camera itself
+async function openCam(n,manual){
+ const C=CAMS[n],sel=$('#cam'+n+'Sel'),fail=m=>setSt((n===2?tr('第二鏡頭開啟失敗：'):tr('第三鏡頭開啟失敗：'))+m),dup=tr('這台攝影機已用於另一個畫面，請選另一台。');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setSt(tr('此環境不允許使用攝影機。'));return}
- try{if(C.stream)C.stream.getTracks().forEach(t=>t.stop());let id=$('#cam'+n+'Sel').value;
-  if(!id){const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),used=others.map(x=>x.getVideoTracks()[0].getSettings().deviceId),o=ds.filter(d=>!used.includes(d.deviceId));if(o.length)id=(o.find(d=>!BUILTIN.test(d.label))||o[0]).deviceId}
-  C.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720}}});
-  C.vid.srcObject=C.stream;await C.vid.play();camLbl(n===2?'front':'cam3',C.stream);$('#stage'+n).hidden=false;layoutCams();
-  getLmkC(C).then(()=>{if(C.stream)$('#stage'+n).classList.add('ana')}).catch(e=>setSt(viewLbl(camView(C))+tr('分析模型載入失敗：')+(e.message||e)));
-  const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),cur=C.stream.getVideoTracks()[0].getSettings().deviceId;
-  $('#cam'+n+'Sel').innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||tr('攝影機 ')+(i+1))+'</option>').join('');if(cur)$('#cam'+n+'Sel').value=cur;
+ const g=++C.gen,vin=async()=>(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');let ns=null;
+ try{
+  let id=sel.value,ds=await vin();if(C.gen!==g)return;
+  const oth=camOthers(n),used=oth.map(devId).filter(Boolean);
+  if(manual&&id&&used.includes(id)){sel.value=C.stream?devId(C.stream):'';fail(dup);return}
+  if(!manual&&(!id||used.includes(id)||!ds.some(d=>d.deviceId===id))){
+   const o=ds.filter(d=>d.deviceId&&!used.includes(d.deviceId));
+   if(o.length)id=(o.find(d=>!BUILTIN.test(d.label))||o[0]).deviceId;
+   else if(oth.length){fail(tr('沒有其他可用的攝影機，請再接上一台。'));return}
+   else id='';
+  }
+  if(C.stream){C.stream.getTracks().forEach(t=>t.stop());C.stream=null}C.vid.srcObject=null;$('#stage'+n).classList.remove('ana');camClear(C);
+  ns=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720}}});
+  if(C.gen!==g){ns.getTracks().forEach(t=>t.stop());return}
+  const cur=devId(ns);if(cur&&camOthers(n).map(devId).includes(cur))throw new Error(dup);
+  C.stream=ns;ns=null;C.vid.srcObject=C.stream;await C.vid.play();if(C.gen!==g)return;
+  camLbl(n===2?'front':'cam3',C.stream);$('#stage'+n).hidden=false;layoutCams();
+  getLmkC(C).then(()=>{if(C.gen===g&&C.stream)$('#stage'+n).classList.add('ana')}).catch(e=>setSt(viewLbl(camView(C))+tr('分析模型載入失敗：')+(e.message||e)));
+  ds=await vin();if(C.gen!==g)return;
+  sel.innerHTML=ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||tr('攝影機 ')+(i+1))+'</option>').join('');if(cur)sel.value=cur;
   if(ds.length<n)setSt(n===2?tr('只偵測到一台攝影機。接上第二台後，在第二畫面右上角選擇它。'):tr('只偵測到兩台攝影機。接上第三台後，在第三畫面右上角選擇它。'));
- }catch(e){setSt((n===2?tr('第二鏡頭開啟失敗：'):tr('第三鏡頭開啟失敗：'))+(e.name==='NotReadableError'?tr('這台攝影機正被使用，請在右上角選另一台。'):(e.message||e.name)))}
+ }catch(e){if(ns)ns.getTracks().forEach(t=>t.stop());if(C.gen!==g)return;camDrop(n);lbShow();layoutCams();
+  fail(e.name==='NotReadableError'?tr('無法讀取攝影機，請確認其他程式已釋放鏡頭後重試。'):(e.message||e.name))}
 }
-function closeCam(n){const C=CAMS[n];if(n===2&&CAMS[3].stream)closeCam(3);if(C.stream){C.stream.getTracks().forEach(t=>t.stop());C.stream=null}C.vid.srcObject=null;$('#stage'+n).hidden=true;$('#stage'+n).classList.remove('ana');C.tiles.innerHTML='';C.roll={kL:[],kR:[],pel:[]};lbShow();layoutCams()}
+function closeCam(n){if(n===2)closeCam(3);CAMS[n].gen++;camDrop(n);lbShow();layoutCams()}
 /* ---------- front / rear view analysis ---------- */
-function resetFront(){if(!CAMS)return;[2,3].forEach(n=>{if(CAMS[n])CAMS[n].F={t0:performance.now(),n:0,pel:[],shT:[],head:[],headUp:[],kL:[],kR:[],shW:[],elW:[],wrW:[],hipW:[],area:[]}})}
+function mkF(){return {t0:performance.now(),n:0,pel:[],shT:[],head:[],headUp:[],kL:[],kR:[],shW:[],elW:[],wrW:[],hipW:[],area:[]}}
+function resetFront(){if(!CAMS)return;[2,3].forEach(n=>{if(CAMS[n])CAMS[n].F=mkF()})}
 mkCam(2);mkCam(3);resetFront();
-[2,3].forEach(n=>{$('#b'+n+'Cam').addEventListener('click',()=>openCam(n));$('#b'+n+'Close').addEventListener('click',()=>closeCam(n));$('#cam'+n+'Sel').addEventListener('change',()=>openCam(n))});
+[2,3].forEach(n=>{$('#b'+n+'Cam').addEventListener('click',()=>openCam(n));$('#b'+n+'Close').addEventListener('click',()=>closeCam(n));$('#cam'+n+'Sel').addEventListener('change',()=>openCam(n,true))});
 $('#cam2View').value=v2View();$('#cam2View').addEventListener('change',e=>{S.equip=S.equip||{man:{}};S.equip.v2=e.target.value;save();resetFront();[2,3].forEach(n=>{CAMS[n].roll={kL:[],kR:[],pel:[]};CAMS[n].tiles.innerHTML=''});$('#v3Lbl').textContent=viewLbl(camView(CAMS[3]));layoutCams();lbShow()});
 $('#v3Lbl').textContent=viewLbl(camView(CAMS[3]));
 $('#rotSel').value=String(S.rot||0);$('#rotSel').addEventListener('change',e=>{S.rot=+e.target.value;save()});
@@ -1301,7 +1348,7 @@ function fScaleLive(f){const B=S.bike;if(isTT()&&+B.PW&&f.elW>0)return +B.PW/f.e
 function summarizeFront(C){
  const F=C&&C.F;if(!C||!C.stream||!C.lmk||!F||F.n<20)return null;
  const B=S.bike,elW=median(F.elW),wrW=median(F.wrW);let sc=NaN,scSrc='';
- if(isTT()&&+B.PW&&elW>0){sc=+B.PW/elW;scSrc=tr('墊肘寬度 PW ')+B.PW+' mm'}else if(+B.L&&wrW>0){sc=+B.L/wrW;scSrc=tr('把手寬度 L ')+B.L+tr(' mm（以握點寬度換算）')}
+ if(isTT()&&+B.PW&&elW>0){sc=+B.PW/elW;scSrc=tr('墊肘寬度 PW ')+B.PW+' mm'}else if(!isTT()&&+B.L&&wrW>0){sc=+B.L/wrW;scSrc=tr('把手寬度 L ')+B.L+tr(' mm（以握點寬度換算）')}
  const leg=k=>({mean:median(F[k]),range:fPct(F[k],.95)-fPct(F[k],.05)}),mm=v=>Number.isFinite(sc)?v*sc:NaN;
  const kL=leg('kL'),kR=leg('kR');
  return {view:camView(C),n:F.n,sc,scSrc,pel:median(F.pel),pelRange:fPct(F.pel,.95)-fPct(F.pel,.05),shT:median(F.shT),head:median(F.head),headUp:median(F.headUp),
