@@ -211,7 +211,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
    </div>
    <div class="stage" id="stage2" hidden>
     <canvas id="cv2" width="1280" height="720"></canvas><video id="vid2" playsinline muted autoplay></video>
-    <div class="s2bar"><select id="cam2Sel" aria-label="第二鏡頭"></select><button id="b2Close">關閉</button></div>
+    <div class="s2bar"><select id="cam2View" aria-label="第二鏡頭方向"><option value="front">正面</option><option value="rear">後方</option></select><select id="cam2Sel" aria-label="第二鏡頭"></select><button id="b2Close">關閉</button></div>
    </div>
    </div>
    <div class="bar">
@@ -222,7 +222,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="影片位置">
     <button id="bEdit" disabled>手動校正</button>
     <button id="bLevel" disabled>水平檢查</button>
-    <button id="b2Cam">＋ 第二鏡頭（正面分析）</button>
+    <button id="b2Cam">＋ 第二鏡頭（正面／後方分析）</button>
     <button id="bVrec">● 錄下分析畫面</button>
    </div>
    <div id="lvBar" class="editbar" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:var(--soft)">
@@ -351,6 +351,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.24 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>第二鏡頭可選「正面」或「後方」：後方視角最適合看骨盆左右擺動、骨盆高低差與左右膝蓋軌跡，左右以畫面位置判斷；報告會標示為後方分析（使用者需求）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.23 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>風阻測試頁加上 3D 建模示範影片（1 分 48 秒，中英雙字幕）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.22 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>風阻測試頁新增「3D 掃描」：用兩台攝影機或照片自動去背，重建騎士 3D 外形，並用正面照實測正面面積校正；也可匯入手機掃描 App 的 GLB／OBJ／STL／PLY 檔。Fit 報告會標示是否使用掃描模型（使用者需求）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.21 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>新增「6 風阻測試」頁：依 fitting 數據建立 3D 騎士與安全帽模型，估算正面面積與多個偏航角的 CdA、顯示氣流示意，並可匯出 STL 給 CFD 使用；估算結果會顯示在 Fit 報告（使用者需求）</li></ul></div>
@@ -394,7 +395,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.23"></script>
+<script src="i18n.js?v=1.24"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -475,7 +476,7 @@ function saveWarn(){const el=document.getElementById('saveWarn');if(el)el.hidden
 if(!S.studio)S.studio={};if(!S.equip)S.equip={side:'',front:'',man:{}};
 const camName=st=>{try{return (st.getVideoTracks()[0].label||'').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,'').trim().replace(/^.*(PW ?315|AVerMedia.*315|CAM ?315).*$/i,'圓剛 AVerMedia PW315')}catch(e){return ''}};
 function camLbl(k,st){const n=camName(st);if(n&&!S.equip.man[k]){S.equip[k]=n;save();const el=document.getElementById(k==='side'?'eqSide':'eqFront');if(el)el.value=n}}
-const equipTxt=e=>e?[e.side?tr('側面：')+e.side:'',e.front?tr('正面：')+e.front:''].filter(Boolean).join(tr('　')):'';
+const equipTxt=e=>e?[e.side?tr('側面：')+e.side:'',e.front?(e.v2==='rear'?tr('後方：'):tr('正面：'))+e.front:''].filter(Boolean).join(tr('　')):'';
 
 /* ---------- routing ---------- */
 const VIEWS=['analyze','bike','body','report','history','changes'];
@@ -946,7 +947,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.23 (2026-12-16)';
+const APPV='1.24 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
@@ -1163,6 +1164,8 @@ async function open2(){
 function close2(){if(stream2){stream2.getTracks().forEach(t=>t.stop());stream2=null}$('#vid2').srcObject=null;$('#stage2').hidden=true;$('#stage2').classList.remove('ana');$('#frTiles').innerHTML='';fRoll={kL:[],kR:[],pel:[]};lbShow();$('#stages').classList.remove('split');document.querySelector('.an').classList.remove('split');$('#b2Cam').disabled=false}
 $('#b2Cam').addEventListener('click',open2);$('#b2Close').addEventListener('click',close2);$('#cam2Sel').addEventListener('change',open2);
 /* ---------- front view analysis (second camera) ---------- */
+const isRear=()=>!!(S.equip&&S.equip.v2==='rear'),v2Lbl=()=>isRear()?tr('後方'):tr('正面');
+$('#cam2View').value=isRear()?'rear':'front';$('#cam2View').addEventListener('change',e=>{S.equip=S.equip||{man:{}};S.equip.v2=e.target.value;save();if(typeof resetFront==='function')resetFront();fRoll={kL:[],kR:[],pel:[]};$('#frTiles').innerHTML='';lbShow()});
 var F=null,lmk2=null,lmk2L=null,fLastT=-1,fLastTs=0,fLastUi=0,fRoll={kL:[],kR:[],pel:[]};
 const cv2=$('#cv2'),cx2=cv2.getContext('2d');
 function resetFront(){F={t0:performance.now(),n:0,pel:[],shT:[],head:[],headUp:[],kL:[],kR:[],shW:[],elW:[],wrW:[],hipW:[],area:[]}}
@@ -1179,12 +1182,15 @@ const tiltLR=(L,R)=>Math.atan2(L.y-R.y,Math.abs(L.x-R.x))*DEG;
 function fCompute(lm,W,H){
  const p=i=>({x:lm[i].x*W,y:lm[i].y*H,v:lm[i].visibility??1});
  const P={nose:p(0),eL:p(7),eR:p(8),sL:p(11),sR:p(12),elL:p(13),elR:p(14),wL:p(15),wR:p(16),hL:p(23),hR:p(24),kL:p(25),kR:p(26),aL:p(27),aR:p(28)};
+ const rear=isRear();
+ // rear view: the rider's left is on the image left. The pose model is trained mostly on front views and can swap sides from behind, so assign sides by image position.
+ if(rear&&P.hL.x>P.hR.x)[['eL','eR'],['sL','sR'],['elL','elR'],['wL','wR'],['hL','hR'],['kL','kR'],['aL','aR']].forEach(([a,b])=>{const t=P[a];P[a]=P[b];P[b]=t});
  const shW=fDist(P.sL,P.sR),hipW=fDist(P.hL,P.hR),mid=(P.hL.x+P.hR.x)/2,shMid={x:(P.sL.x+P.sR.x)/2,y:(P.sL.y+P.sR.y)/2};
  const knee=(h,k,a)=>{const dy=a.y-h.y;if(Math.abs(dy)<5)return NaN;const lx=h.x+(a.x-h.x)*(k.y-h.y)/dy,dx=k.x-lx;return dx*Math.sign(mid-h.x)}; // + = toward midline
  return {P,shW,hipW,elW:fDist(P.elL,P.elR),wrW:fDist(P.wL,P.wR),pel:tiltLR(P.hL,P.hR),shT:tiltLR(P.sL,P.sR),
-  head:shW?((P.nose.x-shMid.x)/shW)*100:NaN,headUp:shW?((shMid.y-P.nose.y)/shW)*100:NaN,
+  head:shW&&!rear?((P.nose.x-shMid.x)/shW)*100:NaN,headUp:shW&&!rear?((shMid.y-P.nose.y)/shW)*100:NaN,
   kL:knee(P.hL,P.kL,P.aL),kR:knee(P.hR,P.kR,P.aR),
-  area:hullArea(['nose','eL','eR','sL','sR','elL','elR','wL','wR','hL','hR','kL','kR','aL','aR'].map(k=>P[k]).filter(q=>q.v>.3)),
+  area:hullArea((rear?[]:['nose','eL','eR']).concat(['sL','sR','elL','elR','wL','wR','hL','hR','kL','kR','aL','aR']).map(k=>P[k]).filter(q=>q.v>.3)),
   ok:P.sL.v>.5&&P.sR.v>.5&&P.hL.v>.4&&P.hR.v>.4};
 }
 function fDraw(f,W){
@@ -1207,12 +1213,12 @@ function frontLoop(){
  cx2.drawImage(v,0,0,W,H);
  let res;try{res=lmk2.detectForVideo(v,now)}catch(e){return}
  const lm=res&&res.landmarks&&res.landmarks[0];
- if(!lm){if(now-fLastUi>400){fLastUi=now;$('#frTiles').innerHTML=tr('<div><span>正面</span><b style="font-size:16px">找不到騎士</b></div>');lbShow()}return}
+ if(!lm){if(now-fLastUi>400){fLastUi=now;$('#frTiles').innerHTML='<div><span>'+v2Lbl()+tr('</span><b style="font-size:16px">找不到騎士</b></div>');lbShow()}return}
  const f=fCompute(lm,W,H);fDraw(f,W);if(!f.ok)return;
  ['kL','kR','pel'].forEach(k=>{fRoll[k].push(f[k]);if(fRoll[k].length>60)fRoll[k].shift()});
  if(rec){F.n++;['pel','shT','head','headUp','kL','kR','shW','elW','wrW','hipW','area'].forEach(k=>F[k].push(f[k]))}
  if(now-fLastUi>250){fLastUi=now;const rg=k=>fPct(fRoll[k],.95)-fPct(fRoll[k],.05),sc=fScaleLive(f),mm=v=>Number.isFinite(sc)?r0(v*sc)+'<small>mm</small>':r0(v)+'<small>px</small>';
-  $('#frTiles').innerHTML=[[tr('骨盆傾斜'),sgn1(f.pel)+'<small>°</small>'],[tr('骨盆擺動'),r1(rg('pel'))+'<small>°</small>'],[tr('左膝側擺'),mm(rg('kL'))],[tr('右膝側擺'),mm(rg('kR'))],[tr('頭部偏移'),sgn1(f.head)+'<small>%</small>']].map(x=>'<div><span>'+x[0]+tr('（正面）</span><b>')+x[1]+'</b></div>').join('');lbShow()}
+  $('#frTiles').innerHTML=[[tr('骨盆傾斜'),sgn1(f.pel)+'<small>°</small>'],[tr('骨盆擺動'),r1(rg('pel'))+'<small>°</small>'],[tr('左膝側擺'),mm(rg('kL'))],[tr('右膝側擺'),mm(rg('kR'))],(isRear()?[]:[[tr('頭部偏移'),sgn1(f.head)+'<small>%</small>']])].map(x=>'<div><span>'+x[0]+'（'+v2Lbl()+'）</span><b>'+x[1]+'</b></div>').join('');lbShow()}
 }
 function fScaleLive(f){const B=S.bike;if(isTT()&&+B.PW&&f.elW>0)return +B.PW/f.elW;if(!isTT()&&+B.L&&f.wrW>0)return +B.L/f.wrW;return NaN}
 function summarizeFront(){
@@ -1221,7 +1227,7 @@ function summarizeFront(){
  if(isTT()&&+B.PW&&elW>0){sc=+B.PW/elW;scSrc=tr('墊肘寬度 PW ')+B.PW+' mm'}else if(+B.L&&wrW>0){sc=+B.L/wrW;scSrc=tr('把手寬度 L ')+B.L+tr(' mm（以握點寬度換算）')}
  const leg=k=>({mean:median(F[k]),range:fPct(F[k],.95)-fPct(F[k],.05)}),mm=v=>Number.isFinite(sc)?v*sc:NaN;
  const kL=leg('kL'),kR=leg('kR');
- return {n:F.n,sc,scSrc,pel:median(F.pel),pelRange:fPct(F.pel,.95)-fPct(F.pel,.05),shT:median(F.shT),head:median(F.head),headUp:median(F.headUp),
+ return {view:isRear()?'rear':'front',n:F.n,sc,scSrc,pel:median(F.pel),pelRange:fPct(F.pel,.95)-fPct(F.pel,.05),shT:median(F.shT),head:median(F.head),headUp:median(F.headUp),
   kL:{mean:mm(kL.mean),range:mm(kL.range),px:kL.range},kR:{mean:mm(kR.mean),range:mm(kR.range),px:kR.range},
   shW:mm(median(F.shW)),elW:mm(elW),wrW:mm(wrW),hipW:mm(median(F.hipW)),elSh:elW/median(F.shW),area:Number.isFinite(sc)?median(F.area)*sc*sc/1e6:NaN};
 }
@@ -1235,23 +1241,24 @@ function frontRecs(fr){
  if(Math.abs(fr.pel)>3)o.push({t:tr('骨盆')+(fr.pel>0?tr('左'):tr('右'))+tr('側偏低 ')+r1(Math.abs(fr.pel))+'°',w:tr('騎乘時骨盆平均傾斜超過 3°。'),a:tr('先確認坐墊是否擺正、相機是否水平；若持續，可能是長短腳或單側柔軟度，可考慮在短腳側加墊片並複測。')});
  if(fr.pelRange>8)o.push({t:tr('骨盆左右擺動偏大（')+r1(fr.pelRange)+tr('°）'),w:tr('踩踏時臀部左右晃動。'),a:tr('常見於坐墊過高或過度伸展；若下死點膝角也偏大，優先降低坐墊。')});
  if(Math.abs(fr.shT)>3)o.push({t:tr('肩膀')+(fr.shT>0?tr('左'):tr('右'))+tr('側偏低 ')+r1(Math.abs(fr.shT))+'°',w:tr('上半身不對稱。'),a:tr('檢查握把／變把位置是否左右一致，以及是否跟骨盆傾斜同側。')});
- if(Math.abs(fr.head)>6)o.push({t:tr('頭部偏向')+(fr.head>0?tr('畫面右'):tr('畫面左'))+tr('側'),w:tr('鼻尖偏離肩膀中線 ')+r0(Math.abs(fr.head))+tr('% 肩寬。'),a:tr('可能是習慣或頸部緊繃，長時間騎乘留意頸肩痠痛。')});
+ if(Number.isFinite(fr.head)&&Math.abs(fr.head)>6)o.push({t:tr('頭部偏向')+(fr.head>0?tr('畫面右'):tr('畫面左'))+tr('側'),w:tr('鼻尖偏離肩膀中線 ')+r0(Math.abs(fr.head))+tr('% 肩寬。'),a:tr('可能是習慣或頸部緊繃，長時間騎乘留意頸肩痠痛。')});
  if(isTT()&&Number.isFinite(fr.elSh))o.push(fr.elSh>.95?{t:tr('墊肘可再收窄'),w:tr('手肘寬度約為肩寬的 ')+r0(fr.elSh*100)+tr('%。'),a:tr('手肘收到肩膀內側通常能減少正面面積；每次縮 10–20 mm，確認呼吸與操控仍舒適。')}:{ok:1,t:tr('手肘寬度在肩膀內側'),w:tr('手肘寬度約為肩寬的 ')+r0(fr.elSh*100)+tr('%。')});
  return o;
 }
 function frontReport(a){
  const fr=a&&a.front;if(!fr)return '';const sc=Number.isFinite(fr.sc),mm=v=>sc&&Number.isFinite(v)?r0(v)+' mm':'–';
- let h=tr('<h3>正面分析（第二鏡頭）</h3><table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th>說明</th></tr></thead><tbody>');
+ const rv=fr.view==='rear';
+ let h=(rv?tr('<h3>後方分析（第二鏡頭）</h3>'):tr('<h3>正面分析（第二鏡頭）</h3>'))+tr('<table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th>說明</th></tr></thead><tbody>');
  [[tr('左膝側向擺動'),sc?mm(fr.kL.range):r0(fr.kL.px)+' px',tr('膝蓋偏離髖–踝連線的左右擺動幅度（5–95%）')],[tr('右膝側向擺動'),sc?mm(fr.kR.range):r0(fr.kR.px)+' px',''],
   [tr('左膝平均位置'),mm(fr.kL.mean),tr('正值＝偏向內側（往車架）')],[tr('右膝平均位置'),mm(fr.kR.mean),''],
   [tr('骨盆傾斜（平均）'),sgn1(fr.pel)+'°',tr('正值＝左側較低')],[tr('骨盆左右擺動'),r1(fr.pelRange)+'°',tr('超過約 8° 常代表坐墊偏高')],[tr('肩膀傾斜'),sgn1(fr.shT)+'°',tr('正值＝左側較低')],
-  [tr('頭部左右偏移'),sgn1(fr.head)+'%',tr('以肩寬百分比表示')],[tr('頭部高於肩線'),r0(fr.headUp)+'%',tr('以肩寬百分比；計時車越低越空力')],
+  ...(rv?[]:[[tr('頭部左右偏移'),sgn1(fr.head)+'%',tr('以肩寬百分比表示')],[tr('頭部高於肩線'),r0(fr.headUp)+'%',tr('以肩寬百分比；計時車越低越空力')]]),
   [tr('肩寬'),mm(fr.shW),''],[tr('手肘寬度'),mm(fr.elW),isTT()?tr('計時車：對照墊肘寬度 PW'):''],[tr('握點寬度'),mm(fr.wrW),''],
-  [tr('正面輪廓面積'),sc&&Number.isFinite(fr.area)?(Math.round(fr.area*1000)/1000)+' m²':'–',tr('關節包絡面積，只適合同一人前後比較，不等於 CdA')]
+  [rv?tr('後方輪廓面積'):tr('正面輪廓面積'),sc&&Number.isFinite(fr.area)?(Math.round(fr.area*1000)/1000)+' m²':'–',tr('關節包絡面積，只適合同一人前後比較，不等於 CdA')]
  ].forEach(r=>{h+='<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="note">'+r[2]+'</td></tr>'});
- h+=tr('</tbody></table><p class="note">正面共 ')+fr.n+tr(' 個畫格。')+(sc?tr('比例尺依 ')+esc(fr.scSrc)+tr('，膝蓋比握把更靠近鏡頭，mm 數值屬估計。'):tr('未填把手寬度 L（或計時車的 PW），長度以像素表示。'))+tr('正面 AI 關節點誤差較大，接近門檻的結果請用貼紙模式複測。</p>');
+ h+=(rv?tr('</tbody></table><p class="note">後方共 '):tr('</tbody></table><p class="note">正面共 '))+fr.n+tr(' 個畫格。')+(sc?tr('比例尺依 ')+esc(fr.scSrc)+tr('，膝蓋比握把更靠近鏡頭，mm 數值屬估計。'):tr('未填把手寬度 L（或計時車的 PW），長度以像素表示。'))+(rv?tr('後方視角看骨盆擺動與膝蓋軌跡最清楚；AI 從背後判斷左右時以畫面位置為準（騎士左側＝畫面左側），接近門檻的結果請用貼紙模式複測。</p>'):tr('正面 AI 關節點誤差較大，接近門檻的結果請用貼紙模式複測。</p>'));
  const o=frontRecs(fr);if(o.length)h+='<ul class="recs">'+o.map(x=>'<li class="'+(x.ok?'good':'')+'"><b>'+esc(x.t)+'</b><p>'+esc(x.w)+'</p>'+(x.a?'<p class="note">'+esc(x.a)+'</p>':'')+'</li>').join('')+'</ul>';
- if(snaps.front)h+='<div class="snaps"><figure><img src="'+snaps.front+tr('" alt="正面"><figcaption>正面視角</figcaption></figure></div>');
+ if(snaps.front)h+='<div class="snaps"><figure><img src="'+snaps.front+'" alt="'+(rv?tr('後方'):tr('正面'))+'"><figcaption>'+(rv?tr('後方視角'):tr('正面視角'))+'</figcaption></figure></div>';
  return h;
 }
 requestAnimationFrame(frontLoop);

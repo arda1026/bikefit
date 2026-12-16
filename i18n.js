@@ -3280,5 +3280,58 @@ window.I18N={
 "Aero page adds \"3D scan\": two cameras or photos are auto-segmented to rebuild the rider's 3D shape, calibrated by the frontal area measured on the front photo; GLB/OBJ/STL/PLY files from phone scan apps can also be imported. The Fit report notes when a scanned model was used (user request)",
 "空力テストページに「3D スキャン」を追加：2 台のカメラまたは写真から自動で人物を切り抜き、ライダーの 3D 形状を再構築、正面写真で実測した前面投影面積で補正します。スマホのスキャンアプリの GLB／OBJ／STL／PLY も読み込み可能。Fit レポートにスキャンモデル使用の有無を表示（ユーザー要望）"
 ],
-"風阻測試頁加上 3D 建模示範影片（1 分 48 秒，中英雙字幕）": ["Added a 3D modelling demo video (1:48, Chinese and English subtitles) to the aero test page", "空力テストページに 3D モデリングのデモ動画を追加（1分48秒、中国語・英語字幕）"]
+"風阻測試頁加上 3D 建模示範影片（1 分 48 秒，中英雙字幕）": ["Added a 3D modelling demo video (1:48, Chinese and English subtitles) to the aero test page", "空力テストページに 3D モデリングのデモ動画を追加（1分48秒、中国語・英語字幕）"],
+"後方：": [
+"Rear: ",
+"後方："
+],
+"後方": [
+"Rear",
+"後方"
+],
+"正面": [
+"Front",
+"正面"
+],
+"</span><b style=\"font-size:16px\">找不到騎士</b></div>": [
+"</span><b style=\"font-size:16px\">No rider found</b></div>",
+"</span><b style=\"font-size:16px\">ライダーが見つかりません</b></div>"
+],
+"<h3>後方分析（第二鏡頭）</h3>": [
+"<h3>Rear-view analysis (second camera)</h3>",
+"<h3>後方解析（2台目カメラ）</h3>"
+],
+"<h3>正面分析（第二鏡頭）</h3>": [
+"<h3>Front-view analysis (second camera)</h3>",
+"<h3>正面解析（2台目カメラ）</h3>"
+],
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">量測</th><th>說明</th></tr></thead><tbody>": [
+"<table class=\"stack\"><thead><tr><th>Item</th><th class=\"num\">Measured</th><th>Notes</th></tr></thead><tbody>",
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">計測値</th><th>説明</th></tr></thead><tbody>"
+],
+"</tbody></table><p class=\"note\">後方共 ": [
+"</tbody></table><p class=\"note\">Rear view: ",
+"</tbody></table><p class=\"note\">後方 計 "
+],
+"後方視角看骨盆擺動與膝蓋軌跡最清楚；AI 從背後判斷左右時以畫面位置為準（騎士左側＝畫面左側），接近門檻的結果請用貼紙模式複測。</p>": [
+"The rear view shows pelvic sway and knee tracking most clearly. From behind, left and right are assigned by image position (rider's left = image left). Re-test results near a threshold with markers.</p>",
+"後方視点は骨盤の揺れと膝の軌跡が最もよく見えます。背後からの左右は画面上の位置で判定します（ライダーの左＝画面の左）。しきい値に近い結果はマーカーモードで再測定してください。</p>"
+],
+"後方視角": [
+"Rear view",
+"後方視点"
+],
+"正面視角": [
+"Front view",
+"正面視点"
+],
+"＋ 第二鏡頭（正面／後方分析）": [
+"+ Second camera (front / rear analysis)",
+"＋ 2台目カメラ（正面／後方解析）"
+],
+"第二鏡頭可選「正面」或「後方」：後方視角最適合看骨盆左右擺動、骨盆高低差與左右膝蓋軌跡，左右以畫面位置判斷；報告會標示為後方分析（使用者需求）": [
+"The second camera can be set to \"Front\" or \"Rear\". The rear view is best for pelvic sway, pelvic height difference and left/right knee tracking; sides are assigned by image position, and the report labels it as rear-view analysis (user request)",
+"2台目カメラを「正面」または「後方」に設定可能に。後方視点は骨盤の左右の揺れ・高さの差・左右の膝の軌跡を見るのに最適で、左右は画面上の位置で判定。レポートには後方解析と表示（ユーザー要望）"
+],
+"後方輪廓面積": ["Rear outline area","後方輪郭面積"]
 };
