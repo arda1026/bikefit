@@ -137,6 +137,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .recs p{margin:2px 0;font-size:15px}
 .note{font-size:13px;color:var(--mut)}
 .chg{font-weight:700}
+.kc{margin:0;max-width:680px}.kc svg{display:block;width:100%;height:auto}.kc text{fill:currentColor;font-size:10px}
+.kc .kcl{fill:none;stroke:var(--red);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.kc .kcp{fill:var(--red)}
+.kc .kcg{stroke:currentColor;stroke-opacity:.22;stroke-width:1}.kc .kcgap{fill:currentColor;fill-opacity:.14}
+.kcd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;font-size:14px}.kcd table{max-width:420px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media print{header,nav,.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0}section{display:none!important}#v-report{display:block!important}.rep{border:0;padding:0;max-width:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -365,6 +369,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.30 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>Fit 報告新增側拍膝角曲線。每圈按時間分成 24 段，可展開查看膝角中位數和有效圈數。少於 3 圈的區間留白。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.29 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>正面照片可用已知長度定標。3D 騎士模型每圈取樣 24 次，顯示投影面積的平均值與範圍。</li><li>風阻結果與比較基準依客戶分開儲存。報告標明 CdA 和功率為示意值，並取消固定的安全帽減阻加成。</li><li>修正多鏡頭重複選取、切換後殘留舊資料、鏡頭位置檢查及 TT 寬度換算問題。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.28 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.27 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>新增「鏡頭位置檢查」：騎士踩踏約 8 秒後，自動檢查距離與構圖、是否在畫面中央、遠近兩腳比例（透視變形）、鏡頭是否與車身垂直、鏡頭高度，並提醒手機不要用 0.5× 超廣角，避免廣角失真（使用者需求）</li></ul></div>
@@ -414,7 +419,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.29"></script>
+<script src="i18n.js?v=1.30"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -755,7 +760,7 @@ let snapW={},snapC={};
 function resetTracker(){if(typeof resetFront==='function')resetFront();recS={p:[],hr:[],cad:[],bal:[]};T={cx:null,cy:null,n:0,prevDx:null,lastB:0,cur:null,cycles:[],t0:performance.now(),lock:null,lastT:null,tA:null,tB:null,rej:{time:0,span:0,occl:0}};trail.length=0;SNAPK.forEach(k=>{snapW[k]=mkCanvas();snapC[k]=mkCanvas()})}
 resetTracker();
 function grab(k){const c=snapW[k],w=Math.min(640,cv.width),h=Math.round(cv.height*w/cv.width);c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h)}
-const newCycle=t=>({t,kneeMax:-1,kneeMin:999,hipMin:999,torso:[],shoulder:[],elbow:[],ankMin:999,ankMax:-1,fwd:-1e9,kopsPx:NaN,bxMin:1e9,bxMax:-1e9,thigh:[],shank:[],ua:[],fa:[],trunk:[],nf:0,bad:0,mkN:{},ev:{},ankLoEv:false,ankHiEv:false});
+const newCycle=t=>({t,kneeMax:-1,kneeMin:999,hipMin:999,torso:[],shoulder:[],elbow:[],ankMin:999,ankMax:-1,fwd:-1e9,kopsPx:NaN,bxMin:1e9,bxMax:-1e9,thigh:[],shank:[],ua:[],fa:[],trunk:[],nf:0,bad:0,mkN:{},ev:{},ankLoEv:false,ankHiEv:false,ks:[],side:null,mix:false});
 const hitAll=(m,ks)=>!!m.mk&&ks.every(k=>m.mk[k]);
 function feed(m,now){
  // now: media time (ms) for video files, wall clock for the camera. Going backwards or jumping >1 s (seek, stall) drops the partial cycle.
@@ -766,8 +771,13 @@ function feed(m,now){
  if(T.cx==null){T.cx=b.x;T.cy=b.y}
  T.cx+=(b.x-T.cx)*.03;T.cy+=(b.y-T.cy)*.03;T.n++;
  if(rec&&!T.lock&&T.n>=30)T.lock={side:m.side,dir:m.dir};
+ // knee-curve sample (v1.30): [time since the cycle's upper foot crossing, knee angle], real timestamps only; frames that fail the
+ // occlusion rule are skipped (never filled in) and a cycle whose measured side changes is marked mixed and kept out of the curve.
+ const kOk=Number.isFinite(m.knee)&&(m.q>=.5||hitAll(m,['hip','kn','an']));
  const c=T.cur;
  if(c){
+  if(c.side!==m.side)c.mix=true;
+  if(kOk&&c.ks)c.ks.push(now-c.t,m.knee);
   c.nf++;if(!(m.q>=.5)&&!hitAll(m,['hip','kn','an']))c.bad++;
   if(m.mk)for(const k in m.mk)c.mkN[k]=(c.mkN[k]||0)+1;
   if(m.knee>c.kneeMax){c.kneeMax=m.knee;c.ev.kneeExt=hitAll(m,EVK.kneeExt);if(rec)grab('bdc')}
@@ -783,7 +793,7 @@ function feed(m,now){
  const dx=(b.x-T.cx),dy=b.y-T.cy;
  if(T.n>30&&T.prevDx!=null&&dy<0&&Math.sign(dx)!==Math.sign(T.prevDx)&&now-T.lastB>250){
   if(c)finish(c,now);
-  T.cur=newCycle(now);T.lastB=now;
+  T.cur=newCycle(now);T.lastB=now;T.cur.side=m.side;if(kOk)T.cur.ks.push(0,m.knee);
  }
  T.prevDx=dx;
 }
@@ -792,7 +802,10 @@ function finish(c,now){
  if(dur<300||dur>3000||c.kneeMax<0){T.rej.time++;return}
  if(span<cv.width*.02){T.rej.span++;return}
  if(c.bad>c.nf*.2){T.rej.occl++;return}
- const cy={kneeExt:c.kneeMax,kneeFlex:c.kneeMin,hipMin:c.hipMin,torso:median(c.torso),shoulder:median(c.shoulder),elbow:median(c.elbow),ankRom:c.ankMax-c.ankMin,kopsPx:c.kopsPx,span,dur,thigh:median(c.thigh),shank:median(c.shank),ua:median(c.ua),fa:median(c.fa),trunk:median(c.trunk),nf:c.nf,mkN:c.mkN,ev:{...c.ev,ankRom:c.ankLoEv&&c.ankHiEv}};
+ // knee curve: 24 equal TIME bins between two detected upper foot crossings (normalized time, not crank angle);
+ // per-bin median of the reliable frames, null where none fell (stall, occlusion) — no interpolation.
+ let kc=null;if(c.ks&&c.ks.length&&!c.mix){const b=Array.from({length:24},()=>[]);for(let i=0;i<c.ks.length;i+=2){const f=c.ks[i]/dur;if(f>=0&&f<1)b[Math.floor(f*24)].push(c.ks[i+1])}kc=b.map(x=>x.length?median(x):null)}
+ const cy={kneeExt:c.kneeMax,kneeFlex:c.kneeMin,hipMin:c.hipMin,torso:median(c.torso),shoulder:median(c.shoulder),elbow:median(c.elbow),ankRom:c.ankMax-c.ankMin,kopsPx:c.kopsPx,span,dur,thigh:median(c.thigh),shank:median(c.shank),ua:median(c.ua),fa:median(c.fa),trunk:median(c.trunk),nf:c.nf,mkN:c.mkN,ev:{...c.ev,ankRom:c.ankLoEv&&c.ankHiEv},side:c.side,kc};
  T.cycles.push(cy);if(T.cycles.length>60)T.cycles.shift();
  if(rec)SNAPK.forEach(k=>{const w=snapW[k];if(w.width>1){const d=snapC[k];d.width=w.width;d.height=w.height;d.getContext('2d').drawImage(w,0,0)}});
 }
@@ -807,7 +820,14 @@ function summarize(cs){
  const hasMk=Object.keys(mkR).length>0,ev={};
  if(hasMk){['kneeExt','kneeFlex','hipMin','kops','ankRom'].forEach(k=>ev[k]=cs.filter(c=>c.ev&&c.ev[k]).length>=cs.length*MKMIN);['torso','shoulder','elbow'].forEach(k=>ev[k]=EVK[k].every(x=>(mkR[x]||0)>=MKMIN))}
  const secs=T.tA!=null&&T.tB>T.tA?(T.tB-T.tA)/1000:(performance.now()-T.t0)/1000;
- return {date:today(),ts:stamp(),at:Date.now(),secs:Math.round(secs),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kopsJC:md('kopsPx')*sc,kops:md('kopsPx')*sc+KFRONT(md('shank')*sc),cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc,side:T.lock?T.lock.side:undefined,ev,mkRate:hasMk?mkR:undefined,rej:{...T.rej}};
+ // recorded knee curve (display only, feeds nothing above): accepted cycles of one side; median across cycles of the per-cycle bin medians;
+ // a bin needs ≥3 contributing cycles, otherwise it stays null and is shown as a gap.
+ const kcs=cs.filter(c=>Array.isArray(c.kc)&&c.kc.length===24&&(c.side==='L'||c.side==='R'));
+ let kSide=T.lock&&T.lock.side;if(!kSide){const nL=kcs.filter(c=>c.side==='L').length,nR=kcs.length-nL;kSide=nL>nR?'L':nR>nL?'R':null}
+ const ku=kcs.filter(c=>c.side===kSide),kCnt=[],kKnee=[];
+ for(let i=0;i<24;i++){const v=ku.map(c=>c.kc[i]).filter(Number.isFinite);kCnt.push(v.length);kKnee.push(v.length>=3?Math.round(median(v)*10)/10:null)}
+ const kneeCurve=ku.length?{v:1,bins:24,x:'time',ref:'upperFootCrossing',side:kSide,cycles:ku.length,knee:kKnee,cnt:kCnt}:undefined;
+ return {kneeCurve,date:today(),ts:stamp(),at:Date.now(),secs:Math.round(secs),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kopsJC:md('kopsPx')*sc,kops:md('kopsPx')*sc+KFRONT(md('shank')*sc),cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc,side:T.lock?T.lock.side:undefined,ev,mkRate:hasMk?mkR:undefined,rej:{...T.rej}};
 }
 $('#bRec').addEventListener('click',()=>{if(rec)stopRec(true);else{resetTracker();rec=true;recSrc=srcKind==='cam'?'攝影機即時':'影片分析';$('#bRec').textContent=tr('停止記錄');if(srcKind==='file'&&vid.paused)vid.play()}});
 function stopRec(commit){
@@ -943,6 +963,41 @@ const refsHtml=()=>'<ul class="note" style="padding-left:18px">'+REFS.map(r=>'<l
 function aeroHtml(){let x;try{x=S.clientId?JSON.parse(localStorage.getItem('bf.aero.'+S.clientId)):null}catch(e){}if(!x||!Number.isFinite(x.cda))return '';const PN={hoods:'握變把',drops:'握下把',aero:'休息把／TT'},HN={road:'一般公路帽',aero:'氣動公路帽',tt:'計時帽'};const SN={ref:'已知長度參考（只在參考物所在的平面準確）',wrist:'雙手寬備援（AI 關節點，較粗略）',elbow:'兩肘寬備援（AI 關節點，較粗略）'},sn=typeof x.scale==='string'&&Object.prototype.hasOwnProperty.call(SN,x.scale)?SN[x.scale]:'';
  // projected area is the geometric result; CdA, watts and the yaw rows are illustrative assumptions, never measured drag
  let h=tr('<h3>3D 投影面積與風阻示意（未驗證）</h3><p>')+tr('正面投影面積 ')+'<b>'+(+x.A).toFixed(3)+'</b> m²'+(x.phases>1&&Number.isFinite(x.Amin)&&Number.isFinite(x.Amax)?tr('（踩踏一圈 ')+(+x.phases)+tr(' 個曲柄位置平均，最小 ')+x.Amin.toFixed(3)+tr('、最大 ')+x.Amax.toFixed(3)+tr(' m²）'):'')+'・'+esc(tr(PN[x.pos]||String(x.pos||'')))+'・'+esc(tr(HN[x.helmet]||String(x.helmet||'')))+(x.scan?'・'+tr('掃描模型')+(Number.isFinite(x.frontA)?tr('（照片輪廓面積 ')+(+x.frontA).toFixed(3)+tr(' m²）'):'')+(sn?'・'+tr('比例來源：')+tr(sn):''):'')+'・'+tr('示意 CdA（未驗證假設）')+' '+x.cda.toFixed(3)+' m²'+(Number.isFinite(x.W)?'・'+esc(x.v)+tr(' km/h 示意耗功約 ')+esc(x.W)+' W':'')+tr('（估算日期 ')+esc(x.date||'')+tr('）</p>');if(Array.isArray(x.yaw)&&x.yaw.length)h+=tr('<table class="stack"><thead><tr><th>偏航角</th><th class="num">投影面積</th><th class="num">示意 CdA（未驗證）</th></tr></thead><tbody>')+x.yaw.map(r=>'<tr><td>'+(+r.y)+'°</td><td class="num">'+(+r.A).toFixed(3)+' m²</td><td class="num">'+(+r.cda).toFixed(3)+'</td></tr>').join('')+'</tbody></table>';return h+tr('<p class="note">投影面積由「6 風阻測試」頁的 3D 模型投影計算。CdA、耗功與各偏航角的數值只是示意：Cd 是假設值，側風修正也是簡化假設，沒有用風洞、場地測試或 CFD 驗證，不是量測到的阻力；該頁的氣流動畫同樣只是示意，不是 CFD。</p>')}
+function kneeCurveHtml(a){
+ // v1.30: recorded side-view knee angle over 24 equal TIME bins of the detected pedal cycle. The x axis is normalized time from the
+ // detected upper foot crossing, not crank angle. Display only: no metric, recommendation or aero figure reads it.
+ // Reports without a valid kneeCurve (older records, sample data, manual-only) render nothing.
+ const k=a&&!a.sample&&a.kneeCurve,N=24;
+ if(!k||!Array.isArray(k.knee)||k.knee.length!==N||!Array.isArray(k.cnt)||k.cnt.length!==N)return '';
+ const cn=k.cnt.map(v=>Number.isInteger(v)&&v>=0?v:0),ys=k.knee.map((v,i)=>typeof v==='number'&&v>=0&&v<=180&&cn[i]>=3?v:null);
+ const idx=ys.map((v,i)=>v==null?-1:i).filter(i=>i>=0),gaps=N-idx.length;
+ const pc=i=>(Math.round(i/N*1000)/10).toFixed(1),rngT=i=>pc(i)+'–'+pc(i+1)+'%';
+ const side=k.side==='L'?tr('記錄側：左'):k.side==='R'?tr('記錄側：右'):tr('記錄側：未知');
+ let h='<h3>'+tr('膝角曲線（側面錄影記錄）')+'</h3><p class="note">'+side+tr('・')+tr('納入完整圈數：')+(Number.isInteger(k.cycles)?k.cycles:'–')+tr('・')+tr('有數值的時間區間：')+idx.length+'/'+N+'</p>';
+ if(!idx.length)h+='<p class="note">'+tr('沒有任何時間區間累積到 3 圈可靠資料，因此不畫曲線。')+'</p>';
+ else{
+  const L=38,Rt=352,Tp=10,Bt=160,pw=Rt-L,ph=Bt-Tp,vs=idx.map(i=>ys[i]);
+  let lo=Math.floor(Math.min(...vs)/10)*10,hi=Math.ceil(Math.max(...vs)/10)*10;if(hi-lo<20){lo=Math.max(0,lo-10);hi+=10}
+  const st=hi-lo>80?20:10;if(st===20){lo=Math.floor(lo/20)*20;hi=Math.ceil(hi/20)*20}
+  const X=i=>(L+(i+.5)/N*pw).toFixed(1),Y=v=>(Bt-(v-lo)/(hi-lo)*ph).toFixed(1);
+  let g='';
+  for(let v=lo;v<=hi;v+=st)g+='<line class="kcg" x1="'+L+'" x2="'+Rt+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(L-5)+'" y="'+Y(v)+'" text-anchor="end" dominant-baseline="middle">'+v+'°</text>';
+  [0,25,50,75,100].forEach(p=>{const x=(L+p/100*pw).toFixed(1);g+='<line class="kcg" x1="'+x+'" x2="'+x+'" y1="'+Bt+'" y2="'+(Bt+4)+'"/><text x="'+x+'" y="'+(Bt+16)+'" text-anchor="'+(p===100?'end':p?'middle':'start')+'">'+p+'%</text>'});
+  ys.forEach((v,i)=>{if(v==null)g+='<rect class="kcgap" x="'+(L+i/N*pw).toFixed(1)+'" y="'+Tp+'" width="'+(pw/N).toFixed(1)+'" height="'+ph+'"/>'});
+  // the line is broken at every gap; each valid bin also gets a dot so an isolated bin stays visible
+  let run=[];const flush=()=>{if(run.length>1)g+='<polyline class="kcl" points="'+run.join(' ')+'"/>';run=[]};
+  ys.forEach((v,i)=>{if(v==null)flush();else run.push(X(i)+','+Y(v))});flush();
+  idx.forEach(i=>{g+='<circle class="kcp" cx="'+X(i)+'" cy="'+Y(ys[i])+'" r="2.6"/>'});
+  g+='<text x="'+(L+Rt)/2+'" y="198" text-anchor="middle">'+esc(tr('一圈時間的百分比（不是曲柄角度）'))+'</text>';
+  const iMin=idx.reduce((p,i)=>ys[i]<ys[p]?i:p,idx[0]),iMax=idx.reduce((p,i)=>ys[i]>ys[p]?i:p,idx[0]);
+  const cap=tr('曲線最低：')+r1(ys[iMin])+'° ('+rngT(iMin)+')'+tr('・')+tr('曲線最高：')+r1(ys[iMax])+'° ('+rngT(iMax)+')'+tr('・')+(gaps?tr('資料不足的區間：')+gaps+tr('（灰色，未內插）'):tr('沒有資料不足的區間'))+tr('。這些是各區間的中位數，會比上表的最大、最小膝角平緩，兩者不能互相取代。');
+  h+='<figure class="kc"><svg viewBox="0 0 360 206" role="img" aria-labelledby="kcT" aria-describedby="kcD" focusable="false"><title id="kcT">'+esc(tr('膝角曲線圖：橫軸為一圈時間的百分比，縱軸為膝角'))+'</title>'+g+'</svg><figcaption class="note" id="kcD">'+esc(cap)+'</figcaption></figure>';
+ }
+ h+='<details class="kcd"><summary>'+tr('顯示各時間區間的數值表')+'</summary><table><thead><tr><th>'+tr('時間區間')+'</th><th class="num">'+tr('膝角中位數')+'</th><th class="num">'+tr('納入圈數')+'</th></tr></thead><tbody>'+ys.map((v,i)=>'<tr><td>'+rngT(i)+'</td><td class="num">'+(v==null?tr('資料不足'):r1(v)+'°')+'</td><td class="num">'+cn[i]+'</td></tr>').join('')+'</tbody></table></details>';
+ h+='<p class="note">'+tr('橫軸是時間，不是量測到的曲柄角度：每一圈從偵測到腳掌越過踏板軌跡上方的時刻起算，到下一次為止，依實際畫格時間戳記等分成 24 個時間區間。一圈內踩踏速度並不均勻，所以時間百分比不能換算成曲柄位置。每圈先取各區間的中位數，再取各圈的中位數；可靠度不足的畫格、被捨棄的圈與量測側改變的圈都不計入，不足 3 圈的區間留空，不做內插。此曲線只供觀察，不影響其他量測與調整建議，也不用於任何風阻估算。')+'</p>';
+ if(Array.isArray(a.manual)&&a.manual.some(x=>x==='下死點'||x==='上死點'))h+='<p class="note">'+tr('此曲線來自錄影記錄，不包含之後的手動校正。')+'</p>';
+ return h;
+}
 function renderReport(){
  const a=S.analysis,R=RANGES[S.disc],{out,dlt}=recommend(),rd=S.rider,B=S.bike;
  let h='<h2>Bike fit report</h2><div class="note">'+esc(DISC[S.disc])+tr(' · 動態姿勢分析')+(a&&a.sample?tr(' · 目前顯示範例數據'):'')+'</div>';
@@ -954,6 +1009,7 @@ function renderReport(){
   if(Number.isFinite(a.kopsJC))h+=tr('<p class="note">KOPS：AI 抓到的是膝關節中心（')+sgn(r0(a.kopsJC))+tr(' mm），傳統 KOPS 是從膝蓋前緣（髕骨下方脛骨粗隆）垂線量，已用小腿長 ×0.11（約 ')+r0(a.kops-a.kopsJC)+tr(' mm）換算成膝蓋前緣。</p>');
   if(a.scale)h+=tr('<p class="note">比例尺依曲柄 ')+esc(B.U)+tr(' mm 換算：約 ')+r1(a.scale)+tr(' mm／像素。下死點膝角逐圈一致性 ±')+r1(a.consist)+tr('°，踏頻 ')+r0(a.cad)+tr(' rpm。</p>');}
  else h+=tr('<p class="note">尚未分析。先到「動態分析」錄影或上傳影片。</p>');
+ h+=kneeCurveHtml(a);
  if(a&&(Number.isFinite(a.power)||Number.isFinite(a.hr)||Number.isFinite(a.sCad))){const bl=Number.isFinite(a.bal)?(a.balRef?tr('左 ')+r0(a.bal)+tr('% / 右 ')+r0(100-a.bal)+'%':r0(a.bal)+'%'):a.single?tr('單邊功率計（左腿 ×2），無左右平衡'):'–';
   h+=tr('<h3>騎乘數據（記錄期間）</h3><table class="stack"><thead><tr><th>平均功率</th><th>最大功率</th><th>平均心率</th><th>最大心率</th><th>踏頻</th><th>左右平衡</th></tr></thead><tbody><tr><td>')+r0(a.power)+' W</td><td>'+r0(a.pMax)+' W</td><td>'+r0(a.hr)+' bpm</td><td>'+r0(a.hrMax)+' bpm</td><td>'+r0(a.sCad)+' rpm</td><td>'+bl+tr('</td></tr></tbody></table><p class="note">調整前後在相同功率或心率下比較角度，結果最有意義。</p>')}
  if(snaps.bdc||snaps.tdc||snaps.kops)h+=tr('<h3>關鍵位置截圖</h3><div class="snaps">')+[['bdc',tr('下死點（膝角最大）')],['tdc',tr('上死點（膝角最小）')],['kops',tr('3 點鐘（KOPS）')]].filter(x=>snaps[x[0]]).map(x=>'<figure><img src="'+snaps[x[0]]+'" alt="'+x[1]+'"><figcaption>'+x[1]+'</figcaption></figure>').join('')+'</div>';
@@ -971,7 +1027,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.29 (2026-12-16)';
+const APPV='1.30 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}

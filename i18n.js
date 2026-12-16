@@ -1,5 +1,9 @@
 // UI translations: 繁中 key -> [English, 日本語]
 window.I18N={
+  "Fit 報告新增側拍膝角曲線。每圈按時間分成 24 段，可展開查看膝角中位數和有效圈數。少於 3 圈的區間留白。": [
+    "Fit reports now chart side-view knee angles across 24 time intervals per pedal cycle. Expand the table for median angles and contributing cycles. Intervals with fewer than 3 cycles are left blank.",
+    "Fit レポートに側面から見た膝角度のグラフを追加しました。1 回転を時間で 24 等分し、表を開くと中央値と有効な回転数を確認できます。3 回転分に満たない区間は空白になります。"
+  ],
   "正面照片可用已知長度定標。3D 騎士模型每圈取樣 24 次，顯示投影面積的平均值與範圍。": [
     "Calibrate front photos with a known length. The 3D rider model samples 24 positions per turn and shows the mean and range of projected area.",
     "正面写真に既知の長さを使って縮尺を設定できます。3D ライダーモデルではペダル 1 回転につき 24 回投影面積を測り、平均と範囲を表示します。"
@@ -3698,5 +3702,93 @@ window.I18N={
 "New \"Camera placement check\": after about 8 seconds of pedalling it checks distance and framing, centring, the near/far leg ratio (perspective distortion), whether the camera is square to the bike, and camera height, and reminds phone users not to use the 0.5× ultra-wide, to avoid wide-angle distortion (user request)",
 "「カメラ位置チェック」を追加：約 8 秒のペダリングで、距離と構図、画面中央か、手前と奥の脚の比率（遠近の歪み）、カメラがバイクと垂直か、カメラの高さを自動チェックし、スマホは 0.5× 超広角を使わないよう案内。広角歪みを防ぎます（ユーザー要望）"
 ],
-"更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）": ["Updated the 1-minute tutorial video: re-recorded on the latest interface (including the camera placement check and the second and third cameras), with Chinese and English subtitles (user request)", "1 分チュートリアル動画を更新：最新の画面で撮り直し（カメラ位置チェック、2台目・3台目カメラを含む）、中国語・英語の字幕付き（ユーザー要望）"]
+"更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）": ["Updated the 1-minute tutorial video: re-recorded on the latest interface (including the camera placement check and the second and third cameras), with Chinese and English subtitles (user request)", "1 分チュートリアル動画を更新：最新の画面で撮り直し（カメラ位置チェック、2台目・3台目カメラを含む）、中国語・英語の字幕付き（ユーザー要望）"],
+"膝角曲線（側面錄影記錄）": [
+"Knee angle curve (side-view recording)",
+"膝角度カーブ（側面の記録）"
+],
+"記錄側：左": [
+"Recorded side: left",
+"記録側：左"
+],
+"記錄側：右": [
+"Recorded side: right",
+"記録側：右"
+],
+"記錄側：未知": [
+"Recorded side: unknown",
+"記録側：不明"
+],
+"納入完整圈數：": [
+"Complete strokes included: ",
+"採用した完全な回転数："
+],
+"有數值的時間區間：": [
+"Time bins with a value: ",
+"値のある時間区間："
+],
+"沒有任何時間區間累積到 3 圈可靠資料，因此不畫曲線。": [
+"No time bin reached 3 strokes of reliable data, so no curve is drawn.",
+"信頼できるデータが 3 回転分そろった時間区間がないため、カーブは描画しません。"
+],
+"一圈時間的百分比（不是曲柄角度）": [
+"% of stroke time (not crank angle)",
+"1 回転の時間に対する割合（クランク角ではありません）"
+],
+"膝角曲線圖：橫軸為一圈時間的百分比，縱軸為膝角": [
+"Knee angle curve: horizontal axis is % of stroke time, vertical axis is knee angle",
+"膝角度カーブ：横軸は 1 回転の時間に対する割合、縦軸は膝角度"
+],
+"曲線最低：": [
+"Curve minimum: ",
+"カーブの最小："
+],
+"曲線最高：": [
+"Curve maximum: ",
+"カーブの最大："
+],
+"資料不足的區間：": [
+"Bins without enough data: ",
+"データ不足の区間："
+],
+"（灰色，未內插）": [
+" (grey, not interpolated)",
+"（灰色、補間なし）"
+],
+"沒有資料不足的區間": [
+"No bins without enough data",
+"データ不足の区間はありません"
+],
+"。這些是各區間的中位數，會比上表的最大、最小膝角平緩，兩者不能互相取代。": [
+". These are per-bin medians, so they are flatter than the maximum and minimum knee angles in the table above; the two are not interchangeable.",
+"。これらは各区間の中央値で、上の表の最大・最小膝角度より平坦になります。互いに置き換えることはできません。"
+],
+"顯示各時間區間的數值表": [
+"Show the table of values for each time bin",
+"各時間区間の数値表を表示"
+],
+"時間區間": [
+"Time bin",
+"時間区間"
+],
+"膝角中位數": [
+"Median knee angle",
+"膝角度の中央値"
+],
+"納入圈數": [
+"Strokes included",
+"採用回転数"
+],
+"資料不足": [
+"Not enough data",
+"データ不足"
+],
+"橫軸是時間，不是量測到的曲柄角度：每一圈從偵測到腳掌越過踏板軌跡上方的時刻起算，到下一次為止，依實際畫格時間戳記等分成 24 個時間區間。一圈內踩踏速度並不均勻，所以時間百分比不能換算成曲柄位置。每圈先取各區間的中位數，再取各圈的中位數；可靠度不足的畫格、被捨棄的圈與量測側改變的圈都不計入，不足 3 圈的區間留空，不做內插。此曲線只供觀察，不影響其他量測與調整建議，也不用於任何風阻估算。": [
+"The horizontal axis is time, not a measured crank angle: each stroke runs from the moment the foot is detected crossing over the top of the pedal path to the next such moment, and is split into 24 equal time bins using the real frame timestamps. Pedalling speed is not constant within a stroke, so % of time cannot be converted to crank position. Each stroke gives a median per bin, then the median across strokes is taken; unreliable frames, rejected strokes and strokes where the measured side changed are left out, and a bin with fewer than 3 strokes stays empty with no interpolation. This curve is for observation only: it does not affect the other measurements or the recommendations, and is not used for any aerodynamic estimate.",
+"横軸は時間で、計測したクランク角ではありません。各回転は、足がペダル軌道の上側を越えたと検出した時点から次に検出した時点までとし、実際のフレームのタイムスタンプで 24 の等しい時間区間に分けます。1 回転の中でペダリング速度は一定ではないため、時間の割合をクランク位置に換算することはできません。回転ごとに各区間の中央値を取り、さらに回転間の中央値を取ります。信頼度の低いフレーム、除外された回転、計測側が変わった回転は含めず、3 回転に満たない区間は空白のままで補間しません。このカーブは観察用で、他の計測値や調整の提案には影響せず、空力の推定にも使いません。"
+],
+"此曲線來自錄影記錄，不包含之後的手動校正。": [
+"This curve comes from the recording and does not include later manual corrections.",
+"このカーブは記録時のもので、その後の手動補正は反映されません。"
+]
 };
