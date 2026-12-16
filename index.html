@@ -170,6 +170,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <a href="#body" data-v="body">3 騎士身材</a>
   <a href="#report" data-v="report">4 Fit 報告</a>
   <a href="#history" data-v="history">5 客戶與紀錄</a>
+  <a href="aero.html">6 風阻測試</a>
   <a href="#changes" data-v="changes">更新紀錄</a>
  </nav>
 </header>
@@ -350,6 +351,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.23 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>風阻測試頁加上 3D 建模示範影片（1 分 48 秒，中英雙字幕）</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.22 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>風阻測試頁新增「3D 掃描」：用兩台攝影機或照片自動去背，重建騎士 3D 外形，並用正面照實測正面面積校正；也可匯入手機掃描 App 的 GLB／OBJ／STL／PLY 檔。Fit 報告會標示是否使用掃描模型（使用者需求）</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.21 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>新增「6 風阻測試」頁：依 fitting 數據建立 3D 騎士與安全帽模型，估算正面面積與多個偏航角的 CdA、顯示氣流示意，並可匯出 STL 給 CFD 使用；估算結果會顯示在 Fit 報告（使用者需求）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.20 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>調整建議加上「可信度」（貼紙或手動校正確認為高、純 AI 為中、接近邊界為低）；膝角同時顯示屈曲角，報告說明靜態與動態量法的參考範圍不同，並加入 Millour 等（2019）研究（使用者回饋）</li><li>首頁標題下方加上作者姓名與聯絡 email</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.19 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>儲存失敗時會顯示提示：瀏覽器無法儲存資料（例如無痕模式或空間已滿）時，頁面上方出現紅色提醒，請改用「下載原始數據」或列印 PDF 保存（Codex 審查回饋）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.18 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>調整建議暫停自動換算毫米數，只給調整方向與複測步驟（舊版會把角度直接換算成零件位移，例如登山車建議縮把 340 mm、軀幹角推出把手降低 106 mm）</li><li>貼紙模式改以實際命中判定：關鍵畫面沒有偵測到貼紙時視同 AI 量測，不會直接觸發調整；手動校正的關節點也算確認</li><li>KOPS 分開「範圍內」「接近邊界」「超出」，接近邊界時改為建議複測，不再顯示「合適」</li><li>把手寬度建議只用於公路彎把，登山車、TT 與鐵人不再套用肩寬規則</li><li>記錄時鎖定量測側與方向，避免兩條腿拼成一圈；關節被遮擋太多、速度異常的圈會被捨棄，報告顯示捨棄圈數與貼紙命中率</li><li>影片分析改用影片本身的時間分圈與計算踏頻，暫停、拖曳或改變播放速度不再影響結果</li><li>Self-fit 模式 30 秒自動停止記錄，畫面暫時找不到騎士時也會生效</li></ul></div>
@@ -390,7 +394,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.20"></script>
+<script src="i18n.js?v=1.23"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -913,6 +917,7 @@ const REFS=[
 ];
 const refsHtml=()=>'<ul class="note" style="padding-left:18px">'+REFS.map(r=>'<li><b>'+esc(r[0])+tr('</b>：')+esc(r[1])+' <a href="'+r[2]+tr('" target="_blank" rel="noopener">來源</a></li>')).join('')+'</ul>';
 /* ---------- report ---------- */
+function aeroHtml(){let x;try{x=JSON.parse(localStorage.getItem('bf.aero'))}catch(e){}if(!x||!Number.isFinite(x.cda))return '';const PN={hoods:'握變把',drops:'握下把',aero:'休息把／TT'},HN={road:'一般公路帽',aero:'氣動公路帽',tt:'計時帽'};let h=tr('<h3>3D 風阻估算</h3><p>')+'CdA <b>'+x.cda.toFixed(3)+'</b> m²・'+tr('正面面積 ')+(+x.A).toFixed(3)+' m²・'+esc(tr(PN[x.pos]||String(x.pos||'')))+'・'+esc(tr(HN[x.helmet]||String(x.helmet||'')))+(x.scan?'・'+tr('掃描模型')+(Number.isFinite(x.frontA)?tr('（實測正面面積 ')+(+x.frontA).toFixed(3)+tr(' m²）'):''):'')+(Number.isFinite(x.W)?'・'+x.v+tr(' km/h 約 ')+x.W+' W':'')+tr('（估算日期 ')+esc(x.date||'')+tr('）</p>');if(Array.isArray(x.yaw)&&x.yaw.length)h+=tr('<table class="stack"><thead><tr><th>偏航角</th><th class="num">正面面積</th><th class="num">CdA</th></tr></thead><tbody>')+x.yaw.map(r=>'<tr><td>'+(+r.y)+'°</td><td class="num">'+(+r.A).toFixed(3)+' m²</td><td class="num">'+(+r.cda).toFixed(3)+'</td></tr>').join('')+'</tbody></table>';return h+tr('<p class="note">由「6 風阻測試」頁的 3D 模型估算，不是風洞或實測數據，適合同一人前後比較。</p>')}
 function renderReport(){
  const a=S.analysis,R=RANGES[S.disc],{out,dlt}=recommend(),rd=S.rider,B=S.bike;
  let h='<h2>Bike fit report</h2><div class="note">'+esc(DISC[S.disc])+tr(' · 動態姿勢分析')+(a&&a.sample?tr(' · 目前顯示範例數據'):'')+'</div>';
@@ -928,6 +933,7 @@ function renderReport(){
   h+=tr('<h3>騎乘數據（記錄期間）</h3><table class="stack"><thead><tr><th>平均功率</th><th>最大功率</th><th>平均心率</th><th>最大心率</th><th>踏頻</th><th>左右平衡</th></tr></thead><tbody><tr><td>')+r0(a.power)+' W</td><td>'+r0(a.pMax)+' W</td><td>'+r0(a.hr)+' bpm</td><td>'+r0(a.hrMax)+' bpm</td><td>'+r0(a.sCad)+' rpm</td><td>'+bl+tr('</td></tr></tbody></table><p class="note">調整前後在相同功率或心率下比較角度，結果最有意義。</p>')}
  if(snaps.bdc||snaps.tdc||snaps.kops)h+=tr('<h3>關鍵位置截圖</h3><div class="snaps">')+[['bdc',tr('下死點（膝角最大）')],['tdc',tr('上死點（膝角最小）')],['kops',tr('3 點鐘（KOPS）')]].filter(x=>snaps[x[0]]).map(x=>'<figure><img src="'+snaps[x[0]]+'" alt="'+x[1]+'"><figcaption>'+x[1]+'</figcaption></figure>').join('')+'</div>';
  h+=frontReport(a);
+ h+=aeroHtml();
  h+=tr('<h3>調整建議</h3>')+(out.length?'<ul class="recs">'+out.map(o=>'<li class="'+(o.ok?'good':'')+'"><b>'+esc(o.t)+'</b><p>'+esc(o.w)+'</p>'+(o.a?'<p class="note">'+esc(o.a)+'</p>':'')+(o.c?'<p class="note">'+tr('可信度：')+esc(o.c)+'</p>':'')+'</li>').join('')+'</ul>':tr('<p class="note">完成動態分析後產生。</p>'));
  const uci=uciCheck(dlt);
  if(uci){h+=tr('<h3>UCI 計時車規則檢查（以目前尺寸計算）</h3><table class="stack"><thead><tr><th>項目</th><th>限制</th><th class="num">數值</th><th>判定</th></tr></thead><tbody>')+uci.map(r=>'<tr><td>'+r.n+'</td><td>'+r.lim+'</td><td class="num">'+(r.cur==null?tr('未填'):r.cur+' mm')+'</td><td class="'+(r.ok==null?'':r.ok?'ok':'bad')+'">'+(r.ok==null?'—':r.ok?tr('符合'):tr('超出'))+'</td></tr>').join('')+tr('</tbody></table><p class="note">依 UCI 技術規則（身高類別：未滿 180、180–189.9、190 cm 以上）。比賽前請以 UCI 最新規則與裁判量測為準；身高請填在「騎士身材」。</p>')}
@@ -940,7 +946,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.20 (2026-12-15)';
+const APPV='1.23 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
