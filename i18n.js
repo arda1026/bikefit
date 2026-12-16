@@ -3790,5 +3790,8 @@ window.I18N={
 "此曲線來自錄影記錄，不包含之後的手動校正。": [
 "This curve comes from the recording and does not include later manual corrections.",
 "このカーブは記録時のもので、その後の手動補正は反映されません。"
-]
+],
+"沒頂風瓦數卻比別人高？還是換換病發作想改車？": ["No headwind, yet you need more watts than everyone else? Or just got the upgrade itch?", "向かい風でもないのに人よりワットが必要？それともパーツ交換病が出た？"],
+"側拍 AI 姿勢診斷 · 車架與零件（龍頭/曲柄/坐墊）幾何推算 · 30 秒生成專屬 Fit 報告": ["Side-view AI posture diagnosis · Frame and part (stem / crank / saddle) geometry · Your own Fit report in 30 seconds", "側面 AI 姿勢診断 · フレームとパーツ（ステム／クランク／サドル）のジオメトリ推定 · 30 秒で専用 Fit レポート"],
+"首頁換上新的主標題與副標題": ["New main title and subtitle on the home page", "トップページのタイトルとサブタイトルを変更"]
 };

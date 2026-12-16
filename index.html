@@ -40,7 +40,7 @@ h1,h2,h3{font-family:var(--font);font-weight:700;letter-spacing:-.02em;line-heig
 .scroll{overflow-x:auto}
 header{background:var(--red);color:#fff}
 .hin{max-width:1240px;margin:auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(24px,3vw,34px);font-weight:700}
+header h1{font-size:clamp(21px,2.6vw,32px);font-weight:700;text-wrap:balance}
 header p{margin:2px 0 0;opacity:.9;font-size:15px}
 .hctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hctl label{font-size:14px;opacity:.95}
@@ -150,7 +150,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <header>
  <div class="hin">
-  <div><h1>Bike fitting 工作台</h1><p>側拍 AI 姿勢分析 · 單車尺寸 · 身材推算 · Fit 報告</p><p class="noprint" style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a id="verTag" href="#changes" style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px;color:#fff;text-decoration:none"></a><span id="views"></span><span style="font-size:13px;opacity:.92">作者 Chi-Ta He（何啟達）・</span><a href="mailto:arda1026@gmail.com" style="font-size:13px;color:#fff">arda1026@gmail.com</a></p></div>
+  <div><h1>沒頂風瓦數卻比別人高？還是換換病發作想改車？</h1><p>側拍 AI 姿勢診斷 · 車架與零件（龍頭/曲柄/坐墊）幾何推算 · 30 秒生成專屬 Fit 報告</p><p class="noprint" style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a id="verTag" href="#changes" style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px;color:#fff;text-decoration:none"></a><span id="views"></span><span style="font-size:13px;opacity:.92">作者 Chi-Ta He（何啟達）・</span><a href="mailto:arda1026@gmail.com" style="font-size:13px;color:#fff">arda1026@gmail.com</a></p></div>
   <div class="hctl">
    <select id="lang" aria-label="Language" class="noprint notranslate" translate="no"><option value="zh">中文（繁體）</option><option value="en">English</option><option value="ja">日本語</option></select>
    <label for="mode">模式</label>
@@ -369,6 +369,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.31 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>首頁換上新的主標題與副標題</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.30 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>Fit 報告新增側拍膝角曲線。每圈按時間分成 24 段，可展開查看膝角中位數和有效圈數。少於 3 圈的區間留白。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.29 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>正面照片可用已知長度定標。3D 騎士模型每圈取樣 24 次，顯示投影面積的平均值與範圍。</li><li>風阻結果與比較基準依客戶分開儲存。報告標明 CdA 和功率為示意值，並取消固定的安全帽減阻加成。</li><li>修正多鏡頭重複選取、切換後殘留舊資料、鏡頭位置檢查及 TT 寬度換算問題。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.28 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）</li></ul></div>
@@ -419,7 +420,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.30"></script>
+<script src="i18n.js?v=1.31"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -1027,7 +1028,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.30 (2026-12-16)';
+const APPV='1.31 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
