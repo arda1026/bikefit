@@ -3333,5 +3333,61 @@ window.I18N={
 "The second camera can be set to \"Front\" or \"Rear\". The rear view is best for pelvic sway, pelvic height difference and left/right knee tracking; sides are assigned by image position, and the report labels it as rear-view analysis (user request)",
 "2台目カメラを「正面」または「後方」に設定可能に。後方視点は骨盤の左右の揺れ・高さの差・左右の膝の軌跡を見るのに最適で、左右は画面上の位置で判定。レポートには後方解析と表示（ユーザー要望）"
 ],
-"後方輪廓面積": ["Rear outline area","後方輪郭面積"]
+"後方輪廓面積": ["Rear outline area","後方輪郭面積"],
+"＋ 第三鏡頭（": [
+"+ Third camera (",
+"＋ 3台目カメラ（"
+],
+"分析）": [
+" analysis)",
+"解析）"
+],
+"分析模型載入失敗：": [
+" analysis model failed to load: ",
+"解析モデルの読み込みに失敗："
+],
+"只偵測到兩台攝影機。接上第三台後，在第三畫面右上角選擇它。": [
+"Only two cameras detected. Connect a third one, then pick it at the top right of the third view.",
+"カメラが 2 台しか検出されません。3 台目を接続し、3 つ目の画面右上で選択してください。"
+],
+"第三鏡頭開啟失敗：": [
+"Third camera failed to open: ",
+"3台目カメラを開けません："
+],
+"<h3>後方分析</h3>": [
+"<h3>Rear-view analysis</h3>",
+"<h3>後方解析</h3>"
+],
+"<h3>正面分析</h3>": [
+"<h3>Front-view analysis</h3>",
+"<h3>正面解析</h3>"
+],
+"第二鏡頭方向": [
+"Second camera direction",
+"2台目カメラの向き"
+],
+"第三鏡頭": [
+"Third camera",
+"3台目カメラ"
+],
+"第二鏡頭（正面／後方）型號": [
+"Second camera (front / rear) model",
+"2台目カメラ（正面／後方）の機種"
+],
+"第二鏡頭型號": [
+"Second camera model",
+"2台目カメラの機種"
+],
+"第三鏡頭型號": [
+"Third camera model",
+"3台目カメラの機種"
+],
+"＋ 第三鏡頭（後方分析）": [
+"+ Third camera (rear analysis)",
+"＋ 3台目カメラ（後方解析）"
+],
+"可以三個鏡頭同時開：側面＋正面＋後方。開了第二鏡頭後會出現「＋ 第三鏡頭」，第三鏡頭自動取第二鏡頭的另一個方向（第二選正面，第三就是後方），報告會分別列出正面分析與後方分析（使用者需求）": [
+"All three cameras can run at once: side + front + rear. After opening the second camera, a \"+ Third camera\" button appears; the third camera automatically takes the other direction (if the second is front, the third is rear), and the report lists front and rear analysis separately (user request)",
+"3 台のカメラを同時に使用可能に：側面＋正面＋後方。2台目を開くと「＋ 3台目カメラ」が表示され、3台目は自動的に2台目と反対の向き（2台目が正面なら3台目は後方）になります。レポートには正面解析と後方解析を別々に表示（ユーザー要望）"
+]
 };
