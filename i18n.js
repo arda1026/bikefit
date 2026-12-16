@@ -1,5 +1,13 @@
 // UI translations: 繁中 key -> [English, 日本語]
 window.I18N={
+  "Fit 報告新增上半身姿勢穩定度。側面按圈統計軀幹角，正面與後方按畫格統計肩膀傾斜與手肘間距，只有正面顯示鼻尖位置。": [
+    "Fit reports now show upper-body stability. Side views summarize torso angle by cycle. Front and rear views summarize shoulder tilt and elbow spacing by frame. Nose position is shown only from the front.",
+    "Fit レポートに上半身の姿勢の安定性を追加しました。側面はペダル 1 回転ごとに体幹角、正面と背面はフレームごとに肩の傾きと肘の間隔を集計します。鼻先の位置は正面のみ表示します。"
+  ],
+  "歷史紀錄的差值只與同一位騎士、同一騎乘項目的前一筆紀錄比較。": [
+    "History differences now use the previous saved record for the same rider and discipline only.",
+    "履歴の差分は、同じライダーの同じ種目で前回保存した記録とのみ比較します。"
+  ],
   "Fit 報告新增側拍膝角曲線。每圈按時間分成 24 段，可展開查看膝角中位數和有效圈數。少於 3 圈的區間留白。": [
     "Fit reports now chart side-view knee angles across 24 time intervals per pedal cycle. Expand the table for median angles and contributing cycles. Intervals with fewer than 3 cycles are left blank.",
     "Fit レポートに側面から見た膝角度のグラフを追加しました。1 回転を時間で 24 等分し、表を開くと中央値と有効な回転数を確認できます。3 回転分に満たない区間は空白になります。"
@@ -1532,9 +1540,9 @@ window.I18N={
 "\" aria-label=\"Delete\">Delete</button></td></tr>",
 "\" aria-label=\"削除\">削除</button></td></tr>"
 ],
-"</tbody></table><p class=\"note\">括號內為與前一筆的差異。</p>": [
-"</tbody></table><p class=\"note\">Values in brackets are the change from the previous record.</p>",
-"</tbody></table><p class=\"note\">括弧内は前回の記録との差です。</p>"
+"</tbody></table><p class=\"note\">括號內為與同一客戶、同一項目前一筆已儲存紀錄的差異；沒有可比對的紀錄時不顯示。</p>": [
+"</tbody></table><p class=\"note\">Values in brackets are the change from the same client's previous saved record in the same discipline; nothing is shown when there is no such record.</p>",
+"</tbody></table><p class=\"note\">括弧内は同じクライアント・同じ種目の前回の保存記録との差です。該当する記録がない場合は表示されません。</p>"
 ],
 " 筆 fit 紀錄": [
 " fit records",
@@ -1972,25 +1980,9 @@ window.I18N={
 "Could be habit or neck tension; watch for neck and shoulder pain on long rides.",
 "癖や首のこわばりの可能性。長時間走行では首・肩の痛みに注意してください。"
 ],
-"墊肘可再收窄": [
-"Pads could be narrower",
-"パッドをもう少し狭くできます"
-],
-"手肘寬度約為肩寬的 ": [
-"Elbow width is about ",
-"肘幅は肩幅の約 "
-],
 "%。": [
 "% of shoulder width.",
 "%。"
-],
-"手肘收到肩膀內側通常能減少正面面積；每次縮 10–20 mm，確認呼吸與操控仍舒適。": [
-"Bringing elbows inside the shoulders usually reduces frontal area; narrow 10–20 mm at a time and make sure breathing and handling stay comfortable.",
-"肘を肩の内側に収めると通常は前面投影面積が減ります。1回10–20 mmずつ狭め、呼吸と操作性が快適か確認してください。"
-],
-"手肘寬度在肩膀內側": [
-"Elbows are inside shoulder width",
-"肘幅は肩幅の内側"
 ],
 "<h3>正面分析（第二鏡頭）</h3><table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">量測</th><th>說明</th></tr></thead><tbody>": [
 "<h3>Front-view analysis (second camera)</h3><table class=\"stack\"><thead><tr><th>Item</th><th class=\"num\">Measured</th><th>Notes</th></tr></thead><tbody>",
@@ -2051,10 +2043,6 @@ window.I18N={
 "頭部高於肩線": [
 "Head above shoulder line",
 "肩ラインからの頭の高さ"
-],
-"以肩寬百分比；計時車越低越空力": [
-"As % of shoulder width; for TT, lower is more aero",
-"肩幅に対する%。TTでは低いほどエアロ"
 ],
 "肩寬": [
 "Shoulder width",
@@ -3790,5 +3778,97 @@ window.I18N={
 "此曲線來自錄影記錄，不包含之後的手動校正。": [
 "This curve comes from the recording and does not include later manual corrections.",
 "このカーブは記録時のもので、その後の手動補正は反映されません。"
+],
+"上半身姿勢穩定度（風阻比較用）": [
+"Upper-body posture stability (for aero comparisons)",
+"上半身の姿勢の安定性（空力比較用）"
+],
+"比較兩次風阻測試前，先確認上半身姿勢是否相同、是否穩定。每個項目列出中位數、P5–P95 區間（第 5 到第 95 百分位）與有效數量；側面以「圈」為單位，正面與後方以「畫格」為單位，各鏡頭分開統計。": [
+"Before comparing two aero tests, check that the upper-body posture was the same and steady in both. Each item shows the median, the P5–P95 interval (5th to 95th percentile) and the number of valid samples. The side view is counted per pedal stroke, the front and rear views per video frame, and each camera is summarized separately.",
+"2 回の空力テストを比べる前に、上半身の姿勢が同じで安定していたかを確認します。各項目に中央値、P5–P95 区間（5～95 パーセンタイル）、有効数を表示します。側面は「回転」単位、正面と後方は「フレーム」単位で、カメラごとに分けて集計します。"
+],
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">中位數</th><th class=\"num\">P5–P95</th><th class=\"num\">有效數</th><th>說明</th></tr></thead><tbody>": [
+"<table class=\"stack\"><thead><tr><th>Item</th><th class=\"num\">Median</th><th class=\"num\">P5–P95</th><th class=\"num\">Valid</th><th>Notes</th></tr></thead><tbody>",
+"<table class=\"stack\"><thead><tr><th>項目</th><th class=\"num\">中央値</th><th class=\"num\">P5–P95</th><th class=\"num\">有効数</th><th>説明</th></tr></thead><tbody>"
+],
+"側面鏡頭（每圈統計）": [
+"Side camera (per pedal stroke)",
+"側面カメラ（回転ごとの集計）"
+],
+"正面鏡頭（每畫格統計）": [
+"Front camera (per frame)",
+"正面カメラ（フレームごとの集計）"
+],
+"後方鏡頭（每畫格統計）": [
+"Rear camera (per frame)",
+"後方カメラ（フレームごとの集計）"
+],
+"軀幹角（肩–髖連線）": [
+"Torso angle (shoulder–hip line)",
+"体幹角（肩–股関節ライン）"
+],
+"肩–髖連線與水平線的夾角，不是脊椎彎曲度。每圈先取中位數，再跨圈統計。": [
+"Angle between the shoulder–hip line and horizontal; not spinal curvature. One median per stroke, then summarized across strokes.",
+"肩–股関節ラインと水平線の角度で、背骨の曲がり具合ではありません。回転ごとに中央値を取り、回転間で集計します。"
+],
+"手肘間距（% 肩距）": [
+"Elbow span (% of shoulder span)",
+"肘の間隔（肩間距離比 %）"
+],
+"左右手肘距離 ÷ 左右肩膀距離": [
+"Distance between the elbows ÷ distance between the shoulders",
+"左右の肘の距離 ÷ 左右の肩の距離"
+],
+"鼻尖高度（% 肩距）": [
+"Nose height (% of shoulder span)",
+"鼻先の高さ（肩間距離比 %）"
+],
+"鼻尖高於肩線的距離 ÷ 肩距；正值＝在肩線上方": [
+"Height of the nose above the shoulder line ÷ shoulder span; positive = above the line",
+"肩ラインから鼻先までの高さ ÷ 肩間距離。正の値＝肩ラインより上"
+],
+"鼻尖水平偏移（% 肩距）": [
+"Nose horizontal offset (% of shoulder span)",
+"鼻先の左右のずれ（肩間距離比 %）"
+],
+"鼻尖偏離兩肩中點的水平距離 ÷ 肩距；正值＝偏向畫面右側": [
+"Horizontal distance of the nose from the shoulder midpoint ÷ shoulder span; positive = toward frame right",
+"両肩の中点から鼻先までの水平距離 ÷ 肩間距離。正の値＝画面右寄り"
+],
+" ～ ": [
+" to ",
+" ～ "
+],
+"（需 ≥": [
+" (needs ≥",
+"（必要数 ≥"
+],
+"後方視角看不到臉，因此不量測頭部位置。": [
+"The face is not visible from behind, so head position is not measured in the rear view.",
+"後方からは顔が見えないため、頭の位置は計測しません。"
+],
+"側面": [
+"Side",
+"側面"
+],
+"此紀錄沒有以下視角的姿勢穩定度資料：": [
+"This record has no posture stability data for: ",
+"この記録には次の視点の姿勢安定性データがありません："
+],
+"門檻：側面至少要有 3 圈被接受、且肩與髖關節點可靠的完整圈；正面與後方的每個項目至少要有 20 個相關關節點（肩、肘、鼻尖）清楚可見、且肩距有效的畫格。未達門檻的項目顯示「資料不足」，不以 0 或估計值代替。這些數值只描述記錄期間的姿勢，不代表空氣阻力大小，不用於任何風阻估算，也不產生調整建議。": [
+"Thresholds: the side view needs at least 3 accepted full strokes with reliable shoulder and hip landmarks. Each front or rear item needs at least 20 frames in which its landmarks (shoulders, elbows, nose) are clearly visible and the shoulder span is usable. Items below the threshold show \"Not enough data\" instead of 0 or an estimate. These figures only describe the posture during the recording. They do not indicate how much air resistance there is, are not used in any aero estimate, and produce no adjustment advice.",
+"基準：側面は、採用された完全な回転のうち肩と股関節の点が信頼できるものが 3 回転以上必要です。正面と後方の各項目は、関係する点（肩、肘、鼻先）がはっきり見え、肩間距離が有効なフレームが 20 以上必要です。基準に満たない項目は「データ不足」と表示し、0 や推定値で埋めません。これらの数値は記録中の姿勢を示すだけで、空気抵抗の大小を表すものではなく、空力の推定には使わず、調整の提案も行いません。"
+],
+"軀幹角穩定度來自錄影記錄，不包含之後的手動校正。": [
+"Torso angle stability comes from the recording and does not include later manual corrections.",
+"体幹角の安定性は記録時のもので、その後の手動補正は反映されません。"
+],
+"沒有可用的比例尺（未填把手寬度 L／計時車的 PW，或手腕、手肘清楚可見的畫格不足 20 格），長度以像素表示。": [
+"No usable scale (bar width L, or PW for TT, not entered, or fewer than 20 frames with clearly visible wrists or elbows); lengths shown in pixels.",
+"使える縮尺がありません（ハンドル幅 L／TT の PW が未入力、または手首・肘がはっきり見えるフレームが 20 未満）。長さはピクセル表示です。"
+],
+"此紀錄來自舊版，當時未檢查頭、肘、腕關節點的可見度，因此不顯示頭部、手肘、握點數值與 mm 換算；重新記錄即可取得。": [
+"This record is from an older version that did not check head, elbow and wrist landmark visibility, so head, elbow and grip values and mm conversions are not shown. Record again to get them.",
+"この記録は旧バージョンのもので、頭・肘・手首の点の見え方を確認していなかったため、頭部・肘・グリップの数値と mm 換算は表示しません。記録し直すと表示されます。"
 ]
 };

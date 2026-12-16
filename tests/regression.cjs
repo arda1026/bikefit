@@ -24,7 +24,7 @@ function obj(name) { // a multi-line `const name={ … };`
 }
 
 const SRC = [
-  line('r0'), line('r1'), line('sgn'), line('median'), line('sd'), line('DEG'), obj('RANGES'), line('isTT'),
+  line('r0'), line('r1'), line('sgn'), line('median'), line('sd'), line('pStat'), line('DEG'), obj('RANGES'), line('isTT'),
   line('KFRONT'), line('EVK'), line('MKMIN'), line('verified'), line('hitAll'),
   fn('status'), fn('recommend'), fn('finish'), fn('summarize'), line('trail'), line('newCycle'), fn('feed'),
 ].join('\n');
@@ -166,7 +166,7 @@ check('knee curve: labelled as time from the upper foot crossing', k60.s.kneeCur
 // existing metrics do not depend on the curve data
 {
   const cs = JSON.parse(JSON.stringify(k60.T.cycles)), bare = cs.map(({ kc, side, ...r }) => r);
-  const sm = list => { const r = JSON.parse(JSON.stringify(run({ S: { bike: { U: 170 } }, T: k60.T }, 'summarize(' + JSON.stringify(list) + ')'))); delete r.kneeCurve; delete r.at; return JSON.stringify(r); };
+  const sm = list => { const r = JSON.parse(JSON.stringify(run({ S: { bike: { U: 170 } }, T: k60.T }, 'summarize(' + JSON.stringify(list) + ')'))); delete r.kneeCurve; delete r.posture; delete r.at; return JSON.stringify(r); }; // posture (v1.31) is display-only too; covered in tests/posture.cjs
   check('knee curve: all other summarize() fields are identical with and without curve data', sm(cs) === sm(bare) && /"kneeExt"/.test(sm(cs)), sm(bare));
   const old = run({ S: { bike: { U: 170 } }, T: k60.T }, 'summarize(' + JSON.stringify(bare) + ')');
   check('knee curve: cycles without curve data → no kneeCurve at all', old.kneeCurve === undefined && old.n === cs.length, old.kneeCurve);
@@ -268,7 +268,7 @@ check('knee curve: labelled as time from the upper foot crossing', k60.s.kneeCur
 }
 
 // ---- summarizeFront uses the same scale rule as the live tiles (fScaleLive) ----
-const FSRC = [line('median'), line('isTT'), line('fPct'), line('v2View'), line('camView'), fn('fScaleLive'), fn('summarizeFront')].join('\n');
+const FSRC = [line('median'), line('pStat'), line('isTT'), line('fPct'), line('FMIN'), line('fRef'), line('v2View'), line('camView'), fn('fScaleLive'), fn('summarizeFront')].join('\n');
 const fsc = (disc, bike) => {
   const arr = v => Array(30).fill(v);
   const F = { t0: 0, n: 30, pel: arr(1), shT: arr(1), head: arr(0), headUp: arr(0), kL: arr(10), kR: arr(12), shW: arr(200), elW: arr(100), wrW: arr(200), hipW: arr(150), area: arr(5e4) };

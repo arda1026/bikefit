@@ -369,6 +369,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.31 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>Fit 報告新增上半身姿勢穩定度。側面按圈統計軀幹角，正面與後方按畫格統計肩膀傾斜與手肘間距，只有正面顯示鼻尖位置。</li><li>歷史紀錄的差值只與同一位騎士、同一騎乘項目的前一筆紀錄比較。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.30 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>Fit 報告新增側拍膝角曲線。每圈按時間分成 24 段，可展開查看膝角中位數和有效圈數。少於 3 圈的區間留白。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.29 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>正面照片可用已知長度定標。3D 騎士模型每圈取樣 24 次，顯示投影面積的平均值與範圍。</li><li>風阻結果與比較基準依客戶分開儲存。報告標明 CdA 和功率為示意值，並取消固定的安全帽減阻加成。</li><li>修正多鏡頭重複選取、切換後殘留舊資料、鏡頭位置檢查及 TT 寬度換算問題。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.28 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）</li></ul></div>
@@ -419,7 +420,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.30"></script>
+<script src="i18n.js?v=1.31"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -439,6 +440,8 @@ const r1=v=>Number.isFinite(v)?(Math.round(v*10)/10).toFixed(1):'–';
 const sgn=v=>v>0?'+'+v:''+v;
 const median=a=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return NaN;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const sd=a=>{a=a.filter(Number.isFinite);if(a.length<2)return NaN;const m=a.reduce((s,x)=>s+x,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+// posture stability (v1.31): median and P5–P95 (linear interpolation) of the finite values, rounded to 0.1; all null — never 0 — when fewer than min are valid
+const pStat=(a,min)=>{a=(Array.isArray(a)?a:[]).filter(Number.isFinite).sort((x,y)=>x-y);const n=a.length,q=p=>{const i=(n-1)*p,l=Math.floor(i),h=Math.ceil(i);return Math.round((a[l]+(a[h]-a[l])*(i-l))*10)/10};return n>=min&&n>0?{med:q(.5),p5:q(.05),p95:q(.95),n}:{med:null,p5:null,p95:null,n}};
 const stamp=(t=Date.now())=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const DEG=180/Math.PI;
@@ -760,7 +763,7 @@ let snapW={},snapC={};
 function resetTracker(){if(typeof resetFront==='function')resetFront();recS={p:[],hr:[],cad:[],bal:[]};T={cx:null,cy:null,n:0,prevDx:null,lastB:0,cur:null,cycles:[],t0:performance.now(),lock:null,lastT:null,tA:null,tB:null,rej:{time:0,span:0,occl:0}};trail.length=0;SNAPK.forEach(k=>{snapW[k]=mkCanvas();snapC[k]=mkCanvas()})}
 resetTracker();
 function grab(k){const c=snapW[k],w=Math.min(640,cv.width),h=Math.round(cv.height*w/cv.width);c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h)}
-const newCycle=t=>({t,kneeMax:-1,kneeMin:999,hipMin:999,torso:[],shoulder:[],elbow:[],ankMin:999,ankMax:-1,fwd:-1e9,kopsPx:NaN,bxMin:1e9,bxMax:-1e9,thigh:[],shank:[],ua:[],fa:[],trunk:[],nf:0,bad:0,mkN:{},ev:{},ankLoEv:false,ankHiEv:false,ks:[],side:null,mix:false});
+const newCycle=t=>({t,kneeMax:-1,kneeMin:999,hipMin:999,torso:[],shoulder:[],elbow:[],ankMin:999,ankMax:-1,fwd:-1e9,kopsPx:NaN,bxMin:1e9,bxMax:-1e9,thigh:[],shank:[],ua:[],fa:[],trunk:[],nf:0,bad:0,mkN:{},ev:{},ankLoEv:false,ankHiEv:false,ks:[],pt:[],side:null,mix:false});
 const hitAll=(m,ks)=>!!m.mk&&ks.every(k=>m.mk[k]);
 function feed(m,now){
  // now: media time (ms) for video files, wall clock for the camera. Going backwards or jumping >1 s (seek, stall) drops the partial cycle.
@@ -774,10 +777,13 @@ function feed(m,now){
  // knee-curve sample (v1.30): [time since the cycle's upper foot crossing, knee angle], real timestamps only; frames that fail the
  // occlusion rule are skipped (never filled in) and a cycle whose measured side changes is marked mixed and kept out of the curve.
  const kOk=Number.isFinite(m.knee)&&(m.q>=.5||hitAll(m,['hip','kn','an']));
+ // posture torso sample (v1.31): shoulder–hip line angle, kept only when both of its landmarks are reliable (marker hit or visibility ≥ 0.5)
+ const pv=k=>!!(m.mk&&m.mk[k])||!!(m.pts[k]&&m.pts[k].v>=.5),tOk=Number.isFinite(m.torso)&&pv('sh')&&pv('hip');
  const c=T.cur;
  if(c){
   if(c.side!==m.side)c.mix=true;
   if(kOk&&c.ks)c.ks.push(now-c.t,m.knee);
+  if(tOk&&c.pt)c.pt.push(m.torso);
   c.nf++;if(!(m.q>=.5)&&!hitAll(m,['hip','kn','an']))c.bad++;
   if(m.mk)for(const k in m.mk)c.mkN[k]=(c.mkN[k]||0)+1;
   if(m.knee>c.kneeMax){c.kneeMax=m.knee;c.ev.kneeExt=hitAll(m,EVK.kneeExt);if(rec)grab('bdc')}
@@ -805,7 +811,9 @@ function finish(c,now){
  // knee curve: 24 equal TIME bins between two detected upper foot crossings (normalized time, not crank angle);
  // per-bin median of the reliable frames, null where none fell (stall, occlusion) — no interpolation.
  let kc=null;if(c.ks&&c.ks.length&&!c.mix){const b=Array.from({length:24},()=>[]);for(let i=0;i<c.ks.length;i+=2){const f=c.ks[i]/dur;if(f>=0&&f<1)b[Math.floor(f*24)].push(c.ks[i+1])}kc=b.map(x=>x.length?median(x):null)}
- const cy={kneeExt:c.kneeMax,kneeFlex:c.kneeMin,hipMin:c.hipMin,torso:median(c.torso),shoulder:median(c.shoulder),elbow:median(c.elbow),ankRom:c.ankMax-c.ankMin,kopsPx:c.kopsPx,span,dur,thigh:median(c.thigh),shank:median(c.shank),ua:median(c.ua),fa:median(c.fa),trunk:median(c.trunk),nf:c.nf,mkN:c.mkN,ev:{...c.ev,ankRom:c.ankLoEv&&c.ankHiEv},side:c.side,kc};
+ const cy={kneeExt:c.kneeMax,kneeFlex:c.kneeMin,hipMin:c.hipMin,torso:median(c.torso),shoulder:median(c.shoulder),elbow:median(c.elbow),ankRom:c.ankMax-c.ankMin,kopsPx:c.kopsPx,span,dur,thigh:median(c.thigh),shank:median(c.shank),ua:median(c.ua),fa:median(c.fa),trunk:median(c.trunk),nf:c.nf,mkN:c.mkN,ev:{...c.ev,ankRom:c.ankLoEv&&c.ankHiEv},side:c.side,kc,
+  // posture torso (v1.31): this cycle's median, only when at least half of its frames (and ≥3) had a reliable shoulder and hip and the measured side did not change
+  pTorso:!c.mix&&c.pt&&c.pt.length>=3&&c.pt.length>=c.nf*.5?median(c.pt):null};
  T.cycles.push(cy);if(T.cycles.length>60)T.cycles.shift();
  if(rec)SNAPK.forEach(k=>{const w=snapW[k];if(w.width>1){const d=snapC[k];d.width=w.width;d.height=w.height;d.getContext('2d').drawImage(w,0,0)}});
 }
@@ -827,7 +835,12 @@ function summarize(cs){
  const ku=kcs.filter(c=>c.side===kSide),kCnt=[],kKnee=[];
  for(let i=0;i<24;i++){const v=ku.map(c=>c.kc[i]).filter(Number.isFinite);kCnt.push(v.length);kKnee.push(v.length>=3?Math.round(median(v)*10)/10:null)}
  const kneeCurve=ku.length?{v:1,bins:24,x:'time',ref:'upperFootCrossing',side:kSide,cycles:ku.length,knee:kKnee,cnt:kCnt}:undefined;
- return {kneeCurve,date:today(),ts:stamp(),at:Date.now(),secs:Math.round(secs),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kopsJC:md('kopsPx')*sc,kops:md('kopsPx')*sc+KFRONT(md('shank')*sc),cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc,side:T.lock?T.lock.side:undefined,ev,mkRate:hasMk?mkR:undefined,rej:{...T.rej}};
+ // posture stability (v1.31, display only, feeds nothing else): torso angle = shoulder–hip line vs horizontal (not spinal curvature), one median per accepted
+ // cycle of the recorded side, summarized across cycles; fewer than 3 contributing cycles → null. Cycles from before v1.31 carry no pTorso → no posture.
+ const pcs=cs.filter(c=>c.pTorso!==undefined&&(c.side==='L'||c.side==='R'));
+ let pSide=T.lock&&T.lock.side;if(!pSide){const nL=pcs.filter(c=>c.side==='L').length,nR=pcs.length-nL;pSide=nL>nR?'L':nR>nL?'R':null}
+ const posture=pcs.length?{v:1,unit:'cycle',line:'shoulderHip',side:pSide||null,cycles:pcs.filter(c=>c.side===pSide).length,torso:pStat(pcs.filter(c=>c.side===pSide).map(c=>c.pTorso),3)}:undefined;
+ return {kneeCurve,posture,date:today(),ts:stamp(),at:Date.now(),secs:Math.round(secs),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kopsJC:md('kopsPx')*sc,kops:md('kopsPx')*sc+KFRONT(md('shank')*sc),cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc,side:T.lock?T.lock.side:undefined,ev,mkRate:hasMk?mkR:undefined,rej:{...T.rej}};
 }
 $('#bRec').addEventListener('click',()=>{if(rec)stopRec(true);else{resetTracker();rec=true;recSrc=srcKind==='cam'?'攝影機即時':'影片分析';$('#bRec').textContent=tr('停止記錄');if(srcKind==='file'&&vid.paused)vid.play()}});
 function stopRec(commit){
@@ -998,6 +1011,39 @@ function kneeCurveHtml(a){
  if(Array.isArray(a.manual)&&a.manual.some(x=>x==='下死點'||x==='上死點'))h+='<p class="note">'+tr('此曲線來自錄影記錄，不包含之後的手動校正。')+'</p>';
  return h;
 }
+function postureHtml(a){
+ // v1.31: upper-body posture stability, for checking that two aero comparisons were ridden in the same posture. Display only: no metric, recommendation,
+ // scale or aero figure reads it. Side = torso angle (shoulder–hip line, not spinal curvature), one median per accepted cycle, ≥3 cycles. Front / rear =
+ // per-frame shoulder tilt and elbow span as % of shoulder span; front only = nose height and horizontal offset as % of shoulder span; ≥20 valid frames each.
+ // Stored values are re-validated here: anything that is not a finite number with enough valid samples shows as insufficient, never as 0.
+ // Reports without this data (older records, sample data, manual-only) render nothing.
+ if(!a||typeof a!=='object'||a.sample)return '';
+ const isO=o=>!!o&&typeof o==='object',nm=v=>typeof v==='number'&&Number.isFinite(v),cnt=v=>Number.isInteger(v)&&v>=0?v:0;
+ const st=(s,min)=>{const n=cnt(isO(s)?s.n:0),ok=n>=min&&nm(s.med)&&nm(s.p5)&&nm(s.p95)&&s.p5<=s.med&&s.med<=s.p95;return {ok,n}};
+ const side=isO(a.posture)&&isO(a.posture.torso)?a.posture:null,cams=[a.front,a.cam3].filter(f=>isO(f)&&isO(f.up));
+ if(!side&&!cams.length)return '';
+ const f1=v=>(Math.round(v*10)/10).toFixed(1),fs=v=>(Math.round(v*10)/10>0?'+':'')+f1(v);
+ const row=(lbl,s,min,fmt,u,cu,tot,note)=>{const q=st(s,min);return '<tr><td>'+lbl+'</td><td class="num">'+(q.ok?fmt(s.med)+u:tr('資料不足'))+'</td><td class="num">'+(q.ok?fmt(s.p5)+u+tr(' ～ ')+fmt(s.p95)+u:'–')+'</td><td class="num">'+q.n+(tot==null?'':'/'+tot)+cu+(q.ok?'':tr('（需 ≥')+min+tr('）'))+'</td><td class="note">'+note+'</td></tr>'};
+ const head=tr('<table class="stack"><thead><tr><th>項目</th><th class="num">中位數</th><th class="num">P5–P95</th><th class="num">有效數</th><th>說明</th></tr></thead><tbody>');
+ let h='<h3>'+tr('上半身姿勢穩定度（風阻比較用）')+'</h3><p class="note">'+tr('比較兩次風阻測試前，先確認上半身姿勢是否相同、是否穩定。每個項目列出中位數、P5–P95 區間（第 5 到第 95 百分位）與有效數量；側面以「圈」為單位，正面與後方以「畫格」為單位，各鏡頭分開統計。')+'</p>';
+ const seen={side:!!side};
+ if(side){
+  const sd=side.side==='L'?tr('記錄側：左'):side.side==='R'?tr('記錄側：右'):tr('記錄側：未知');
+  h+='<p><b>'+tr('側面鏡頭（每圈統計）')+'</b> <span class="note">'+sd+'</span></p>'+head+row(tr('軀幹角（肩–髖連線）'),side.torso,3,f1,'°',tr(' 圈'),null,tr('肩–髖連線與水平線的夾角，不是脊椎彎曲度。每圈先取中位數，再跨圈統計。'))+'</tbody></table>';
+ }
+ cams.forEach(f=>{
+  const rv=f.view==='rear',u=f.up,tot=Math.max(cnt(u.n),...['shT','elSp','noseUp','noseX'].map(k=>cnt(isO(u[k])?u[k].n:0))),fr=tr(' 格');seen[rv?'rear':'front']=true;
+  h+='<p><b>'+(rv?tr('後方鏡頭（每畫格統計）'):tr('正面鏡頭（每畫格統計）'))+'</b></p>'+head+row(tr('肩膀傾斜'),u.shT,20,fs,'°',fr,tot,tr('正值＝左側較低'))+row(tr('手肘間距（% 肩距）'),u.elSp,20,f1,'%',fr,tot,tr('左右手肘距離 ÷ 左右肩膀距離'))
+   // the head is never reported from behind, whatever the stored record contains
+   +(rv?'':row(tr('鼻尖高度（% 肩距）'),u.noseUp,20,fs,'%',fr,tot,tr('鼻尖高於肩線的距離 ÷ 肩距；正值＝在肩線上方'))+row(tr('鼻尖水平偏移（% 肩距）'),u.noseX,20,fs,'%',fr,tot,tr('鼻尖偏離兩肩中點的水平距離 ÷ 肩距；正值＝偏向畫面右側')))+'</tbody></table>';
+  if(rv)h+='<p class="note">'+tr('後方視角看不到臉，因此不量測頭部位置。')+'</p>';
+ });
+ const miss=[['side',tr('側面')],['front',tr('正面')],['rear',tr('後方')]].filter(x=>!seen[x[0]]).map(x=>x[1]);
+ if(miss.length)h+='<p class="note">'+tr('此紀錄沒有以下視角的姿勢穩定度資料：')+miss.join(tr('、'))+tr('。')+'</p>';
+ h+='<p class="note">'+tr('門檻：側面至少要有 3 圈被接受、且肩與髖關節點可靠的完整圈；正面與後方的每個項目至少要有 20 個相關關節點（肩、肘、鼻尖）清楚可見、且肩距有效的畫格。未達門檻的項目顯示「資料不足」，不以 0 或估計值代替。這些數值只描述記錄期間的姿勢，不代表空氣阻力大小，不用於任何風阻估算，也不產生調整建議。')+'</p>';
+ if(side&&Array.isArray(a.manual)&&a.manual.includes('上半身'))h+='<p class="note">'+tr('軀幹角穩定度來自錄影記錄，不包含之後的手動校正。')+'</p>';
+ return h;
+}
 function renderReport(){
  const a=S.analysis,R=RANGES[S.disc],{out,dlt}=recommend(),rd=S.rider,B=S.bike;
  let h='<h2>Bike fit report</h2><div class="note">'+esc(DISC[S.disc])+tr(' · 動態姿勢分析')+(a&&a.sample?tr(' · 目前顯示範例數據'):'')+'</div>';
@@ -1014,6 +1060,7 @@ function renderReport(){
   h+=tr('<h3>騎乘數據（記錄期間）</h3><table class="stack"><thead><tr><th>平均功率</th><th>最大功率</th><th>平均心率</th><th>最大心率</th><th>踏頻</th><th>左右平衡</th></tr></thead><tbody><tr><td>')+r0(a.power)+' W</td><td>'+r0(a.pMax)+' W</td><td>'+r0(a.hr)+' bpm</td><td>'+r0(a.hrMax)+' bpm</td><td>'+r0(a.sCad)+' rpm</td><td>'+bl+tr('</td></tr></tbody></table><p class="note">調整前後在相同功率或心率下比較角度，結果最有意義。</p>')}
  if(snaps.bdc||snaps.tdc||snaps.kops)h+=tr('<h3>關鍵位置截圖</h3><div class="snaps">')+[['bdc',tr('下死點（膝角最大）')],['tdc',tr('上死點（膝角最小）')],['kops',tr('3 點鐘（KOPS）')]].filter(x=>snaps[x[0]]).map(x=>'<figure><img src="'+snaps[x[0]]+'" alt="'+x[1]+'"><figcaption>'+x[1]+'</figcaption></figure>').join('')+'</div>';
  h+=frontReport(a);
+ h+=postureHtml(a);
  h+=aeroHtml();
  h+=tr('<h3>調整建議</h3>')+(out.length?'<ul class="recs">'+out.map(o=>'<li class="'+(o.ok?'good':'')+'"><b>'+esc(o.t)+'</b><p>'+esc(o.w)+'</p>'+(o.a?'<p class="note">'+esc(o.a)+'</p>':'')+(o.c?'<p class="note">'+tr('可信度：')+esc(o.c)+'</p>':'')+'</li>').join('')+'</ul>':tr('<p class="note">完成動態分析後產生。</p>'));
  const uci=uciCheck(dlt);
@@ -1027,7 +1074,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.30 (2026-12-16)';
+const APPV='1.31 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
@@ -1072,8 +1119,8 @@ function renderHist(){
  const r=getRecs().filter(x=>$('#allRec').checked||x.clientId===S.clientId);
  if(!r.length){$('#hist').innerHTML=tr('<p class="note">這位客戶還沒有紀錄。</p>');return}
  const cols=[['kneeExt',tr('膝伸')],['kneeFlex',tr('膝屈')],['hipMin',tr('髖角')],['torso',tr('軀幹')],['shoulder',tr('肩角')],['elbow',tr('肘角')],['kops','KOPS'],['power',tr('功率')],['hr',tr('心率')]],bc=[['C',tr('座高')],['G',tr('後移')],['R','Reach'],['E','Drop']];
- $('#hist').innerHTML=tr('<table><thead><tr><th>日期</th><th>騎士</th><th>項目</th>')+cols.map(c=>'<th class="num">'+c[1]+'</th>').join('')+bc.map(c=>'<th class="num">'+c[1]+'</th>').join('')+'<th></th></tr></thead><tbody>'+r.map((x,i)=>{const p=r[i+1];const df=(v,pv)=>p&&Number.isFinite(v)&&Number.isFinite(pv)&&Math.round(v-pv)?' <small class="note">('+sgn(Math.round(v-pv))+')</small>':'';
-  return '<tr><td>'+esc(x.date)+(x.a&&x.a.ts?' <small class="note">'+esc(x.a.ts.slice(11,16))+'</small>':'')+'</td><td>'+esc(x.name)+'</td><td>'+esc(DISC[x.disc]||'')+'</td>'+cols.map(c=>'<td class="num">'+r0(x.a[c[0]])+df(x.a[c[0]],p&&p.a[c[0]])+'</td>').join('')+bc.map(c=>'<td class="num">'+esc(x.bike[c[0]]??'–')+df(+x.bike[c[0]],p&&+p.bike[c[0]])+'</td>').join('')+'<td><button data-del="'+x.id+tr('" aria-label="刪除">刪除</button></td></tr>')}).join('')+tr('</tbody></table><p class="note">括號內為與前一筆的差異。</p>');
+ $('#hist').innerHTML=tr('<table><thead><tr><th>日期</th><th>騎士</th><th>項目</th>')+cols.map(c=>'<th class="num">'+c[1]+'</th>').join('')+bc.map(c=>'<th class="num">'+c[1]+'</th>').join('')+'<th></th></tr></thead><tbody>'+r.map((x,i)=>{const p=x.clientId&&x.disc?r.slice(i+1).find(y=>y.clientId===x.clientId&&y.disc===x.disc):null;const df=(v,pv)=>p&&Number.isFinite(v)&&Number.isFinite(pv)&&Math.round(v-pv)?' <small class="note">('+sgn(Math.round(v-pv))+')</small>':'';
+  return '<tr><td>'+esc(x.date)+(x.a&&x.a.ts?' <small class="note">'+esc(x.a.ts.slice(11,16))+'</small>':'')+'</td><td>'+esc(x.name)+'</td><td>'+esc(DISC[x.disc]||'')+'</td>'+cols.map(c=>'<td class="num">'+r0(x.a[c[0]])+df(x.a[c[0]],p&&p.a[c[0]])+'</td>').join('')+bc.map(c=>'<td class="num">'+esc(x.bike[c[0]]??'–')+df(+x.bike[c[0]],p&&+p.bike[c[0]])+'</td>').join('')+'<td><button data-del="'+x.id+tr('" aria-label="刪除">刪除</button></td></tr>')}).join('')+tr('</tbody></table><p class="note">括號內為與同一客戶、同一項目前一筆已儲存紀錄的差異；沒有可比對的紀錄時不顯示。</p>');
 }
 $('#hist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;putRecs(getRecs().filter(x=>String(x.id)!==id));renderHist()});
 
@@ -1343,7 +1390,7 @@ async function openCam(n,manual){
 }
 function closeCam(n){if(n===2)closeCam(3);CAMS[n].gen++;camDrop(n);lbShow();layoutCams()}
 /* ---------- front / rear view analysis ---------- */
-function mkF(){return {t0:performance.now(),n:0,pel:[],shT:[],head:[],headUp:[],kL:[],kR:[],shW:[],elW:[],wrW:[],hipW:[],area:[]}}
+function mkF(){return {t0:performance.now(),n:0,pel:[],shT:[],head:[],headUp:[],kL:[],kR:[],shW:[],elW:[],wrW:[],hipW:[],area:[],elSp:[]}}
 function resetFront(){if(!CAMS)return;[2,3].forEach(n=>{if(CAMS[n])CAMS[n].F=mkF()})}
 mkCam(2);mkCam(3);resetFront();
 [2,3].forEach(n=>{$('#b'+n+'Cam').addEventListener('click',()=>openCam(n));$('#b'+n+'Close').addEventListener('click',()=>closeCam(n));$('#cam'+n+'Sel').addEventListener('change',()=>openCam(n,true))});
@@ -1353,6 +1400,10 @@ $('#rotSel').value=String(S.rot||0);$('#rotSel').addEventListener('change',e=>{S
 async function getLmkC(C){if(C.lmk)return C.lmk;if(!C.lmkL)C.lmkL=(async()=>{await loadModel();C.lmk=await mkLmk();return C.lmk})();return C.lmkL}
 const fPct=(a,p)=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return NaN;return a[Math.min(a.length-1,Math.max(0,Math.round((a.length-1)*p)))]};
 const fDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+// v1.31 gates for the front / rear views: landmark visibility a value needs, valid frames a summary value needs, and a usable reference length (finite, > 0)
+const FVIS=.5;
+const FMIN=20;
+const fRef=v=>{v=typeof v==='string'&&v.trim()?+v:v;return typeof v==='number'&&Number.isFinite(v)&&v>0?v:NaN};
 function hullArea(ps){ps=ps.slice().sort((a,b)=>a.x-b.x||a.y-b.y);if(ps.length<3)return NaN;const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x),lo=[],up=[];
  for(const p of ps){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(const p of ps.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
@@ -1366,8 +1417,13 @@ function fCompute(lm,W,H,rear){
  if(rear&&P.hL.x>P.hR.x)[['eL','eR'],['sL','sR'],['elL','elR'],['wL','wR'],['hL','hR'],['kL','kR'],['aL','aR']].forEach(([a,b])=>{const t=P[a];P[a]=P[b];P[b]=t});
  const shW=fDist(P.sL,P.sR),hipW=fDist(P.hL,P.hR),mid=(P.hL.x+P.hR.x)/2,shMid={x:(P.sL.x+P.sR.x)/2,y:(P.sL.y+P.sR.y)/2};
  const knee=(h,k,a)=>{const dy=a.y-h.y;if(Math.abs(dy)<5)return NaN;const lx=h.x+(a.x-h.x)*(k.y-h.y)/dy,dx=k.x-lx;return dx*Math.sign(mid-h.x)}; // + = toward midline
- return {P,shW,hipW,elW:fDist(P.elL,P.elR),wrW:fDist(P.wL,P.wR),pel:tiltLR(P.hL,P.hR),shT:tiltLR(P.sL,P.sR),
-  head:shW&&!rear?((P.nose.x-shMid.x)/shW)*100:NaN,headUp:shW&&!rear?((shMid.y-P.nose.y)/shW)*100:NaN,
+ // v1.31: a value exists only in frames where its own landmarks are clearly visible and its shoulder-span denominator is usable; otherwise NaN
+ // (dropped from every median, scale and recommendation — never an estimate). The head is not measured from behind.
+ const see=(...q)=>q.every(o=>o.v>FVIS&&Number.isFinite(o.x)&&Number.isFinite(o.y)),fin=v=>Number.isFinite(v)?v:NaN;
+ const shOk=see(P.sL,P.sR)&&Number.isFinite(shW)&&shW>W*.02,elOk=see(P.elL,P.elR),wrOk=see(P.wL,P.wR),noOk=!rear&&shOk&&see(P.nose);
+ const elW=elOk?fDist(P.elL,P.elR):NaN,wrW=wrOk?fDist(P.wL,P.wR):NaN;
+ return {P,shW,hipW,elW,wrW,pel:tiltLR(P.hL,P.hR),shT:shOk?tiltLR(P.sL,P.sR):NaN,
+  head:noOk?fin(((P.nose.x-shMid.x)/shW)*100):NaN,headUp:noOk?fin(((shMid.y-P.nose.y)/shW)*100):NaN,elSp:shOk&&elOk?fin(elW/shW*100):NaN,
   kL:knee(P.hL,P.kL,P.aL),kR:knee(P.hR,P.kR,P.aR),
   area:hullArea((rear?[]:['nose','eL','eR']).concat(['sL','sR','elL','elR','wL','wR','hL','hR','kL','kR','aL','aR']).map(k=>P[k]).filter(q=>q.v>.3)),
   ok:P.sL.v>.5&&P.sR.v>.5&&P.hL.v>.4&&P.hR.v>.4};
@@ -1399,23 +1455,37 @@ function camStep(C){
  if(!lm){if(now-C.lastUi>400){C.lastUi=now;C.tiles.innerHTML='<div><span>'+vl+tr('</span><b style="font-size:16px">找不到騎士</b></div>');lbShow()}return}
  const f=fCompute(lm,W,H,view==='rear');fDraw(f,W,C);if(!f.ok)return;
  const R=C.roll;['kL','kR','pel'].forEach(k=>{R[k].push(f[k]);if(R[k].length>60)R[k].shift()});
- if(rec){const F=C.F;F.n++;['pel','shT','head','headUp','kL','kR','shW','elW','wrW','hipW','area'].forEach(k=>F[k].push(f[k]))}
+ if(rec){const F=C.F;F.n++;['pel','shT','head','headUp','kL','kR','shW','elW','wrW','hipW','area','elSp'].forEach(k=>F[k].push(f[k]))}
  if(now-C.lastUi>250){C.lastUi=now;const rg=k=>fPct(R[k],.95)-fPct(R[k],.05),sc=fScaleLive(f),mm=v=>Number.isFinite(sc)?r0(v*sc)+'<small>mm</small>':r0(v)+'<small>px</small>';
   C.tiles.innerHTML=[[tr('骨盆傾斜'),sgn1(f.pel)+'<small>°</small>'],[tr('骨盆擺動'),r1(rg('pel'))+'<small>°</small>'],[tr('左膝側擺'),mm(rg('kL'))],[tr('右膝側擺'),mm(rg('kR'))],...(view==='rear'?[]:[[tr('頭部偏移'),sgn1(f.head)+'<small>%</small>']])].map(x=>'<div><span>'+x[0]+'（'+vl+'）</span><b>'+x[1]+'</b></div>').join('');lbShow()}
 }
-function fScaleLive(f){const B=S.bike;if(isTT()&&+B.PW&&f.elW>0)return +B.PW/f.elW;if(!isTT()&&+B.L&&f.wrW>0)return +B.L/f.wrW;return NaN}
+// the reference span (elbows for TT pads, wrists for the handlebar) is NaN in frames where those landmarks are not clearly visible → no scale from a guess
+function fScaleLive(f){const B=S.bike,tt=isTT(),ref=fRef(tt?B.PW:B.L),w=tt?f.elW:f.wrW;return ref>0&&Number.isFinite(w)&&w>0?ref/w:NaN}
 function summarizeFront(C){
- const F=C&&C.F;if(!C||!C.stream||!C.lmk||!F||F.n<20)return null;
- const B=S.bike,elW=median(F.elW),wrW=median(F.wrW);let sc=NaN,scSrc='';
- if(isTT()&&+B.PW&&elW>0){sc=+B.PW/elW;scSrc=tr('墊肘寬度 PW ')+B.PW+' mm'}else if(!isTT()&&+B.L&&wrW>0){sc=+B.L/wrW;scSrc=tr('把手寬度 L ')+B.L+tr(' mm（以握點寬度換算）')}
+ const F=C&&C.F;if(!C||!C.stream||!C.lmk||!F||F.n<FMIN)return null;
+ // v1.31: head, shoulder-tilt, elbow and wrist values (and the mm scale built on elbow / wrist span) need ≥ FMIN frames in which their own landmarks were visible
+ const B=S.bike,rear=camView(C)==='rear',arr=k=>Array.isArray(F[k])?F[k]:[],md=k=>arr(k).filter(Number.isFinite).length>=FMIN?median(arr(k)):NaN;
+ const elW=md('elW'),wrW=md('wrW'),PW=fRef(B.PW),L=fRef(B.L);let sc=NaN,scSrc='';
+ if(isTT()&&PW>0&&elW>0){sc=PW/elW;scSrc=tr('墊肘寬度 PW ')+B.PW+' mm'}else if(!isTT()&&L>0&&wrW>0){sc=L/wrW;scSrc=tr('把手寬度 L ')+B.L+tr(' mm（以握點寬度換算）')}
  const leg=k=>({mean:median(F[k]),range:fPct(F[k],.95)-fPct(F[k],.05)}),mm=v=>Number.isFinite(sc)?v*sc:NaN;
  const kL=leg('kL'),kR=leg('kR');
- return {view:camView(C),n:F.n,sc,scSrc,pel:median(F.pel),pelRange:fPct(F.pel,.95)-fPct(F.pel,.05),shT:median(F.shT),head:median(F.head),headUp:median(F.headUp),
+ // up = upper-body posture stability, per frame: median, P5–P95 and valid-frame count of each metric; null (never 0) below FMIN valid frames; no head from behind
+ const up={v:1,unit:'frame',n:F.n,shT:pStat(arr('shT'),FMIN),elSp:pStat(arr('elSp'),FMIN),...(rear?{}:{noseUp:pStat(arr('headUp'),FMIN),noseX:pStat(arr('head'),FMIN)})};
+ return {view:camView(C),gate:1,n:F.n,sc,scSrc,pel:median(F.pel),pelRange:fPct(F.pel,.95)-fPct(F.pel,.05),shT:md('shT'),head:rear?NaN:md('head'),headUp:rear?NaN:md('headUp'),
   kL:{mean:mm(kL.mean),range:mm(kL.range),px:kL.range},kR:{mean:mm(kR.mean),range:mm(kR.range),px:kR.range},
-  shW:mm(median(F.shW)),elW:mm(elW),wrW:mm(wrW),hipW:mm(median(F.hipW)),elSh:elW/median(F.shW),area:Number.isFinite(sc)?median(F.area)*sc*sc/1e6:NaN};
+  shW:mm(median(F.shW)),elW:mm(elW),wrW:mm(wrW),hipW:mm(median(F.hipW)),elSh:elW/median(F.shW),area:Number.isFinite(sc)?median(F.area)*sc*sc/1e6:NaN,up};
 }
-function frontRecs(fr){
- const o=[];if(!fr)return o;const sc=Number.isFinite(fr.sc);
+// A stored front / rear summary as validated numbers. JSON turns NaN into null and null must never read as 0, so anything that is not a finite number becomes NaN.
+// Summaries saved before v1.31 (no gate flag) were not visibility-checked: their head / elbow / wrist values and the mm scale built on them are dropped.
+function frSafe(fr){
+ if(!fr||typeof fr!=='object')return null;
+ const nm=v=>typeof v==='number'&&Number.isFinite(v)?v:NaN,g=fr.gate===1,gv=v=>g?nm(v):NaN,rear=fr.view==='rear',sc=gv(fr.sc)>0?gv(fr.sc):NaN,mm=v=>Number.isFinite(sc)?gv(v):NaN;
+ const leg=k=>{const o=fr[k]&&typeof fr[k]==='object'?fr[k]:{};return {mean:mm(o.mean),range:mm(o.range),px:nm(o.px)}};
+ return {view:rear?'rear':'front',gate:g,n:nm(fr.n),sc,scSrc:Number.isFinite(sc)&&typeof fr.scSrc==='string'?fr.scSrc:'',pel:nm(fr.pel),pelRange:nm(fr.pelRange),shT:nm(fr.shT),
+  head:rear?NaN:gv(fr.head),headUp:rear?NaN:gv(fr.headUp),kL:leg('kL'),kR:leg('kR'),shW:mm(fr.shW),elW:mm(fr.elW),wrW:mm(fr.wrW),hipW:mm(fr.hipW),elSh:gv(fr.elSh),area:mm(fr.area)};
+}
+function frontRecs(raw){
+ const o=[],fr=frSafe(raw);if(!fr)return o;const sc=Number.isFinite(fr.sc);
  const rL=sc?fr.kL.range:fr.kL.px,rR=sc?fr.kR.range:fr.kR.px,u=sc?' mm':' px';
  if(Number.isFinite(rL)&&Number.isFinite(rR)){const big=Math.max(rL,rR),sm=Math.min(rL,rR),side=rL>rR?tr('左'):tr('右');
   if(sc&&big>25)o.push({t:side+tr('膝側向擺動偏大（')+r0(big)+u+tr('）'),w:tr('踩踏時膝蓋左右晃動幅度較大。'),a:tr('常見原因：鞋底板旋轉角或左右位置不合、足弓塌陷、坐墊太高。先檢查鞋底板與鞋墊／楔形墊，再用貼紙模式複測。')});
@@ -1425,23 +1495,23 @@ function frontRecs(fr){
  if(fr.pelRange>8)o.push({t:tr('骨盆左右擺動偏大（')+r1(fr.pelRange)+tr('°）'),w:tr('踩踏時臀部左右晃動。'),a:tr('常見於坐墊過高或過度伸展；若下死點膝角也偏大，優先降低坐墊。')});
  if(Math.abs(fr.shT)>3)o.push({t:tr('肩膀')+(fr.shT>0?tr('左'):tr('右'))+tr('側偏低 ')+r1(Math.abs(fr.shT))+'°',w:tr('上半身不對稱。'),a:tr('檢查握把／變把位置是否左右一致，以及是否跟骨盆傾斜同側。')});
  if(Number.isFinite(fr.head)&&Math.abs(fr.head)>6)o.push({t:tr('頭部偏向')+(fr.head>0?tr('畫面右'):tr('畫面左'))+tr('側'),w:tr('鼻尖偏離肩膀中線 ')+r0(Math.abs(fr.head))+tr('% 肩寬。'),a:tr('可能是習慣或頸部緊繃，長時間騎乘留意頸肩痠痛。')});
- if(isTT()&&Number.isFinite(fr.elSh))o.push(fr.elSh>.95?{t:tr('墊肘可再收窄'),w:tr('手肘寬度約為肩寬的 ')+r0(fr.elSh*100)+tr('%。'),a:tr('手肘收到肩膀內側通常能減少正面面積；每次縮 10–20 mm，確認呼吸與操控仍舒適。')}:{ok:1,t:tr('手肘寬度在肩膀內側'),w:tr('手肘寬度約為肩寬的 ')+r0(fr.elSh*100)+tr('%。')});
+ // v1.31: no pad-width advice from the elbow / shoulder ratio — narrower pads were never shown to lower drag for this rider. The ratio is listed as a plain measurement in the posture stability section.
  return o;
 }
 function frontReport(a){return a?frBlock(a.front,snaps.front)+frBlock(a.cam3,snaps.cam3):''}
-function frBlock(fr,snap){
- if(!fr)return '';const sc=Number.isFinite(fr.sc),mm=v=>sc&&Number.isFinite(v)?r0(v)+' mm':'–';
+function frBlock(raw,snap){
+ const fr=frSafe(raw);if(!fr)return '';const sc=Number.isFinite(fr.sc),mm=v=>sc&&Number.isFinite(v)?r0(v)+' mm':'–',pc=(v,f)=>Number.isFinite(v)?f(v)+'%':'–';
  const rv=fr.view==='rear';
  let h=(rv?tr('<h3>後方分析</h3>'):tr('<h3>正面分析</h3>'))+tr('<table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th>說明</th></tr></thead><tbody>');
  [[tr('左膝側向擺動'),sc?mm(fr.kL.range):r0(fr.kL.px)+' px',tr('膝蓋偏離髖–踝連線的左右擺動幅度（5–95%）')],[tr('右膝側向擺動'),sc?mm(fr.kR.range):r0(fr.kR.px)+' px',''],
   [tr('左膝平均位置'),mm(fr.kL.mean),tr('正值＝偏向內側（往車架）')],[tr('右膝平均位置'),mm(fr.kR.mean),''],
   [tr('骨盆傾斜（平均）'),sgn1(fr.pel)+'°',tr('正值＝左側較低')],[tr('骨盆左右擺動'),r1(fr.pelRange)+'°',tr('超過約 8° 常代表坐墊偏高')],[tr('肩膀傾斜'),sgn1(fr.shT)+'°',tr('正值＝左側較低')],
-  ...(rv?[]:[[tr('頭部左右偏移'),sgn1(fr.head)+'%',tr('以肩寬百分比表示')],[tr('頭部高於肩線'),r0(fr.headUp)+'%',tr('以肩寬百分比；計時車越低越空力')]]),
+  ...(rv?[]:[[tr('頭部左右偏移'),pc(fr.head,sgn1),tr('以肩寬百分比表示')],[tr('頭部高於肩線'),pc(fr.headUp,r0),tr('以肩寬百分比表示')]]),
   [tr('肩寬'),mm(fr.shW),''],[tr('手肘寬度'),mm(fr.elW),isTT()?tr('計時車：對照墊肘寬度 PW'):''],[tr('握點寬度'),mm(fr.wrW),''],
   [rv?tr('後方輪廓面積'):tr('正面輪廓面積'),sc&&Number.isFinite(fr.area)?(Math.round(fr.area*1000)/1000)+' m²':'–',tr('關節包絡面積，只適合同一人前後比較，不等於 CdA')]
  ].forEach(r=>{h+='<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="note">'+r[2]+'</td></tr>'});
- h+=(rv?tr('</tbody></table><p class="note">後方共 '):tr('</tbody></table><p class="note">正面共 '))+fr.n+tr(' 個畫格。')+(sc?tr('比例尺依 ')+esc(fr.scSrc)+tr('，膝蓋比握把更靠近鏡頭，mm 數值屬估計。'):tr('未填把手寬度 L（或計時車的 PW），長度以像素表示。'))+(rv?tr('後方視角看骨盆擺動與膝蓋軌跡最清楚；AI 從背後判斷左右時以畫面位置為準（騎士左側＝畫面左側），接近門檻的結果請用貼紙模式複測。</p>'):tr('正面 AI 關節點誤差較大，接近門檻的結果請用貼紙模式複測。</p>'));
- const o=frontRecs(fr);if(o.length)h+='<ul class="recs">'+o.map(x=>'<li class="'+(x.ok?'good':'')+'"><b>'+esc(x.t)+'</b><p>'+esc(x.w)+'</p>'+(x.a?'<p class="note">'+esc(x.a)+'</p>':'')+'</li>').join('')+'</ul>';
+ h+=(rv?tr('</tbody></table><p class="note">後方共 '):tr('</tbody></table><p class="note">正面共 '))+r0(fr.n)+tr(' 個畫格。')+(sc?tr('比例尺依 ')+esc(fr.scSrc)+tr('，膝蓋比握把更靠近鏡頭，mm 數值屬估計。'):fr.gate?tr('沒有可用的比例尺（未填把手寬度 L／計時車的 PW，或手腕、手肘清楚可見的畫格不足 20 格），長度以像素表示。'):tr('此紀錄來自舊版，當時未檢查頭、肘、腕關節點的可見度，因此不顯示頭部、手肘、握點數值與 mm 換算；重新記錄即可取得。'))+(rv?tr('後方視角看骨盆擺動與膝蓋軌跡最清楚；AI 從背後判斷左右時以畫面位置為準（騎士左側＝畫面左側），接近門檻的結果請用貼紙模式複測。</p>'):tr('正面 AI 關節點誤差較大，接近門檻的結果請用貼紙模式複測。</p>'));
+ const o=frontRecs(raw);if(o.length)h+='<ul class="recs">'+o.map(x=>'<li class="'+(x.ok?'good':'')+'"><b>'+esc(x.t)+'</b><p>'+esc(x.w)+'</p>'+(x.a?'<p class="note">'+esc(x.a)+'</p>':'')+'</li>').join('')+'</ul>';
  if(snap)h+='<div class="snaps"><figure><img src="'+snap+'" alt="'+(rv?tr('後方'):tr('正面'))+'"><figcaption>'+(rv?tr('後方視角'):tr('正面視角'))+'</figcaption></figure></div>';
  return h;
 }
