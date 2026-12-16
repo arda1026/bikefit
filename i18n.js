@@ -1,5 +1,37 @@
 // UI translations: 繁中 key -> [English, 日本語]
 window.I18N={
+  "風阻模擬與 3D 掃描": [
+    "Aerodynamic estimates and 3D scanning",
+    "空力推定と 3D スキャン"
+  ],
+  "用照片或攝影機建立 3D 模型，也可匯入掃描檔。正面照片可用已知長度設定比例。": [
+    "Build a 3D model from photos or cameras, or import a scan. Scale a front photo using a known length.",
+    "写真やカメラから 3D モデルを作成するか、スキャンを読み込めます。正面写真は既知の長さで縮尺を設定できます。"
+  ],
+  "參數模型每圈取樣 24 個曲柄位置，比較不同偏航角的投影面積。CdA 與功率為示意值，未經風洞實測驗證。": [
+    "The parametric model samples 24 crank positions per turn to compare projected areas at different yaw angles. CdA and power are illustrative and have not been validated in a wind tunnel.",
+    "クランク 1 回転の 24 位置でモデルを計算し、ヨー角ごとの投影面積を比較します。CdA とパワーは風洞実験で検証していない参考値です。"
+  ],
+  "騎姿量測與比較": [
+    "Posture measurement and comparison",
+    "ライディングフォームの計測と比較"
+  ],
+  "支援三鏡頭和拍攝位置檢查。Fit 報告顯示每圈 24 個時間區間的膝角，以及頭部、肩膀、手肘和軀幹的穩定度。": [
+    "Use three cameras and check their placement. The Fit report charts knee angles across 24 time intervals per cycle and describes head, shoulder, elbow and torso stability.",
+    "カメラを 3 台同時に使い、撮影位置を確認できます。Fit レポートには 1 回転を時間で 24 等分した膝角度と、頭・肩・肘・体幹の安定性を表示します。"
+  ],
+  "在歷史紀錄中選擇同一騎士、同一項目的兩次量測，並排查看中位數、變動範圍與差值。": [
+    "In History, choose two sessions for the same rider and discipline to compare medians, ranges and differences.",
+    "履歴で同じライダー・種目の 2 回の計測を選び、中央値、変動範囲、差分を比較できます。"
+  ],
+  "查看當日各版本明細": [
+    "Release details for this day",
+    "この日のバージョン別の詳細"
+  ],
+  "過往版本": [
+    "Earlier releases",
+    "過去のバージョン"
+  ],
   "歷史紀錄新增姿勢比較。選擇同一騎士、同一項目的兩筆紀錄，並排查看各視角的中位數、P5–P95 範圍、有效數量與差值。": [
     "Compare two saved sessions for the same rider and discipline in History. View medians, P5–P95 ranges, valid counts and differences for each camera view.",
     "履歴で同じライダー、同じ種目の記録を 2 件選び、各視点の中央値、P5–P95 の範囲、有効数と差分を比較できます。"
