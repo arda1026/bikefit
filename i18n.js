@@ -3870,5 +3870,8 @@ window.I18N={
 "此紀錄來自舊版，當時未檢查頭、肘、腕關節點的可見度，因此不顯示頭部、手肘、握點數值與 mm 換算；重新記錄即可取得。": [
 "This record is from an older version that did not check head, elbow and wrist landmark visibility, so head, elbow and grip values and mm conversions are not shown. Record again to get them.",
 "この記録は旧バージョンのもので、頭・肘・手首の点の見え方を確認していなかったため、頭部・肘・グリップの数値と mm 換算は表示しません。記録し直すと表示されます。"
-]
+],
+"沒頂風瓦數卻比別人高？還是換換病發作想改車？": ["No headwind, yet you need more watts than everyone else? Or just got the upgrade itch?", "向かい風でもないのに人よりワットが必要？それともパーツ交換病が出た？"],
+"側拍 AI 姿勢診斷 · 車架與零件（龍頭/曲柄/坐墊）幾何推算 · 30 秒生成專屬 Fit 報告": ["Side-view AI posture diagnosis · Frame and part (stem / crank / saddle) geometry · Your own Fit report in 30 seconds", "側面 AI 姿勢診断 · フレームとパーツ（ステム／クランク／サドル）のジオメトリ推定 · 30 秒で専用 Fit レポート"],
+"首頁換上新的主標題與副標題": ["New main title and subtitle on the home page", "トップページのタイトルとサブタイトルを変更"]
 };

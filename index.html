@@ -40,7 +40,7 @@ h1,h2,h3{font-family:var(--font);font-weight:700;letter-spacing:-.02em;line-heig
 .scroll{overflow-x:auto}
 header{background:var(--red);color:#fff}
 .hin{max-width:1240px;margin:auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(24px,3vw,34px);font-weight:700}
+header h1{font-size:clamp(21px,2.6vw,32px);font-weight:700;text-wrap:balance}
 header p{margin:2px 0 0;opacity:.9;font-size:15px}
 .hctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hctl label{font-size:14px;opacity:.95}
@@ -150,7 +150,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <header>
  <div class="hin">
-  <div><h1>Bike fitting 工作台</h1><p>側拍 AI 姿勢分析 · 單車尺寸 · 身材推算 · Fit 報告</p><p class="noprint" style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a id="verTag" href="#changes" style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px;color:#fff;text-decoration:none"></a><span id="views"></span><span style="font-size:13px;opacity:.92">作者 Chi-Ta He（何啟達）・</span><a href="mailto:arda1026@gmail.com" style="font-size:13px;color:#fff">arda1026@gmail.com</a></p></div>
+  <div><h1>沒頂風瓦數卻比別人高？還是換換病發作想改車？</h1><p>側拍 AI 姿勢診斷 · 車架與零件（龍頭/曲柄/坐墊）幾何推算 · 30 秒生成專屬 Fit 報告</p><p class="noprint" style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a id="verTag" href="#changes" style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px;color:#fff;text-decoration:none"></a><span id="views"></span><span style="font-size:13px;opacity:.92">作者 Chi-Ta He（何啟達）・</span><a href="mailto:arda1026@gmail.com" style="font-size:13px;color:#fff">arda1026@gmail.com</a></p></div>
   <div class="hctl">
    <select id="lang" aria-label="Language" class="noprint notranslate" translate="no"><option value="zh">中文（繁體）</option><option value="en">English</option><option value="ja">日本語</option></select>
    <label for="mode">模式</label>
@@ -369,7 +369,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
-  <div style="margin-top:18px"><h3 style="margin:0">v1.31 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>Fit 報告新增上半身姿勢穩定度。側面按圈統計軀幹角，正面與後方按畫格統計肩膀傾斜與手肘間距，只有正面顯示鼻尖位置。</li><li>歷史紀錄的差值只與同一位騎士、同一騎乘項目的前一筆紀錄比較。</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.32 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>Fit 報告新增上半身姿勢穩定度。側面按圈統計軀幹角，正面與後方按畫格統計肩膀傾斜與手肘間距，只有正面顯示鼻尖位置。</li><li>歷史紀錄的差值只與同一位騎士、同一騎乘項目的前一筆紀錄比較。</li></ul></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.31 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>首頁換上新的主標題與副標題</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.30 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>Fit 報告新增側拍膝角曲線。每圈按時間分成 24 段，可展開查看膝角中位數和有效圈數。少於 3 圈的區間留白。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.29 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>正面照片可用已知長度定標。3D 騎士模型每圈取樣 24 次，顯示投影面積的平均值與範圍。</li><li>風阻結果與比較基準依客戶分開儲存。報告標明 CdA 和功率為示意值，並取消固定的安全帽減阻加成。</li><li>修正多鏡頭重複選取、切換後殘留舊資料、鏡頭位置檢查及 TT 寬度換算問題。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.28 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）</li></ul></div>
@@ -420,7 +421,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.31"></script>
+<script src="i18n.js?v=1.32"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -440,7 +441,7 @@ const r1=v=>Number.isFinite(v)?(Math.round(v*10)/10).toFixed(1):'–';
 const sgn=v=>v>0?'+'+v:''+v;
 const median=a=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return NaN;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const sd=a=>{a=a.filter(Number.isFinite);if(a.length<2)return NaN;const m=a.reduce((s,x)=>s+x,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
-// posture stability (v1.31): median and P5–P95 (linear interpolation) of the finite values, rounded to 0.1; all null — never 0 — when fewer than min are valid
+// posture stability (v1.32): median and P5–P95 (linear interpolation) of the finite values, rounded to 0.1; all null — never 0 — when fewer than min are valid
 const pStat=(a,min)=>{a=(Array.isArray(a)?a:[]).filter(Number.isFinite).sort((x,y)=>x-y);const n=a.length,q=p=>{const i=(n-1)*p,l=Math.floor(i),h=Math.ceil(i);return Math.round((a[l]+(a[h]-a[l])*(i-l))*10)/10};return n>=min&&n>0?{med:q(.5),p5:q(.05),p95:q(.95),n}:{med:null,p5:null,p95:null,n}};
 const stamp=(t=Date.now())=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -777,7 +778,7 @@ function feed(m,now){
  // knee-curve sample (v1.30): [time since the cycle's upper foot crossing, knee angle], real timestamps only; frames that fail the
  // occlusion rule are skipped (never filled in) and a cycle whose measured side changes is marked mixed and kept out of the curve.
  const kOk=Number.isFinite(m.knee)&&(m.q>=.5||hitAll(m,['hip','kn','an']));
- // posture torso sample (v1.31): shoulder–hip line angle, kept only when both of its landmarks are reliable (marker hit or visibility ≥ 0.5)
+ // posture torso sample (v1.32): shoulder–hip line angle, kept only when both of its landmarks are reliable (marker hit or visibility ≥ 0.5)
  const pv=k=>!!(m.mk&&m.mk[k])||!!(m.pts[k]&&m.pts[k].v>=.5),tOk=Number.isFinite(m.torso)&&pv('sh')&&pv('hip');
  const c=T.cur;
  if(c){
@@ -812,7 +813,7 @@ function finish(c,now){
  // per-bin median of the reliable frames, null where none fell (stall, occlusion) — no interpolation.
  let kc=null;if(c.ks&&c.ks.length&&!c.mix){const b=Array.from({length:24},()=>[]);for(let i=0;i<c.ks.length;i+=2){const f=c.ks[i]/dur;if(f>=0&&f<1)b[Math.floor(f*24)].push(c.ks[i+1])}kc=b.map(x=>x.length?median(x):null)}
  const cy={kneeExt:c.kneeMax,kneeFlex:c.kneeMin,hipMin:c.hipMin,torso:median(c.torso),shoulder:median(c.shoulder),elbow:median(c.elbow),ankRom:c.ankMax-c.ankMin,kopsPx:c.kopsPx,span,dur,thigh:median(c.thigh),shank:median(c.shank),ua:median(c.ua),fa:median(c.fa),trunk:median(c.trunk),nf:c.nf,mkN:c.mkN,ev:{...c.ev,ankRom:c.ankLoEv&&c.ankHiEv},side:c.side,kc,
-  // posture torso (v1.31): this cycle's median, only when at least half of its frames (and ≥3) had a reliable shoulder and hip and the measured side did not change
+  // posture torso (v1.32): this cycle's median, only when at least half of its frames (and ≥3) had a reliable shoulder and hip and the measured side did not change
   pTorso:!c.mix&&c.pt&&c.pt.length>=3&&c.pt.length>=c.nf*.5?median(c.pt):null};
  T.cycles.push(cy);if(T.cycles.length>60)T.cycles.shift();
  if(rec)SNAPK.forEach(k=>{const w=snapW[k];if(w.width>1){const d=snapC[k];d.width=w.width;d.height=w.height;d.getContext('2d').drawImage(w,0,0)}});
@@ -835,8 +836,8 @@ function summarize(cs){
  const ku=kcs.filter(c=>c.side===kSide),kCnt=[],kKnee=[];
  for(let i=0;i<24;i++){const v=ku.map(c=>c.kc[i]).filter(Number.isFinite);kCnt.push(v.length);kKnee.push(v.length>=3?Math.round(median(v)*10)/10:null)}
  const kneeCurve=ku.length?{v:1,bins:24,x:'time',ref:'upperFootCrossing',side:kSide,cycles:ku.length,knee:kKnee,cnt:kCnt}:undefined;
- // posture stability (v1.31, display only, feeds nothing else): torso angle = shoulder–hip line vs horizontal (not spinal curvature), one median per accepted
- // cycle of the recorded side, summarized across cycles; fewer than 3 contributing cycles → null. Cycles from before v1.31 carry no pTorso → no posture.
+ // posture stability (v1.32, display only, feeds nothing else): torso angle = shoulder–hip line vs horizontal (not spinal curvature), one median per accepted
+ // cycle of the recorded side, summarized across cycles; fewer than 3 contributing cycles → null. Cycles from before v1.32 carry no pTorso → no posture.
  const pcs=cs.filter(c=>c.pTorso!==undefined&&(c.side==='L'||c.side==='R'));
  let pSide=T.lock&&T.lock.side;if(!pSide){const nL=pcs.filter(c=>c.side==='L').length,nR=pcs.length-nL;pSide=nL>nR?'L':nR>nL?'R':null}
  const posture=pcs.length?{v:1,unit:'cycle',line:'shoulderHip',side:pSide||null,cycles:pcs.filter(c=>c.side===pSide).length,torso:pStat(pcs.filter(c=>c.side===pSide).map(c=>c.pTorso),3)}:undefined;
@@ -1012,7 +1013,7 @@ function kneeCurveHtml(a){
  return h;
 }
 function postureHtml(a){
- // v1.31: upper-body posture stability, for checking that two aero comparisons were ridden in the same posture. Display only: no metric, recommendation,
+ // v1.32: upper-body posture stability, for checking that two aero comparisons were ridden in the same posture. Display only: no metric, recommendation,
  // scale or aero figure reads it. Side = torso angle (shoulder–hip line, not spinal curvature), one median per accepted cycle, ≥3 cycles. Front / rear =
  // per-frame shoulder tilt and elbow span as % of shoulder span; front only = nose height and horizontal offset as % of shoulder span; ≥20 valid frames each.
  // Stored values are re-validated here: anything that is not a finite number with enough valid samples shows as insufficient, never as 0.
@@ -1074,7 +1075,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.31 (2026-12-16)';
+const APPV='1.32 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
@@ -1400,7 +1401,7 @@ $('#rotSel').value=String(S.rot||0);$('#rotSel').addEventListener('change',e=>{S
 async function getLmkC(C){if(C.lmk)return C.lmk;if(!C.lmkL)C.lmkL=(async()=>{await loadModel();C.lmk=await mkLmk();return C.lmk})();return C.lmkL}
 const fPct=(a,p)=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return NaN;return a[Math.min(a.length-1,Math.max(0,Math.round((a.length-1)*p)))]};
 const fDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-// v1.31 gates for the front / rear views: landmark visibility a value needs, valid frames a summary value needs, and a usable reference length (finite, > 0)
+// v1.32 gates for the front / rear views: landmark visibility a value needs, valid frames a summary value needs, and a usable reference length (finite, > 0)
 const FVIS=.5;
 const FMIN=20;
 const fRef=v=>{v=typeof v==='string'&&v.trim()?+v:v;return typeof v==='number'&&Number.isFinite(v)&&v>0?v:NaN};
@@ -1417,7 +1418,7 @@ function fCompute(lm,W,H,rear){
  if(rear&&P.hL.x>P.hR.x)[['eL','eR'],['sL','sR'],['elL','elR'],['wL','wR'],['hL','hR'],['kL','kR'],['aL','aR']].forEach(([a,b])=>{const t=P[a];P[a]=P[b];P[b]=t});
  const shW=fDist(P.sL,P.sR),hipW=fDist(P.hL,P.hR),mid=(P.hL.x+P.hR.x)/2,shMid={x:(P.sL.x+P.sR.x)/2,y:(P.sL.y+P.sR.y)/2};
  const knee=(h,k,a)=>{const dy=a.y-h.y;if(Math.abs(dy)<5)return NaN;const lx=h.x+(a.x-h.x)*(k.y-h.y)/dy,dx=k.x-lx;return dx*Math.sign(mid-h.x)}; // + = toward midline
- // v1.31: a value exists only in frames where its own landmarks are clearly visible and its shoulder-span denominator is usable; otherwise NaN
+ // v1.32: a value exists only in frames where its own landmarks are clearly visible and its shoulder-span denominator is usable; otherwise NaN
  // (dropped from every median, scale and recommendation — never an estimate). The head is not measured from behind.
  const see=(...q)=>q.every(o=>o.v>FVIS&&Number.isFinite(o.x)&&Number.isFinite(o.y)),fin=v=>Number.isFinite(v)?v:NaN;
  const shOk=see(P.sL,P.sR)&&Number.isFinite(shW)&&shW>W*.02,elOk=see(P.elL,P.elR),wrOk=see(P.wL,P.wR),noOk=!rear&&shOk&&see(P.nose);
@@ -1463,7 +1464,7 @@ function camStep(C){
 function fScaleLive(f){const B=S.bike,tt=isTT(),ref=fRef(tt?B.PW:B.L),w=tt?f.elW:f.wrW;return ref>0&&Number.isFinite(w)&&w>0?ref/w:NaN}
 function summarizeFront(C){
  const F=C&&C.F;if(!C||!C.stream||!C.lmk||!F||F.n<FMIN)return null;
- // v1.31: head, shoulder-tilt, elbow and wrist values (and the mm scale built on elbow / wrist span) need ≥ FMIN frames in which their own landmarks were visible
+ // v1.32: head, shoulder-tilt, elbow and wrist values (and the mm scale built on elbow / wrist span) need ≥ FMIN frames in which their own landmarks were visible
  const B=S.bike,rear=camView(C)==='rear',arr=k=>Array.isArray(F[k])?F[k]:[],md=k=>arr(k).filter(Number.isFinite).length>=FMIN?median(arr(k)):NaN;
  const elW=md('elW'),wrW=md('wrW'),PW=fRef(B.PW),L=fRef(B.L);let sc=NaN,scSrc='';
  if(isTT()&&PW>0&&elW>0){sc=PW/elW;scSrc=tr('墊肘寬度 PW ')+B.PW+' mm'}else if(!isTT()&&L>0&&wrW>0){sc=L/wrW;scSrc=tr('把手寬度 L ')+B.L+tr(' mm（以握點寬度換算）')}
@@ -1476,7 +1477,7 @@ function summarizeFront(C){
   shW:mm(median(F.shW)),elW:mm(elW),wrW:mm(wrW),hipW:mm(median(F.hipW)),elSh:elW/median(F.shW),area:Number.isFinite(sc)?median(F.area)*sc*sc/1e6:NaN,up};
 }
 // A stored front / rear summary as validated numbers. JSON turns NaN into null and null must never read as 0, so anything that is not a finite number becomes NaN.
-// Summaries saved before v1.31 (no gate flag) were not visibility-checked: their head / elbow / wrist values and the mm scale built on them are dropped.
+// Summaries saved before v1.32 (no gate flag) were not visibility-checked: their head / elbow / wrist values and the mm scale built on them are dropped.
 function frSafe(fr){
  if(!fr||typeof fr!=='object')return null;
  const nm=v=>typeof v==='number'&&Number.isFinite(v)?v:NaN,g=fr.gate===1,gv=v=>g?nm(v):NaN,rear=fr.view==='rear',sc=gv(fr.sc)>0?gv(fr.sc):NaN,mm=v=>Number.isFinite(sc)?gv(v):NaN;
@@ -1495,7 +1496,7 @@ function frontRecs(raw){
  if(fr.pelRange>8)o.push({t:tr('骨盆左右擺動偏大（')+r1(fr.pelRange)+tr('°）'),w:tr('踩踏時臀部左右晃動。'),a:tr('常見於坐墊過高或過度伸展；若下死點膝角也偏大，優先降低坐墊。')});
  if(Math.abs(fr.shT)>3)o.push({t:tr('肩膀')+(fr.shT>0?tr('左'):tr('右'))+tr('側偏低 ')+r1(Math.abs(fr.shT))+'°',w:tr('上半身不對稱。'),a:tr('檢查握把／變把位置是否左右一致，以及是否跟骨盆傾斜同側。')});
  if(Number.isFinite(fr.head)&&Math.abs(fr.head)>6)o.push({t:tr('頭部偏向')+(fr.head>0?tr('畫面右'):tr('畫面左'))+tr('側'),w:tr('鼻尖偏離肩膀中線 ')+r0(Math.abs(fr.head))+tr('% 肩寬。'),a:tr('可能是習慣或頸部緊繃，長時間騎乘留意頸肩痠痛。')});
- // v1.31: no pad-width advice from the elbow / shoulder ratio — narrower pads were never shown to lower drag for this rider. The ratio is listed as a plain measurement in the posture stability section.
+ // v1.32: no pad-width advice from the elbow / shoulder ratio — narrower pads were never shown to lower drag for this rider. The ratio is listed as a plain measurement in the posture stability section.
  return o;
 }
 function frontReport(a){return a?frBlock(a.front,snaps.front)+frBlock(a.cam3,snaps.cam3):''}
