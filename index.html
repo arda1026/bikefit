@@ -236,6 +236,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <select id="rotSel" hidden aria-label="三鏡頭分析方式"><option value="0">三鏡頭同時分析</option><option value="10">正面／後方輪流（每 10 秒）</option><option value="20">正面／後方輪流（每 20 秒）</option><option value="30">正面／後方輪流（每 30 秒）</option></select>
     <button id="bVrec">● 錄下分析畫面</button>
    </div>
+   <div id="fitCal"></div>
    <div id="ccBar" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:var(--soft)">
     <div class="gbig" id="ccHead" style="margin-bottom:6px"></div>
     <ul class="recs" id="ccList" style="margin:0"></ul>
@@ -369,10 +370,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="card" style="max-width:860px">
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
+  <h3 style="margin:18px 0 0">v1.40 <small class="note">2026-12-16</small></h3>
+  <h4 style="margin:16px 0 6px">鏡頭校正與動態量測</h4><ul style="margin:0 0 0 1.2em"><li>在「動態分析」用已知尺寸的矩形逐台校正鏡頭。可輸入鏡頭參數修正畸變，換算距離只適用於參考平面。</li><li>Fit 報告用同一畫格比較左右膝的側向擺幅。正面和後方分開統計，各需至少 20 個有效畫格。</li><li>連續記錄至少 2 分鐘，比較最初和最後 30 秒的軀幹角。每段至少需要 5 個有效踩踏週期。</li></ul>
+  <details style="margin-top:12px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">過往版本 <small class="note">(19)</small></summary>
   <h3 style="margin:18px 0 0">v1.33 <small class="note">2026-12-16</small></h3>
   <h4 style="margin:16px 0 6px">風阻模擬與 3D 掃描</h4><ul style="margin:0 0 0 1.2em"><li>用照片或攝影機建立 3D 模型，也可匯入掃描檔。正面照片可用已知長度設定比例。</li><li>參數模型每圈取樣 24 個曲柄位置，比較不同偏航角的投影面積。CdA 與功率為示意值，未經風洞實測驗證。</li></ul>
   <h4 style="margin:16px 0 6px">騎姿量測與比較</h4><ul style="margin:0 0 0 1.2em"><li>支援三鏡頭和拍攝位置檢查。Fit 報告顯示每圈 24 個時間區間的膝角，以及頭部、肩膀、手肘和軀幹的穩定度。</li><li>在歷史紀錄中選擇同一騎士、同一項目的兩次量測，並排查看中位數、變動範圍與差值。</li></ul>
-  <details style="margin-top:12px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">過往版本 <small class="note">(18)</small></summary>
   <div style="margin-top:18px"><h3 style="margin:0">v1.20 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>調整建議加上「可信度」（貼紙或手動校正確認為高、純 AI 為中、接近邊界為低）；膝角同時顯示屈曲角，報告說明靜態與動態量法的參考範圍不同，並加入 Millour 等（2019）研究（使用者回饋）</li><li>首頁標題下方加上作者姓名與聯絡 email</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.19 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>儲存失敗時會顯示提示：瀏覽器無法儲存資料（例如無痕模式或空間已滿）時，頁面上方出現紅色提醒，請改用「下載原始數據」或列印 PDF 保存（Codex 審查回饋）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.18 <small class="note" style="font-weight:400">2026-12-15</small></h3><ul style="margin:6px 0 0 1.2em"><li>調整建議暫停自動換算毫米數，只給調整方向與複測步驟（舊版會把角度直接換算成零件位移，例如登山車建議縮把 340 mm、軀幹角推出把手降低 106 mm）</li><li>貼紙模式改以實際命中判定：關鍵畫面沒有偵測到貼紙時視同 AI 量測，不會直接觸發調整；手動校正的關節點也算確認</li><li>KOPS 分開「範圍內」「接近邊界」「超出」，接近邊界時改為建議複測，不再顯示「合適」</li><li>把手寬度建議只用於公路彎把，登山車、TT 與鐵人不再套用肩寬規則</li><li>記錄時鎖定量測側與方向，避免兩條腿拼成一圈；關節被遮擋太多、速度異常的圈會被捨棄，報告顯示捨棄圈數與貼紙命中率</li><li>影片分析改用影片本身的時間分圈與計算踏頻，暫停、拖曳或改變播放速度不再影響結果</li><li>Self-fit 模式 30 秒自動停止記錄，畫面暫時找不到騎士時也會生效</li></ul></div>
@@ -415,7 +418,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.33-notes"></script>
+<script src="i18n.js?v=1.40"></script>
+<script src="measure.js?v=1.40"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -680,7 +684,7 @@ vid.addEventListener('play',()=>{$('#bPlay').textContent=tr('暫停');if(edit)en
 vid.addEventListener('loadeddata',()=>{$('#bLevel').disabled=false;$('#bCamChk').disabled=false});
 vid.addEventListener('pause',()=>$('#bPlay').textContent=tr('播放'));
 $('#rate').addEventListener('change',e=>vid.playbackRate=+e.target.value);
-$('#seek').addEventListener('input',e=>{if(vid.duration){vid.currentTime=e.target.value/1000*vid.duration;T.cur=null;T.prevDx=null;sm=null}});
+$('#seek').addEventListener('input',e=>{if(vid.duration){vid.currentTime=e.target.value/1000*vid.duration;T.cur=null;T.prevDx=null;sm=null;if(rec&&typeof FitMeasure!=='undefined')FitMeasure.driftBreak(T)}});
 vid.addEventListener('ended',()=>{if(rec)stopRec(true)});
 $('#bFull').addEventListener('click',()=>{vid.pause();vid.currentTime=0;resetTracker();rec=true;recSrc='影片分析';$('#bRec').textContent=tr('停止記錄');setTimeout(()=>vid.play(),150)});
 
@@ -762,7 +766,7 @@ const newCycle=t=>({t,kneeMax:-1,kneeMin:999,hipMin:999,torso:[],shoulder:[],elb
 const hitAll=(m,ks)=>!!m.mk&&ks.every(k=>m.mk[k]);
 function feed(m,now){
  // now: media time (ms) for video files, wall clock for the camera. Going backwards or jumping >1 s (seek, stall) drops the partial cycle.
- if(T.lastT!=null&&(now<T.lastT||now-T.lastT>1000)){T.cur=null;T.prevDx=null}
+ if(T.lastT!=null&&(now<T.lastT||now-T.lastT>1000)){T.cur=null;T.prevDx=null;if(rec&&typeof FitMeasure!=='undefined')FitMeasure.driftBreak(T)}
  T.lastT=now;if(rec){if(T.tA==null)T.tA=now;T.tB=now}
  const b=m.pts.ball;
  trail.push({x:b.x,y:b.y});if(trail.length>45)trail.shift();
@@ -810,6 +814,8 @@ function finish(c,now){
   // posture torso (v1.32): this cycle's median, only when at least half of its frames (and ≥3) had a reliable shoulder and hip and the measured side did not change
   pTorso:!c.mix&&c.pt&&c.pt.length>=3&&c.pt.length>=c.nf*.5?median(c.pt):null};
  T.cycles.push(cy);if(T.cycles.length>60)T.cycles.shift();
+ // v1.40 (display only): torso drift over the whole recording keeps its own bounded per-cycle windows, beyond the rolling 60 above
+ if(rec&&typeof FitMeasure!=='undefined')FitMeasure.driftAdd(T,now,cy,srcKind);
  if(rec)SNAPK.forEach(k=>{const w=snapW[k];if(w.width>1){const d=snapC[k];d.width=w.width;d.height=w.height;d.getContext('2d').drawImage(w,0,0)}});
 }
 function summarize(cs){
@@ -848,6 +854,7 @@ function stopRec(commit){
  if(recS.p.length)s.pMax=Math.max(...recS.p);if(recS.hr.length)s.hrMax=Math.max(...recS.hr);
  s.equip={side:S.equip.side||'',front:CAMS[2].stream?(S.equip.front||''):'',cam3:CAMS[3].stream?(S.equip.cam3||''):'',v2:v2View()};
  s.front=summarizeFront(CAMS[2]);if(s.front)s.secsF=Math.round((performance.now()-CAMS[2].F.t0)/1000);s.cam3=summarizeFront(CAMS[3]);
+ if(typeof FitMeasure!=='undefined')FitMeasure.commit(s,{front:CAMS[2].F,cam3:CAMS[3].F,T});
  S.analysis=s;snaps={};SNAPK.forEach(k=>{if(snapC[k].width>1)snaps[k]=snapC[k].toDataURL('image/jpeg',.82)});[['front',2],['cam3',3]].forEach(([k,n])=>{const cv=CAMS[n].cv;if(s[k]&&cv.width>1){const c=document.createElement('canvas'),w=Math.min(640,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);snaps[k]=c.toDataURL('image/jpeg',.82)}})
  save();renderMetrics(S.analysis,false);setSt(tr('完成：分析 ')+s.n+tr(' 圈')+(rejN(s)?tr('（捨棄 ')+rejN(s)+tr(' 圈）'):'')+(s.front?'＋'+viewLbl(s.front.view)+' '+s.front.n+tr(' 格'):'')+(s.cam3?'＋'+viewLbl(s.cam3.view)+' '+s.cam3.n+tr(' 格'):'')+tr('。到「Fit 報告」查看調整建議。'));
  if(S.mode==='guide'){gStep=4;renderGuide()}
@@ -1057,6 +1064,7 @@ function renderReport(){
  h+=frontReport(a);
  h+=postureHtml(a);
  h+=aeroHtml();
+ if(typeof FitMeasure!=='undefined')h+=FitMeasure.html(a,LANG);
  h+=tr('<h3>調整建議</h3>')+(out.length?'<ul class="recs">'+out.map(o=>'<li class="'+(o.ok?'good':'')+'"><b>'+esc(o.t)+'</b><p>'+esc(o.w)+'</p>'+(o.a?'<p class="note">'+esc(o.a)+'</p>':'')+(o.c?'<p class="note">'+tr('可信度：')+esc(o.c)+'</p>':'')+'</li>').join('')+'</ul>':tr('<p class="note">完成動態分析後產生。</p>'));
  const uci=uciCheck(dlt);
  if(uci){h+=tr('<h3>UCI 計時車規則檢查（以目前尺寸計算）</h3><table class="stack"><thead><tr><th>項目</th><th>限制</th><th class="num">數值</th><th>判定</th></tr></thead><tbody>')+uci.map(r=>'<tr><td>'+r.n+'</td><td>'+r.lim+'</td><td class="num">'+(r.cur==null?tr('未填'):r.cur+' mm')+'</td><td class="'+(r.ok==null?'':r.ok?'ok':'bad')+'">'+(r.ok==null?'—':r.ok?tr('符合'):tr('超出'))+'</td></tr>').join('')+tr('</tbody></table><p class="note">依 UCI 技術規則（身高類別：未滿 180、180–189.9、190 cm 以上）。比賽前請以 UCI 最新規則與裁判量測為準；身高請填在「騎士身材」。</p>')}
@@ -1069,7 +1077,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.33 (2026-12-16)';
+const APPV='1.40 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
@@ -1494,7 +1502,7 @@ function camStep(C){
  if(!lm){if(now-C.lastUi>400){C.lastUi=now;C.tiles.innerHTML='<div><span>'+vl+tr('</span><b style="font-size:16px">找不到騎士</b></div>');lbShow()}return}
  const f=fCompute(lm,W,H,view==='rear');fDraw(f,W,C);if(!f.ok)return;
  const R=C.roll;['kL','kR','pel'].forEach(k=>{R[k].push(f[k]);if(R[k].length>60)R[k].shift()});
- if(rec){const F=C.F;F.n++;['pel','shT','head','headUp','kL','kR','shW','elW','wrW','hipW','area','elSp'].forEach(k=>F[k].push(f[k]))}
+ if(rec){const F=C.F;F.n++;['pel','shT','head','headUp','kL','kR','shW','elW','wrW','hipW','area','elSp'].forEach(k=>F[k].push(f[k]));if(typeof FitMeasure!=='undefined')FitMeasure.kneeAdd(F,f.P,W,H,C.n)}
  if(now-C.lastUi>250){C.lastUi=now;const rg=k=>fPct(R[k],.95)-fPct(R[k],.05),sc=fScaleLive(f),mm=v=>Number.isFinite(sc)?r0(v*sc)+'<small>mm</small>':r0(v)+'<small>px</small>';
   C.tiles.innerHTML=[[tr('骨盆傾斜'),sgn1(f.pel)+'<small>°</small>'],[tr('骨盆擺動'),r1(rg('pel'))+'<small>°</small>'],[tr('左膝側擺'),mm(rg('kL'))],[tr('右膝側擺'),mm(rg('kR'))],...(view==='rear'?[]:[[tr('頭部偏移'),sgn1(f.head)+'<small>%</small>']])].map(x=>'<div><span>'+x[0]+'（'+vl+'）</span><b>'+x[1]+'</b></div>').join('');lbShow()}
 }
@@ -1526,7 +1534,8 @@ function frSafe(fr){
 function frontRecs(raw){
  const o=[],fr=frSafe(raw);if(!fr)return o;const sc=Number.isFinite(fr.sc);
  const rL=sc?fr.kL.range:fr.kL.px,rR=sc?fr.kR.range:fr.kR.px,u=sc?' mm':' px';
- if(Number.isFinite(rL)&&Number.isFinite(rR)){const big=Math.max(rL,rR),sm=Math.min(rL,rR),side=rL>rR?tr('左'):tr('右');
+ // v1.40: a record with the paired-frame knee measurement (lat.v===1, FitMeasure) gets no knee advice from the legacy ungated values
+ if(!(raw.lat&&raw.lat.v===1)&&Number.isFinite(rL)&&Number.isFinite(rR)){const big=Math.max(rL,rR),sm=Math.min(rL,rR),side=rL>rR?tr('左'):tr('右');
   if(sc&&big>25)o.push({t:side+tr('膝側向擺動偏大（')+r0(big)+u+tr('）'),w:tr('踩踏時膝蓋左右晃動幅度較大。'),a:tr('常見原因：鞋底板旋轉角或左右位置不合、足弓塌陷、坐墊太高。先檢查鞋底板與鞋墊／楔形墊，再用貼紙模式複測。')});
   if(big>0&&(big-sm)/big>.35&&(!sc||big-sm>8))o.push({t:tr('左右膝蓋軌跡不對稱'),w:tr('左 ')+r0(rL)+u+tr(' / 右 ')+r0(rR)+u+tr('。'),a:tr('檢查兩腳鞋底板是否一致、長短腳或單側足弓差異；可配合左右功率平衡一起看。')});
   if(!o.length)o.push({ok:1,t:tr('膝蓋軌跡左右大致對稱'),w:tr('左 ')+r0(rL)+u+tr(' / 右 ')+r0(rR)+u+tr('。')});}
@@ -1540,10 +1549,10 @@ function frontRecs(raw){
 function frontReport(a){return a?frBlock(a.front,snaps.front)+frBlock(a.cam3,snaps.cam3):''}
 function frBlock(raw,snap){
  const fr=frSafe(raw);if(!fr)return '';const sc=Number.isFinite(fr.sc),mm=v=>sc&&Number.isFinite(v)?r0(v)+' mm':'–',pc=(v,f)=>Number.isFinite(v)?f(v)+'%':'–';
- const rv=fr.view==='rear';
+ const rv=fr.view==='rear',lat=!!(raw.lat&&raw.lat.v===1); // v1.40: lat → the four legacy knee rows are left to the paired-knee section (FitMeasure.html)
  let h=(rv?tr('<h3>後方分析</h3>'):tr('<h3>正面分析</h3>'))+tr('<table class="stack"><thead><tr><th>項目</th><th class="num">量測</th><th>說明</th></tr></thead><tbody>');
- [[tr('左膝側向擺動'),sc?mm(fr.kL.range):r0(fr.kL.px)+' px',tr('膝蓋偏離髖–踝連線的左右擺動幅度（5–95%）')],[tr('右膝側向擺動'),sc?mm(fr.kR.range):r0(fr.kR.px)+' px',''],
-  [tr('左膝平均位置'),mm(fr.kL.mean),tr('正值＝偏向內側（往車架）')],[tr('右膝平均位置'),mm(fr.kR.mean),''],
+ [...(lat?[]:[[tr('左膝側向擺動'),sc?mm(fr.kL.range):r0(fr.kL.px)+' px',tr('膝蓋偏離髖–踝連線的左右擺動幅度（5–95%）')],[tr('右膝側向擺動'),sc?mm(fr.kR.range):r0(fr.kR.px)+' px',''],
+  [tr('左膝平均位置'),mm(fr.kL.mean),tr('正值＝偏向內側（往車架）')],[tr('右膝平均位置'),mm(fr.kR.mean),'']]),
   [tr('骨盆傾斜（平均）'),sgn1(fr.pel)+'°',tr('正值＝左側較低')],[tr('骨盆左右擺動'),r1(fr.pelRange)+'°',tr('超過約 8° 常代表坐墊偏高')],[tr('肩膀傾斜'),sgn1(fr.shT)+'°',tr('正值＝左側較低')],
   ...(rv?[]:[[tr('頭部左右偏移'),pc(fr.head,sgn1),tr('以肩寬百分比表示')],[tr('頭部高於肩線'),pc(fr.headUp,r0),tr('以肩寬百分比表示')]]),
   [tr('肩寬'),mm(fr.shW),''],[tr('手肘寬度'),mm(fr.elW),isTT()?tr('計時車：對照墊肘寬度 PW'):''],[tr('握點寬度'),mm(fr.wrW),''],
@@ -1638,6 +1647,7 @@ $('#gBody').addEventListener('change',()=>{renderBikeForm();renderRider();render
 $('#gPrev').addEventListener('click',()=>{if(gStep>0){gStep--;renderGuide()}});
 $('#gNext').addEventListener('click',()=>{gStep=gStep===G.length-1?3:gStep+1;renderGuide()});
 $('#mode').addEventListener('change',e=>{S.mode=e.target.value;save();if(S.mode==='guide'){gStep=0;location.hash='analyze'}renderGuide()});
+window.fitIsRecording=()=>rec;
 /* ---------- init ---------- */
 $('#crankEcho').textContent=S.bike.U??'–';
 $('#mkMode').value=S.mk||'ai';$('#mkMode').addEventListener('change',e=>{S.mk=e.target.value;$('#mkSt').textContent='';save()});
@@ -1645,5 +1655,6 @@ if(!S.clientId)save();
 $('#refsBody').innerHTML=refsHtml();renderBikeForm();drawBike();renderRider();renderBodyOut();renderMetrics(S.analysis,false);renderGuide();route();
 }
 </script>
+<script src="calibration.js?v=1.40"></script>
 </body>
 </html>

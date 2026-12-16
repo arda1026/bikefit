@@ -1,5 +1,21 @@
 // UI translations: 繁中 key -> [English, 日本語]
 window.I18N={
+  "鏡頭校正與動態量測": [
+    "Camera calibration and motion tracking",
+    "カメラ校正と動作計測"
+  ],
+  "在「動態分析」用已知尺寸的矩形逐台校正鏡頭。可輸入鏡頭參數修正畸變，換算距離只適用於參考平面。": [
+    "In Motion Analysis, calibrate each camera with a rectangle of known dimensions. Enter lens parameters to correct distortion. Distances apply only in the reference plane.",
+    "動作解析で寸法の分かる長方形を使い、カメラごとに校正できます。レンズのパラメーターで歪みを補正できます。距離の換算は基準平面内に限ります。"
+  ],
+  "Fit 報告用同一畫格比較左右膝的側向擺幅。正面和後方分開統計，各需至少 20 個有效畫格。": [
+    "The Fit report compares left and right knee excursions using matched frames. Front and rear views each require at least 20 valid frames.",
+    "Fit レポートでは同じフレームで左右の膝の横振れ幅を比較します。正面・背面は別々に集計し、それぞれ有効なフレームが 20 枚以上必要です。"
+  ],
+  "連續記錄至少 2 分鐘，比較最初和最後 30 秒的軀幹角。每段至少需要 5 個有效踩踏週期。": [
+    "Record continuously for at least two minutes to compare torso angle in the first and last 30 seconds. Each window requires five valid pedal cycles.",
+    "2 分以上連続で記録すると、最初と最後の 30 秒間の体幹角を比較できます。各区間に有効なペダル回転が 5 回以上必要です。"
+  ],
   "風阻模擬與 3D 掃描": [
     "Aerodynamic estimates and 3D scanning",
     "空力推定と 3D スキャン"
