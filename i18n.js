@@ -1,5 +1,17 @@
 // UI translations: 繁中 key -> [English, 日本語]
 window.I18N={
+  "場地 CdA 估算": [
+    "Field CdA estimate",
+    "フィールド CdA 推定"
+  ],
+  "在「6 風阻測試」貼上至少 4 段平路定速騎乘的平均車速和功率，可逐段輸入順逆風速。頁面會檢查資料品質並顯示各段誤差。": [
+    "Under Aero, paste average speed and power for at least four steady segments on level ground. Add headwind or tailwind per segment and review fit quality and residuals.",
+    "空力テストで平坦路の定速走行 4 区間以上の平均速度とパワーを貼り付けます。区間ごとに向かい風・追い風を入力し、推定の品質と残差を確認できます。"
+  ],
+  "通過檢查的結果可按騎士和騎乘項目儲存，在 Fit 報告中與 3D 模型示意值分開顯示。": [
+    "Save accepted results per rider and discipline. The Fit report displays these separately from the illustrative 3D model.",
+    "チェックを通過した結果はライダー・種目別に保存できます。Fit レポートでは 3D モデルの参考値と分けて表示します。"
+  ],
   "鏡頭校正與動態量測": [
     "Camera calibration and motion tracking",
     "カメラ校正と動作計測"

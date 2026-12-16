@@ -177,6 +177,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <div class="row"><button id="bStl" data-t>下載騎士＋安全帽 STL</button><button id="bStlB" data-t>連同單車一起下載</button></div>
   </div>
  </aside>
+ <section class="card full" id="fieldCard" aria-labelledby="ffH"></section>
  <section class="card full">
   <h2 data-t>方法與限制</h2>
   <p class="note" data-t>3D 騎士由側拍的關節角度與肢段長度、正拍的肩／肘／髖寬度組成，再用身高體重推算各部位粗細。投影面積是把模型沿風向投影後算像素（每 5 mm 一格），踩踏一圈取 24 個等間隔的曲柄位置（每 15°），顯示平均值與最小、最大值；靜態掃描只有一個姿勢，所以只算一次。</p>
@@ -189,6 +190,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </ol>
  </section>
 </main>
+<script src="field.js?v=1.50"></script>
+<script>if(window.FitField)FitField.init(document.getElementById('fieldCard'))</script>
 <script type="module" src="aero.js?v=4"></script>
 </body>
 </html>
