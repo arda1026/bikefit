@@ -245,7 +245,7 @@ const REAL = run(synth(0.3, 5, 1.2, 0.975, [[25, 0], [30, 1], [36, 0], [40, -0.5
 
   const a = html.indexOf("$('#clients').addEventListener('click'"), b = html.indexOf('}}});', a);
   const boxed = d => J({ v: 1, d });
-  const ls = store({ 'bf.field': 'legacy', 'bf.field.cA': boxed({}), 'bf.field.cB': boxed({}), 'bf.field.cAB': boxed({}) });
+  const ls = store({ 'bf.field': 'legacy', 'bf.field.cA': boxed({}), 'bf.field.cB': boxed({}), 'bf.field.cAB': boxed({}), 'bf.fieldCompare.cA': 'a', 'bf.fieldCompare.cB': 'b' });
   let handler, cl = [{ id: 'cA' }, { id: 'cB' }], recs = [];
   vm.runInNewContext(html.slice(a, b + 5), {
     $: () => ({ addEventListener: (t, f) => { handler = f; } }), localStorage: ls, tr: x => x, save() {}, loadClient() {}, renderHist() {}, renderPc() {},
@@ -255,12 +255,12 @@ const REAL = run(synth(0.3, 5, 1.2, 0.975, [[25, 0], [30, 1], [36, 0], [40, -0.5
   handler({ target });
   check('client deletion: arming does not touch the field result', ls.m.has('bf.field.cA'));
   handler({ target });
-  check("client deletion: removes that client's field result only", cl.length === 1 && !ls.m.has('bf.field.cA') && ls.m.has('bf.field.cB') && ls.m.has('bf.field.cAB') && ls.m.get('bf.field') === 'legacy', [...ls.m.keys()]);
+  check("client deletion: removes that client's field result only", cl.length === 1 && !ls.m.has('bf.field.cA') && !ls.m.has('bf.fieldCompare.cA') && ls.m.get('bf.fieldCompare.cB') === 'b' && ls.m.has('bf.field.cB') && ls.m.has('bf.field.cAB') && ls.m.get('bf.field') === 'legacy', [...ls.m.keys()]);
 
   const s1 = page.indexOf('<script src="field.js'), s2 = page.indexOf('FitField.init('), s3 = page.indexOf('<script type="module"');
-  check('aero.html: field.js and its init are plain scripts before the WebGL module', s1 > 0 && s2 > s1 && s3 > s2 && /<script>if\(window\.FitField\)FitField\.init\(document\.getElementById\('fieldCard'\)\)<\/script>/.test(page));
+  check('aero.html: field.js and its init are plain scripts before the WebGL module', s1 > 0 && s2 > s1 && s3 > s2 && page.includes("const fieldUI=FitField.init(document.getElementById('fieldCard'))"));
   const card = page.indexOf('<section class="card full" id="fieldCard"'), meth = page.indexOf('方法與限制');
-  check('aero.html: full-width field card right before the methods section, outside the 3D columns', card > page.indexOf('</aside>') && meth > card && page.slice(card, meth).indexOf('<section', 1) === page.slice(card, meth).lastIndexOf('<section'));
+  check('aero.html: full-width field tools in sequence before methods, outside the 3D columns', page.indexOf('id="rideImport"') > page.indexOf('</aside>') && card > page.indexOf('id="rideImport"') && page.indexOf('id="fieldCompare"') > card && meth > page.indexOf('id="fieldCompare"'));
   check('aero.html: the card has no data-t text (field.js translates itself)', !/data-t/.test(page.slice(card, page.indexOf('</section>', card))));
 }
 

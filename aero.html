@@ -68,6 +68,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <header><div class="hin">
  <div><h1 data-t>3D 風阻測試（估算）</h1><p data-t>用 fit 量測建出 3D 騎士與安全帽，計算多個側風角度的投影面積；CdA 與耗功只是未驗證的示意值</p></div>
  <div class="row">
+  <a class="btn" id="jumpRide" href="#rideImport" style="background:#fff;color:var(--red)">FIT / CSV</a>
   <select id="lang" aria-label="Language" translate="no"><option value="zh">中文（繁體）</option><option value="en">English</option><option value="ja">日本語</option></select>
   <a class="btn" href="./" style="background:#fff;color:var(--red);border-color:#fff" data-t>← 回到 Bike fitting 工作台</a>
  </div>
@@ -177,7 +178,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <div class="row"><button id="bStl" data-t>下載騎士＋安全帽 STL</button><button id="bStlB" data-t>連同單車一起下載</button></div>
   </div>
  </aside>
+ <section class="card full" id="rideImport"></section>
  <section class="card full" id="fieldCard" aria-labelledby="ffH"></section>
+ <section class="card full" id="fieldCompare"></section>
  <section class="card full">
   <h2 data-t>方法與限制</h2>
   <p class="note" data-t>3D 騎士由側拍的關節角度與肢段長度、正拍的肩／肘／髖寬度組成，再用身高體重推算各部位粗細。投影面積是把模型沿風向投影後算像素（每 5 mm 一格），踩踏一圈取 24 個等間隔的曲柄位置（每 15°），顯示平均值與最小、最大值；靜態掃描只有一個姿勢，所以只算一次。</p>
@@ -191,7 +194,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
  </section>
 </main>
 <script src="field.js?v=1.50"></script>
-<script>if(window.FitField)FitField.init(document.getElementById('fieldCard'))</script>
+<script src="ride-parser.js?v=1.60"></script>
+<script src="ride-import.js?v=1.60"></script>
+<script src="field-compare.js?v=1.60"></script>
+<script>
+if(window.FitField){
+ const fieldUI=FitField.init(document.getElementById('fieldCard'));
+ const lang=fieldUI.lang;
+ document.getElementById('jumpRide').textContent=({zh:'匯入 FIT / CSV',en:'Import FIT / CSV',ja:'FIT / CSV 読込'})[lang];
+ if(window.RideImport&&window.RideParser)RideImport.init(document.getElementById('rideImport'),lang,fieldUI);
+ if(window.FieldCompare)FieldCompare.init(document.getElementById('fieldCompare'),lang);
+}
+</script>
 <script type="module" src="aero.js?v=4"></script>
 </body>
 </html>

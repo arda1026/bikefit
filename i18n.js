@@ -1,5 +1,21 @@
 // UI translations: 繁中 key -> [English, 日本語]
 window.I18N={
+  "騎乘檔案與場地風阻比較": [
+    "Ride import and field comparisons",
+    "走行データの読み込みと実走比較"
+  ],
+  "在裝置上讀取 FIT 或 CSV，對照速度、功率、坡度、踏頻與心率曲線。": [
+    "Open FIT or CSV files locally and review speed, power, grade, cadence and heart rate together.",
+    "端末上で FIT または CSV を読み込み、速度、パワー、勾配、ケイデンス、心拍数を比較できます。"
+  ],
+  "自動挑選穩定路段，確認坡度與風況後再估算 CdA。": [
+    "Review suggested steady segments and confirm grade and wind before estimating CdA.",
+    "自動抽出した安定区間の勾配と風の条件を確認してから CdA を推定します。"
+  ],
+  "保存 A、B 兩次測試，在報告比較 CdA 與同速無風下的風阻功率估值。": [
+    "Save tests A and B to compare CdA and estimated aerodynamic power at the same speed in still air in the report.",
+    "テスト A・B を保存し、レポートで CdA と無風・同速度での空気抵抗に要する推定パワーを比較できます。"
+  ],
   "場地 CdA 估算": [
     "Field CdA estimate",
     "フィールド CdA 推定"
