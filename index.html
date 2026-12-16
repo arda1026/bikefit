@@ -365,6 +365,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)"><b>一起優化</b><p style="margin:6px 0 0">這個工具的原始碼公開在 <a href="https://github.com/arda1026/bikefit" target="_blank" rel="noopener">github.com/arda1026/bikefit</a>。整個 App 就是一個 <code>index.html</code>，改好直接開 Pull Request 即可；發現問題可以開 Issue，或用右上角「意見回饋」免登入回報。說明見 <a href="https://github.com/arda1026/bikefit/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>。</p></div>
+  <div style="margin-top:18px"><h3 style="margin:0">v1.29 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>正面照片可用已知長度定標。3D 騎士模型每圈取樣 24 次，顯示投影面積的平均值與範圍。</li><li>風阻結果與比較基準依客戶分開儲存。報告標明 CdA 和功率為示意值，並取消固定的安全帽減阻加成。</li><li>修正多鏡頭重複選取、切換後殘留舊資料、鏡頭位置檢查及 TT 寬度換算問題。</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.28 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>更新 1 分鐘教學影片：照最新介面重新錄製（含鏡頭位置檢查與第二、第三鏡頭），加上中英雙字幕（使用者需求）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.27 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>新增「鏡頭位置檢查」：騎士踩踏約 8 秒後，自動檢查距離與構圖、是否在畫面中央、遠近兩腳比例（透視變形）、鏡頭是否與車身垂直、鏡頭高度，並提醒手機不要用 0.5× 超廣角，避免廣角失真（使用者需求）</li></ul></div>
   <div style="margin-top:18px"><h3 style="margin:0">v1.26 <small class="note" style="font-weight:400">2026-12-16</small></h3><ul style="margin:6px 0 0 1.2em"><li>三鏡頭可選「正面／後方輪流分析」（每 10、20 或 30 秒切換）：側面一直分析，正面與後方輪流跑 AI，電腦負擔約減少三分之一；沒輪到的畫面照常顯示（使用者建議）</li></ul></div>
@@ -413,7 +414,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.28.2"></script>
+<script src="i18n.js?v=1.29"></script>
 <script>
 const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang');if(q){try{localStorage.setItem('bf.lang',q)}catch(e){}l=q}try{l=l||localStorage.getItem('bf.lang')||''}catch(e){}if(!l){const n=(navigator.language||'zh').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}return ['zh','en','ja'].includes(l)?l:'zh'})();
 const I18N=window.I18N||{};
@@ -970,7 +971,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.28 (2026-12-16)';
+const APPV='1.29 (2026-12-16)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}

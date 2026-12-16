@@ -1,5 +1,17 @@
 // UI translations: 繁中 key -> [English, 日本語]
 window.I18N={
+  "正面照片可用已知長度定標。3D 騎士模型每圈取樣 24 次，顯示投影面積的平均值與範圍。": [
+    "Calibrate front photos with a known length. The 3D rider model samples 24 positions per turn and shows the mean and range of projected area.",
+    "正面写真に既知の長さを使って縮尺を設定できます。3D ライダーモデルではペダル 1 回転につき 24 回投影面積を測り、平均と範囲を表示します。"
+  ],
+  "風阻結果與比較基準依客戶分開儲存。報告標明 CdA 和功率為示意值，並取消固定的安全帽減阻加成。": [
+    "Aero results and baselines are saved separately for each client. Reports label CdA and power as illustrative. Fixed helmet drag reductions have been removed.",
+    "空力の結果と比較基準を顧客別に保存します。レポートでは CdA とパワーを参考値と明記し、ヘルメットによる固定の抵抗低減補正を廃止しました。"
+  ],
+  "修正多鏡頭重複選取、切換後殘留舊資料、鏡頭位置檢查及 TT 寬度換算問題。": [
+    "Fixed duplicate camera selection, stale measurements after switching cameras, camera placement checks and TT width scaling.",
+    "カメラの重複選択、切り替え後に残る測定データ、カメラ位置チェック、TT の幅の換算に関する問題を修正しました。"
+  ],
 "公路・競賽": [
 "Road · Race",
 "ロード・レース"
