@@ -288,11 +288,11 @@ const CSRC = [line('BUILTIN'), line('devId'), line('v2View'), line('camView'), l
 function camEnv(devs, opt = {}) { // devs: device ids present; opt.side: device of the side camera; opt.failOn: id whose getUserMedia rejects
   const mkStream = id => ({ id, live: true, getTracks() { return [{ stop: () => { this.live = false; } }]; }, getVideoTracks() { return [{ getSettings: () => ({ deviceId: id }) }]; } });
   const els = {}, el = k => els[k] || (els[k] = { value: '', innerHTML: '', hidden: true, cls: new Set(), classList: { add(c) { els[k].cls.add(c); }, remove(c) { els[k].cls.delete(c); } } });
-  const mkC = n => ({ n, gen: 0, stream: null, vid: { srcObject: null, play: async () => {} }, cv: { width: 10, height: 10 }, cleared: 0, cx: { clearRect() { C_[n].cleared++; } },
+  const mkC = n => ({ n, gen: 0, stream: null, vid: { srcObject: null, videoWidth: 640, play: async () => {} }, cv: { width: 10, height: 10 }, cleared: 0, cx: { clearRect() { C_[n].cleared++; } },
     lmk: {}, F: null, roll: { kL: [], kR: [], pel: [] }, lastT: -1, lastTs: 0, lastUi: 0, tiles: { innerHTML: '' } });
   const C_ = { 2: mkC(2), 3: mkC(3) }, msgs = [], asked = [];
   const ctx = { performance, tr: x => x, esc: x => x, S: { equip: {} }, CAMS: C_, stream: opt.side ? mkStream(opt.side) : null, $: el, msgs, asked, mkStream,
-    setSt: m => msgs.push(m), camLbl() {}, layoutCams() {}, lbShow() {}, getLmkC: async () => {},
+    setSt: m => msgs.push(m), playT: v => v.play(), camLbl() {}, layoutCams() {}, lbShow() {}, getLmkC: async () => {},
     navigator: { mediaDevices: {
       enumerateDevices: async () => devs.map(d => ({ kind: 'videoinput', deviceId: d, label: d })),
       getUserMedia: async c => { const id = c.video.deviceId ? c.video.deviceId.exact : (opt.def || devs[0]); asked.push(id); if (id === opt.failOn) throw Object.assign(new Error('boom'), { name: 'NotReadableError' }); return mkStream(id); } } } };

@@ -370,9 +370,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="card" style="max-width:860px">
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
+  <h3 style="margin:18px 0 0">v1.61 <small class="note">2026-12-17</small></h3>
+  <h4 style="margin:16px 0 6px">開啟攝影機的修正</h4><ul style="margin:0 0 0 1.2em"><li>開啟攝影機後畫面沒反應時，會自動改用 640×480／30 fps 重新開啟；仍然沒有畫面時，提示多台 USB 攝影機分接不同 USB 孔或關閉占用相機的程式（使用者回報）。</li></ul>
+  <details style="margin-top:12px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">過往版本 <small class="note">(22)</small></summary>
   <h3 style="margin:18px 0 0">v1.60 <small class="note">2026-12-16</small></h3>
   <h4 style="margin:16px 0 6px">騎乘檔案與場地風阻比較</h4><ul style="margin:0 0 0 1.2em"><li>在裝置上讀取 FIT 或 CSV，對照速度、功率、坡度、踏頻與心率曲線。</li><li>自動挑選穩定路段，確認坡度與風況後再估算 CdA。</li><li>保存 A、B 兩次測試，在報告比較 CdA 與同速無風下的風阻功率估值。</li></ul>
-  <details style="margin-top:12px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">過往版本 <small class="note">(21)</small></summary>
   <h3 style="margin:18px 0 0">v1.50 <small class="note">2026-12-16</small></h3>
   <h4 style="margin:16px 0 6px">場地 CdA 估算</h4><ul style="margin:0 0 0 1.2em"><li>在「6 風阻測試」貼上至少 4 段平路定速騎乘的平均車速和功率，可逐段輸入順逆風速。頁面會檢查資料品質並顯示各段誤差。</li><li>通過檢查的結果可按騎士和騎乘項目儲存，在 Fit 報告中與 3D 模型示意值分開顯示。</li></ul>
   <h3 style="margin:18px 0 0">v1.40 <small class="note">2026-12-16</small></h3>
@@ -422,7 +424,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.60"></script>
+<script src="i18n.js?v=1.61"></script>
 <script src="measure.js?v=1.40"></script>
 <script src="field.js?v=1.50"></script>
 <script src="field-compare.js?v=1.60"></script>
@@ -653,16 +655,23 @@ async function startCam(){
   let id=camManual?$('#camSel').value:(S.camManual&&S.camId)||'';
   if(id&&camOthers(1).map(devId).includes(id)){$('#camSel').value='';camManual=false;S.camManual=false;S.camId='';id=''}
   if(!id)id=await pickCam();
-  const gum=i=>navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:i?{exact:i}:undefined,facingMode:i?undefined:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}});
+  const gum=(i,lo)=>navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:i?{exact:i}:undefined,facingMode:i?undefined:{ideal:'environment'},width:{ideal:lo?640:1280},height:{ideal:lo?480:720},frameRate:{ideal:lo?30:60}}});
   try{stream=await gum(id)}catch(e){if(e.name==='OverconstrainedError'||e.name==='NotFoundError'){S.camId='';S.camManual=false;id=await pickCam();stream=await gum(id)}else throw e}
   if(devId(stream)&&camOthers(1).map(devId).includes(devId(stream))){stopCam();setSt(tr('這台攝影機已用於另一個畫面，請選另一台。'));return}
   if(vid.src){URL.revokeObjectURL(vid.src);vid.removeAttribute('src')}
-  vid.srcObject=stream;srcKind='cam';await vid.play();$('#bCam').textContent=tr('關閉攝影機');
+  vid.srcObject=stream;srcKind='cam';$('#bCam').textContent=tr('關閉攝影機');camWatch(id,gum);await playT(vid);
   hideMsg();camLbl('side',stream);$('#bRec').disabled=false;$('#bFull').disabled=true;hl('#bRec');setSt(tr('攝影機已開啟：開始穩定踩踏後，按下方紅色「開始記錄」，踩約 30 秒再按「停止記錄」。'));$('#bPlay').disabled=false;$('#seek').disabled=true;
   listCams();keepAwake();await loadModel();start();
  }catch(e){const f=location.protocol==='file:',emb=/claude/.test(location.hostname)||window.top!==window.self;
   showMsg(tr('攝影機開啟失敗'),e.name==='NotAllowedError'?(emb?tr('在 Claude 裡開啟的頁面不能使用鏡頭。請到桌面 BikeFit 資料夾雙擊 Start-BikeFit.bat，用瀏覽器開啟本機版。'):f?tr('瀏覽器不允許直接開啟的檔案使用鏡頭。請改為雙擊同資料夾的 Start-BikeFit.bat 啟動。'):tr('鏡頭權限被拒絕。請點網址列左側的鎖頭圖示，把「攝影機」改為允許後重新整理；也請確認 Windows 設定 > 隱私權與安全性 > 相機 中已允許「讓應用程式存取相機」與「讓桌面應用程式存取相機」。')):e.name==='NotReadableError'?tr('攝影機正被其他程式使用（例如視訊會議或相機 App），請先關閉該程式再試。'):e.name==='NotFoundError'||e.name==='OverconstrainedError'?tr('找不到攝影機，請確認已接上並在上方選單選擇正確的攝影機。'):(e.message||e.name))}
 }
+// stalled-camera watchdog: a camera that opens but never delivers frames (common when several USB cameras share one controller at 720p60) is reopened at 640×480 / 30 fps
+// play() never settles on a stream that delivers no frames, so cap the wait
+const playT=v=>Promise.race([v.play().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
+function camWatch(id,gum){const s0=stream,t0=vid.currentTime;setTimeout(async()=>{if(stream!==s0||srcKind!=='cam')return;if(vid.readyState>=2&&vid.videoWidth&&vid.currentTime!==t0)return;
+ setSt(tr('攝影機沒有送出畫面，改用較低解析度重新開啟…'));try{s0.getTracks().forEach(t=>t.stop());stream=await gum(id||devId(s0),true);vid.srcObject=stream;await playT(vid)}catch(e){}
+ const t1=vid.currentTime;setTimeout(()=>{if(srcKind!=='cam'||(vid.readyState>=2&&vid.videoWidth&&vid.currentTime!==t1)){if(srcKind==='cam')setSt(tr('攝影機已改用 640×480 / 30 fps 開啟。'));return}
+  showMsg(tr('攝影機沒有畫面'),tr('這台攝影機已開啟但沒有送出畫面。常見原因：多台 USB 攝影機接在同一個 USB 集線器或同一組 USB 孔，頻寬不足；或攝影機正被其他程式（Zoom、相機 App、另一個瀏覽器分頁）使用。請把攝影機分接到電腦不同側的 USB 孔、關掉其他使用相機的程式，再按「關閉攝影機」後重新開啟，或在旁邊的選單換一台。'))},2500)},3000)}
 function showMsg(t,b){$('#msg').style.display='grid';$('#msg').innerHTML='<div><b>'+esc(t)+'</b>'+esc(b)+'</div>'}
 function hideMsg(){$('#msg').style.display='none'}
 function stopCam(){if(wakeL){wakeL.release().catch(()=>{});wakeL=null}if(rec)stopRec(true);if(edit)endEdit();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;srcKind=null;lastM=null;
@@ -1085,7 +1094,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.60 (2026-12-16)';
+const APPV='1.61 (2026-12-17)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
@@ -1434,7 +1443,7 @@ async function openCam(n,manual){
   ns=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720}}});
   if(C.gen!==g){ns.getTracks().forEach(t=>t.stop());return}
   const cur=devId(ns);if(cur&&camOthers(n).map(devId).includes(cur))throw new Error(dup);
-  C.stream=ns;ns=null;C.vid.srcObject=C.stream;await C.vid.play();if(C.gen!==g)return;
+  C.stream=ns;ns=null;C.vid.srcObject=C.stream;await playT(C.vid);if(C.gen!==g)return;if(!C.vid.videoWidth)setSt(tr('這台攝影機已開啟但沒有送出畫面。常見原因：多台 USB 攝影機接在同一個 USB 集線器或同一組 USB 孔，頻寬不足；或攝影機正被其他程式（Zoom、相機 App、另一個瀏覽器分頁）使用。請把攝影機分接到電腦不同側的 USB 孔、關掉其他使用相機的程式，再按「關閉攝影機」後重新開啟，或在旁邊的選單換一台。'));
   camLbl(n===2?'front':'cam3',C.stream);$('#stage'+n).hidden=false;layoutCams();
   getLmkC(C).then(()=>{if(C.gen===g&&C.stream)$('#stage'+n).classList.add('ana')}).catch(e=>setSt(viewLbl(camView(C))+tr('分析模型載入失敗：')+(e.message||e)));
   ds=await vin();if(C.gen!==g)return;
