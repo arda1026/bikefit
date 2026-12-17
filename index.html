@@ -336,6 +336,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="bar noprint" style="margin-bottom:12px">
   <button id="bPrint" class="pri">列印／存成 PDF</button>
   <button id="bCopy">複製文字摘要</button>
+  <button id="bMail">寄報告給客戶</button>
   <button id="bJson">下載原始數據</button>
   <button id="bFb">意見回饋</button>
   <button id="bSave">儲存到紀錄</button>
@@ -370,9 +371,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="card" style="max-width:860px">
   <h2 style="font-size:28px">更新紀錄</h2>
   <p class="note">新的在最上面。有問題或建議，歡迎按右上角「意見回饋」。</p>
+  <h3 style="margin:18px 0 0">v1.64 <small class="note">2026-12-17</small></h3>
+  <h4 style="margin:16px 0 6px">客戶 Email，fitting 完一鍵寄報告</h4><ul style="margin:0 0 0 1.2em"><li>「3 騎士身材」新增客戶 Email 欄位，會跟著客戶資料保存。按「停止記錄」更新報告後，提示上會多一個「寄給客戶」按鈕；Fit 報告頁也有「寄報告給客戶」。會用你電腦的郵件程式開好收件人、主旨和報告摘要，完整文字同時複製到剪貼簿，PDF 可列印存檔後當附件。報告不經過本網站的伺服器（使用者需求）。</li></ul>
+  <details style="margin-top:12px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">過往版本 <small class="note">(25)</small></summary>
+  <h3 style="margin:18px 0 0">v1.63 <small class="note">2026-12-17</small></h3>
+  <h4 style="margin:16px 0 6px">停止記錄後一定會提示報告是否更新</h4><ul style="margin:0 0 0 1.2em"><li>每次按「停止記錄」，畫面下方都會出現提示：成功時顯示「✓ Fit 報告已更新」、記錄時間、圈數，以及「查看報告」按鈕，「4 Fit 報告」分頁也會標綠線；圈數不足時則顯示「Fit 報告沒有更新」與原因（使用者需求）。</li></ul>
   <h3 style="margin:18px 0 0">v1.62 <small class="note">2026-12-17</small></h3>
   <h4 style="margin:16px 0 6px">3D 掃描可以一個人完成</h4><ul style="margin:0 0 0 1.2em"><li>「3D 掃描」新增「一個人用：倒數自動拍」：按下後有 10 秒走到訓練台擺好姿勢，倒數會嗶聲並語音報數，時間到自動拍下；也可連拍 3 次（每次間隔 5 秒），拍完自動建立 3D 模型（使用者需求）。</li></ul>
-  <details style="margin-top:12px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">過往版本 <small class="note">(23)</small></summary>
   <h3 style="margin:18px 0 0">v1.61 <small class="note">2026-12-17</small></h3>
   <h4 style="margin:16px 0 6px">開啟攝影機的修正</h4><ul style="margin:0 0 0 1.2em"><li>開啟攝影機後畫面沒反應時，會自動改用 640×480／30 fps 重新開啟；仍然沒有畫面時，提示多台 USB 攝影機分接不同 USB 孔或關閉占用相機的程式（使用者回報）。</li></ul>
   <h3 style="margin:18px 0 0">v1.60 <small class="note">2026-12-16</small></h3>
@@ -426,7 +431,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="bar"><button type="submit" class="pri" id="fbSend">送出</button><button type="button" id="fbClose">取消</button><span class="st" id="fbSt"></span></div>
  </form>
 </div>
-<script src="i18n.js?v=1.62"></script>
+<script src="i18n.js?v=1.64"></script>
 <script src="measure.js?v=1.40"></script>
 <script src="field.js?v=1.50"></script>
 <script src="field-compare.js?v=1.60"></script>
@@ -486,7 +491,7 @@ const isTT=()=>S.disc==='tt'||S.disc==='tri';
 const bikeGroups=()=>isTT()?[...BIKE,BIKE_TT]:BIKE;
 const BIKELBL={};[...BIKE,BIKE_TT].forEach(g=>g.f.forEach(f=>BIKELBL[f[0]]=f[1]));
 const uciCat=h=>!h?null:h<180?{c:1,x:800,r:100}:h<190?{c:2,x:830,r:120}:{c:3,x:850,r:140};
-const RIDER=[['name',tr('姓名'),'text'],['date',tr('量測日期'),'date'],['height',tr('身高'),'cm'],['weight',tr('體重'),'kg'],['inseam',tr('跨高（胯下到地面）'),'cm'],['troch',tr('大轉子高（大腿外側凸骨到地面）'),'cm'],['torso',tr('軀幹長（胸骨上緣到胯下）'),'cm'],['arm',tr('手臂長（肩峰到握拳中心）'),'cm'],['shoulder',tr('肩寬（左右肩峰）'),'cm'],['sit',tr('坐骨寬'),'cm'],['foot',tr('腳長'),'cm']];
+const RIDER=[['name',tr('姓名'),'text'],['email',tr('Email（寄報告用）'),'email'],['date',tr('量測日期'),'date'],['height',tr('身高'),'cm'],['weight',tr('體重'),'kg'],['inseam',tr('跨高（胯下到地面）'),'cm'],['troch',tr('大轉子高（大腿外側凸骨到地面）'),'cm'],['torso',tr('軀幹長（胸骨上緣到胯下）'),'cm'],['arm',tr('手臂長（肩峰到握拳中心）'),'cm'],['shoulder',tr('肩寬（左右肩峰）'),'cm'],['sit',tr('坐骨寬'),'cm'],['foot',tr('腳長'),'cm']];
 
 /* ---------- state ---------- */
 const DEF={disc:'race',rider:{date:today()},bike:{N:null,U:172.5},flex:'mid',notes:'',analysis:null};
@@ -517,6 +522,7 @@ const equipTxt=e=>e?[e.side?tr('側面：')+e.side:'',e.front?(e.v2==='rear'?tr(
 /* ---------- routing ---------- */
 const VIEWS=['analyze','bike','body','report','history','changes'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'analyze';
+ if(v==='report'){const nv=document.querySelector('#nav a[data-v=report]');if(nv){nv.style.boxShadow='';delete nv.dataset.fresh}}
  VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);$('#nav a[data-v='+x+']').classList.toggle('on',x===v)});
  if(v==='report')renderReport();if(v==='history'){renderHist();renderPc()}if(v==='body')renderBodyOut();}
 addEventListener('hashchange',route);
@@ -556,7 +562,7 @@ function drawBike(){
 
 /* ---------- rider form + body formulas ---------- */
 function renderRider(){
- $('#riderForm').innerHTML=RIDER.map(r=>'<div class="fr fr2"><label for="r_'+r[0]+'">'+r[1]+(r[2]==='cm'||r[2]==='kg'?tr('（')+r[2]+tr('）'):'')+'</label><input id="r_'+r[0]+'" data-k="'+r[0]+'" type="'+(r[2]==='text'?'text':r[2]==='date'?'date':'number')+'" step="0.1" '+(r[2]==='text'||r[2]==='date'?'':'inputmode="decimal"')+' value="'+esc(S.rider[r[0]]??'')+'"></div>').join('')+
+ $('#riderForm').innerHTML=RIDER.map(r=>'<div class="fr fr2"><label for="r_'+r[0]+'">'+r[1]+(r[2]==='cm'||r[2]==='kg'?tr('（')+r[2]+tr('）'):'')+'</label><input id="r_'+r[0]+'" data-k="'+r[0]+'" type="'+(r[2]==='text'?'text':r[2]==='date'?'date':r[2]==='email'?'email':'number')+'" '+(r[2]==='email'?'autocomplete="off" placeholder="name@example.com"':'step="0.1"')+' '+(r[2]==='text'||r[2]==='date'||r[2]==='email'?'':'inputmode="decimal"')+' value="'+esc(S.rider[r[0]]??'')+'"></div>').join('')+
  tr('<div class="fr fr2"><label for="r_flex">柔軟度（坐姿體前彎）</label><select id="r_flex"><option value="low">差：碰不到腳尖</option><option value="mid">普通：剛好碰到</option><option value="high">好：手掌可貼地</option></select></div>')+
  tr('<label for="r_notes" style="display:block;margin-top:10px;font-size:15px">傷痛、騎乘目標、鞋與卡踏備註</label><textarea id="r_notes">')+esc(S.notes)+'</textarea>';
  $('#r_flex').value=S.flex;
@@ -861,11 +867,20 @@ function summarize(cs){
  return {kneeCurve,posture,date:today(),ts:stamp(),at:Date.now(),secs:Math.round(secs),src:recSrc,n:cs.length,kneeExt:md('kneeExt'),kneeFlex:md('kneeFlex'),hipMin:md('hipMin'),torso:md('torso'),shoulder:md('shoulder'),elbow:md('elbow'),ankRom:md('ankRom'),kopsJC:md('kopsPx')*sc,kops:md('kopsPx')*sc+KFRONT(md('shank')*sc),cad:60000/md('dur'),consist:sd(cs.map(c=>c.kneeExt)),scale:sc,thigh:md('thigh')*sc,shank:md('shank')*sc,ua:md('ua')*sc,fa:md('fa')*sc,trunk:md('trunk')*sc,side:T.lock?T.lock.side:undefined,ev,mkRate:hasMk?mkR:undefined,rej:{...T.rej}};
 }
 $('#bRec').addEventListener('click',()=>{if(rec)stopRec(true);else{resetTracker();rec=true;recSrc=srcKind==='cam'?'攝影機即時':'影片分析';$('#bRec').textContent=tr('停止記錄');if(srcKind==='file'&&vid.paused)vid.play()}});
+// after every stop: a clear banner saying whether the Fit report was updated, with a shortcut to it
+function repToast(ok,detail){let el=document.getElementById('repToast');
+ if(!el){el=document.createElement('div');el.id='repToast';el.setAttribute('role','status');el.className='noprint';el.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;max-width:min(560px,92vw);padding:12px 16px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.4';document.body.appendChild(el)}
+ el.style.background=ok?'#14532d':'#7f1d1d';el.style.color='#fff';
+ el.innerHTML='<div style="flex:1"><b>'+(ok?tr('✓ Fit 報告已更新'):tr('⚠️ Fit 報告沒有更新'))+'</b><div style="font-size:14px;opacity:.9">'+esc(detail)+'</div></div>'+(ok?'<a href="#report" style="background:#fff;color:#14532d;border-radius:10px;padding:8px 12px;font-weight:700;text-decoration:none;white-space:nowrap">'+tr('查看報告')+'</a>'+(mailOk(S.rider.email)?'<button type="button" data-mail style="background:#fff;color:#14532d;border:0;border-radius:10px;padding:8px 12px;font-weight:700;white-space:nowrap;min-height:auto">'+tr('寄給客戶')+'</button>':''):'')+'<button type="button" aria-label="'+tr('關閉')+'" style="background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer;min-height:auto;padding:0 4px">×</button>';
+ el.querySelector('button[aria-label]').onclick=()=>{el.hidden=true};const mb=el.querySelector('[data-mail]');if(mb)mb.onclick=()=>{el.hidden=true;mailReport()};const a=el.querySelector('a');if(a)a.onclick=()=>{el.hidden=true};
+ el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},ok?12000:15000);
+ const nav=document.querySelector('#nav a[data-v=report]');if(nav&&ok){nav.dataset.fresh='1';nav.style.boxShadow='inset 0 -3px 0 #22c55e'}
+ if(ok&&typeof renderReport==='function')try{renderReport()}catch(e){}}
 function stopRec(commit){
  if(!rec)return;rec=false;$('#bRec').textContent=tr('開始記錄');
  if(!commit)return;
  const s=summarize(T.cycles);
- if(!s||s.n<3){const rj=T.rej.time+T.rej.span+T.rej.occl;setSt(tr('偵測到的完整踩踏圈數不足（')+(s?s.n:0)+tr(' 圈），請確認整個腳與踏板都在畫面中，並記錄更久一點。')+(rj?tr('另有 ')+rj+tr(' 圈因速度異常、踏板行程太小或關節被遮擋而捨棄。'):''));return}
+ if(!s||s.n<3){const rj=T.rej.time+T.rej.span+T.rej.occl;repToast(false,tr('完整踩踏圈數不足（')+(s?s.n:0)+tr(' 圈），報告維持上一次的結果。請記錄更久一點再停止。'));setSt(tr('偵測到的完整踩踏圈數不足（')+(s?s.n:0)+tr(' 圈），請確認整個腳與踏板都在畫面中，並記錄更久一點。')+(rj?tr('另有 ')+rj+tr(' 圈因速度異常、踏板行程太小或關節被遮擋而捨棄。'):''));return}
  const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
  s.power=av(recS.p);s.hr=av(recS.hr);s.sCad=av(recS.cad.filter(x=>x>0));s.bal=av(recS.bal);s.balRef=SEN.balRef;s.single=!!SEN.single;s.markers=S.mk==='green';
  if(recS.p.length)s.pMax=Math.max(...recS.p);if(recS.hr.length)s.hrMax=Math.max(...recS.hr);
@@ -874,6 +889,7 @@ function stopRec(commit){
  if(typeof FitMeasure!=='undefined')FitMeasure.commit(s,{front:CAMS[2].F,cam3:CAMS[3].F,T});
  S.analysis=s;snaps={};SNAPK.forEach(k=>{if(snapC[k].width>1)snaps[k]=snapC[k].toDataURL('image/jpeg',.82)});[['front',2],['cam3',3]].forEach(([k,n])=>{const cv=CAMS[n].cv;if(s[k]&&cv.width>1){const c=document.createElement('canvas'),w=Math.min(640,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);snaps[k]=c.toDataURL('image/jpeg',.82)}})
  save();renderMetrics(S.analysis,false);setSt(tr('完成：分析 ')+s.n+tr(' 圈')+(rejN(s)?tr('（捨棄 ')+rejN(s)+tr(' 圈）'):'')+(s.front?'＋'+viewLbl(s.front.view)+' '+s.front.n+tr(' 格'):'')+(s.cam3?'＋'+viewLbl(s.cam3.view)+' '+s.cam3.n+tr(' 格'):'')+tr('。到「Fit 報告」查看調整建議。'));
+ repToast(true,stamp()+'・'+s.n+tr(' 圈')+(s.front?'＋'+viewLbl(s.front.view):'')+(s.cam3?'＋'+viewLbl(s.cam3.view):''));
  if(S.mode==='guide'){gStep=4;renderGuide()}
 }
 
@@ -1096,7 +1112,7 @@ function renderReport(){
  $('#rep').innerHTML=h;
  $('#repNotes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 }
-const APPV='1.62 (2026-12-17)';
+const APPV='1.64 (2026-12-17)';
 {const m=APPV.match(/^([\d.]+) \(([^)]+)\)/);const el=document.getElementById('verTag');if(el&&m)el.textContent='v'+m[1]+' · '+tr('更新於 ')+m[2]}
 if(/github\.io$/.test(location.hostname)){(async()=>{const base='https://abacus.jasoncameron.dev/',key='arda1026-bikefit/visitors';let seen=false;try{seen=!!localStorage.getItem('bf.visitor')}catch(e){}
  try{const r=await fetch(base+(seen?'get/':'hit/')+key,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.value))throw 0;if(!seen)try{localStorage.setItem('bf.visitor','1')}catch(e){}
@@ -1130,6 +1146,16 @@ function textSummary(){
  Object.keys(dlt).forEach(k=>{if(dlt[k]&&B[k]!=null)t+=k+' '+BIKELBL[k]+tr('：')+B[k]+' → '+(+B[k]+dlt[k])+tr('（')+sgn(dlt[k])+tr('）\n')});
  if(S.notes)t+=tr('\n[備註]\n')+S.notes+'\n';return t;
 }
+// email the report to the client through the fitter's own mail app (mailto): nothing passes through this site
+const mailOk=e=>/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(e||'');
+function mailReport(){const a=S.analysis;if(!a||a.sample){$('#repSt').textContent=tr('請先完成一次分析。');return false}
+ const to=(S.rider.email||'').trim();if(!mailOk(to)){$('#repSt').textContent=tr('請先在「3 騎士身材」填寫客戶的 Email。');location.hash='body';setTimeout(()=>{const i=$('#r_email');if(i)i.focus()},300);return false}
+ let body=textSummary();const full=body;if(body.length>1600)body=body.slice(0,1600)+'\n…';
+ body+=tr('\n\n完整報告（含圖片）請見附件 PDF。')+(S.studio&&S.studio.name?'\n'+S.studio.name:'')+(S.studio&&S.studio.fitter?'\n'+S.studio.fitter:'');
+ try{navigator.clipboard&&navigator.clipboard.writeText(full)}catch(e){}
+ location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('Bike fit report — '+(S.rider.name||'')+' '+(S.rider.date||today()))+'&body='+encodeURIComponent(body);
+ $('#repSt').textContent=tr('已開啟郵件程式，收件人：')+to+tr('。完整文字也已複製到剪貼簿；PDF 請用「列印／存成 PDF」後當附件加入。');return true}
+$('#bMail').addEventListener('click',mailReport);
 $('#bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(textSummary());$('#repSt').textContent=tr('已複製文字摘要。')}catch(e){$('#repSt').textContent=tr('無法存取剪貼簿。')}});
 
 /* ---------- history ---------- */

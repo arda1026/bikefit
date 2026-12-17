@@ -3973,5 +3973,21 @@ window.I18N={
 "開啟攝影機的修正": ["Camera opening fix", "カメラ起動の修正"],
 "開啟攝影機後畫面沒反應時，會自動改用 640×480／30 fps 重新開啟；仍然沒有畫面時，提示多台 USB 攝影機分接不同 USB 孔或關閉占用相機的程式（使用者回報）。": ["If the camera opens but shows nothing, it is reopened automatically at 640×480 / 30 fps; if there is still no picture, a message suggests using separate USB ports for multiple cameras or closing programs that hold the camera (user report).", "カメラを開いても映像が出ない場合、自動で 640×480／30 fps で開き直します。それでも映像がなければ、複数の USB カメラを別々のポートにつなぐか、カメラを使用中のプログラムを閉じるよう案内します（ユーザー報告）。"],
 "3D 掃描可以一個人完成": ["3D scan can be done alone", "3D スキャンをひとりで"],
-"「3D 掃描」新增「一個人用：倒數自動拍」：按下後有 10 秒走到訓練台擺好姿勢，倒數會嗶聲並語音報數，時間到自動拍下；也可連拍 3 次（每次間隔 5 秒），拍完自動建立 3D 模型（使用者需求）。": ["\"3D scan\" adds \"Solo: countdown auto-capture\": after pressing it you have 10 s to get on the trainer and hold your position; the countdown beeps and calls out the numbers and captures automatically. A 3-shot burst (5 s apart) is also available, and the 3D model is built automatically afterwards (user request).", "「3D スキャン」に「ひとりで：カウントダウン自動撮影」を追加：押してから 10 秒でトレーナーに乗って姿勢を整えられ、カウントダウンはビープ音と音声で数えて自動撮影します。3 回連続（5 秒間隔）も選べ、撮影後は自動で 3D モデルを作成します（ユーザー要望）。"]
+"「3D 掃描」新增「一個人用：倒數自動拍」：按下後有 10 秒走到訓練台擺好姿勢，倒數會嗶聲並語音報數，時間到自動拍下；也可連拍 3 次（每次間隔 5 秒），拍完自動建立 3D 模型（使用者需求）。": ["\"3D scan\" adds \"Solo: countdown auto-capture\": after pressing it you have 10 s to get on the trainer and hold your position; the countdown beeps and calls out the numbers and captures automatically. A 3-shot burst (5 s apart) is also available, and the 3D model is built automatically afterwards (user request).", "「3D スキャン」に「ひとりで：カウントダウン自動撮影」を追加：押してから 10 秒でトレーナーに乗って姿勢を整えられ、カウントダウンはビープ音と音声で数えて自動撮影します。3 回連続（5 秒間隔）も選べ、撮影後は自動で 3D モデルを作成します（ユーザー要望）。"],
+"完整踩踏圈數不足（": ["Not enough complete pedal cycles (", "完全なペダル回転数が不足（"],
+" 圈），報告維持上一次的結果。請記錄更久一點再停止。": [" cycles); the report keeps the previous result. Record a little longer before stopping.", " 回転）。レポートは前回の結果のままです。もう少し長く記録してから停止してください。"],
+"✓ Fit 報告已更新": ["✓ Fit report updated", "✓ Fit レポートを更新しました"],
+"⚠️ Fit 報告沒有更新": ["⚠️ Fit report not updated", "⚠️ Fit レポートは更新されていません"],
+"查看報告": ["View report", "レポートを見る"],
+"停止記錄後一定會提示報告是否更新": ["Stopping a recording always says whether the report was updated", "記録停止後にレポート更新の有無を必ず表示"],
+"每次按「停止記錄」，畫面下方都會出現提示：成功時顯示「✓ Fit 報告已更新」、記錄時間、圈數，以及「查看報告」按鈕，「4 Fit 報告」分頁也會標綠線；圈數不足時則顯示「Fit 報告沒有更新」與原因（使用者需求）。": ["Every time you press \"Stop recording\", a banner appears at the bottom: on success it shows \"✓ Fit report updated\" with the time, the number of cycles and a \"View report\" button, and the \"4 Fit report\" tab gets a green underline; if there were too few cycles it says \"Fit report not updated\" and why (user request).", "「記録停止」を押すたびに画面下部に表示：成功時は「✓ Fit レポートを更新しました」、記録時刻、回転数、「レポートを見る」ボタンを表示し、「4 Fit レポート」タブに緑線が付きます。回転数が足りない場合は「Fit レポートは更新されていません」と理由を表示（ユーザー要望）。"],
+"Email（寄報告用）": ["Email (for sending the report)", "メール（レポート送付用）"],
+"寄報告給客戶": ["Email report to client", "クライアントにレポートを送る"],
+"寄給客戶": ["Email client", "クライアントに送る"],
+"請先在「3 騎士身材」填寫客戶的 Email。": ["Enter the client's email under \"3 Rider body\" first.", "先に「3 ライダー体格」でクライアントのメールを入力してください。"],
+"\n\n完整報告（含圖片）請見附件 PDF。": ["\n\nThe full report with images is in the attached PDF.", "\n\n画像付きの完全なレポートは添付の PDF をご覧ください。"],
+"已開啟郵件程式，收件人：": ["Opened your mail app, to: ", "メールアプリを開きました。宛先："],
+"。完整文字也已複製到剪貼簿；PDF 請用「列印／存成 PDF」後當附件加入。": [". The full text is also copied to the clipboard; for a PDF, use Print / Save as PDF and attach it.", "。全文はクリップボードにもコピーしました。PDF は「印刷／PDF に保存」で作成して添付してください。"],
+"客戶 Email，fitting 完一鍵寄報告": ["Client email: send the report in one tap after fitting", "クライアントのメール：フィッティング後ワンタップでレポート送信"],
+"「3 騎士身材」新增客戶 Email 欄位，會跟著客戶資料保存。按「停止記錄」更新報告後，提示上會多一個「寄給客戶」按鈕；Fit 報告頁也有「寄報告給客戶」。會用你電腦的郵件程式開好收件人、主旨和報告摘要，完整文字同時複製到剪貼簿，PDF 可列印存檔後當附件。報告不經過本網站的伺服器（使用者需求）。": ["\"3 Rider body\" has a new client Email field, saved with the client record. After \"Stop recording\" updates the report, the notice gains an \"Email client\" button, and the Fit report page has \"Email report to client\". It opens your own mail app with the recipient, subject and report summary filled in, copies the full text to the clipboard, and you can attach a PDF made with Print / Save as PDF. The report never passes through this site's servers (user request).", "「3 ライダー体格」にクライアントのメール欄を追加し、クライアント情報と一緒に保存。「記録停止」でレポートが更新されると通知に「クライアントに送る」ボタンが出ます。Fit レポートページにも「クライアントにレポートを送る」を追加。お使いのメールアプリで宛先・件名・レポート要約を入力済みで開き、全文はクリップボードにコピー、PDF は印刷して添付できます。レポートは本サイトのサーバーを通りません（ユーザー要望）。"]
 };
