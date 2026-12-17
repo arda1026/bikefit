@@ -209,5 +209,8 @@ if(window.FitField){
 }
 </script>
 <script type="module" src="aero.js?v=4"></script>
+<script type="module">
+(function w(n){const a=window.__aero,h=document.getElementById('demoCard');if(a&&h){import('./aerolab/tunnel-ui.js?v=1').then(m=>m.init(a,h)).catch(e=>console.error(e));return}if(n<200)setTimeout(()=>w(n+1),100)})(0);
+</script>
 </body>
 </html>
