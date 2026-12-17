@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>3D 風阻測試（估算）· Bike fitting 工作台</title>
+<title>3D 風阻測試（估算・測試中）· Bike fitting 工作台</title>
 <meta name="description" content="Build a 3D rider and helmet from your bike fit, compute projected frontal area over the pedal stroke at several yaw angles with an illustrative (unvalidated) CdA, see an illustrative airflow animation and export STL for CFD.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%B4%3C/text%3E%3C/svg%3E">
 <style>
@@ -66,7 +66,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </head>
 <body>
 <header><div class="hin">
- <div><h1 data-t>3D 風阻測試（估算）</h1><p data-t>用 fit 量測建出 3D 騎士與安全帽，計算多個側風角度的投影面積；CdA 與耗功只是未驗證的示意值</p></div>
+ <div><h1 data-t>3D 風阻測試（估算・測試中）</h1><p data-t>用 fit 量測建出 3D 騎士與安全帽，計算多個側風角度的投影面積；CdA 與耗功只是未驗證的示意值</p></div>
  <div class="row">
   <a class="btn" id="jumpRide" href="#rideImport" style="background:#fff;color:var(--red)">FIT / CSV</a>
   <select id="lang" aria-label="Language" translate="no"><option value="zh">中文（繁體）</option><option value="en">English</option><option value="ja">日本語</option></select>
@@ -208,7 +208,7 @@ if(window.FitField){
  if(window.FieldCompare)FieldCompare.init(document.getElementById('fieldCompare'),lang);
 }
 </script>
-<script type="module" src="aero.js?v=4"></script>
+<script type="module" src="aero.js?v=5"></script>
 <script type="module">
 (function w(n){const a=window.__aero,h=document.getElementById('demoCard');if(a&&h){import('./aerolab/tunnel-ui.js?v=1').then(m=>m.init(a,h)).catch(e=>console.error(e));return}if(n<200)setTimeout(()=>w(n+1),100)})(0);
 </script>

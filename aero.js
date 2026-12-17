@@ -11,7 +11,7 @@ const LANG=(()=>{let l='';const q=new URLSearchParams(location.search).get('lang
 const D={
 '示範影片（1 分 48 秒）':['Demo video (1:48)','デモ動画（1分48秒）'],
 '從建模、切換視角、氣流與側風，到 3D 掃描的完整操作示範（中英雙字幕）。':['A full walkthrough: building the model, switching views, airflow and crosswind, through to 3D scanning (Chinese and English subtitles).','モデル作成、視点切り替え、気流と横風から 3D スキャンまでの操作をひと通り紹介（中国語・英語字幕）。'],
-'3D 風阻測試（估算）':['3D aero test (estimate)','3D 空気抵抗テスト（推定）'],
+'3D 風阻測試（估算・測試中）':['3D aero test (estimate, beta)','3D 空気抵抗テスト（推定・テスト中）'],
 '用 fit 量測建出 3D 騎士與安全帽，計算多個側風角度的投影面積；CdA 與耗功只是未驗證的示意值':['Builds a 3D rider and helmet from your fit and computes projected area at several yaw angles; CdA and power are unvalidated, illustrative values only','フィット計測から 3D ライダーとヘルメットを作り、複数のヨー角で投影面積を計算。CdA とパワーは未検証の参考値です'],
 '投影面積是模型的幾何計算結果。CdA、耗功與各偏航角的數值只是示意：Cd 是依軀幹角假設的數值，側風只是把增加的投影面積計入 30% 的簡化假設，都沒有用風洞、場地測試或 CFD 驗證，不是量測到的阻力。':['Projected area is a geometric result from the model. CdA, watts and the yaw rows are illustrative only: Cd is an assumed value picked from the torso angle, and yaw simply counts an assumed 30% of the extra projected area. None of this is validated against a wind tunnel, field test or CFD, and it is not measured drag.','投影面積はモデルの幾何計算の結果です。CdA・パワー・各ヨー角の値は参考例にすぎません：Cd は体幹角から仮定した値、横風は増えた投影面積の 30% を加えるだけの簡易な仮定で、風洞・実走テスト・CFD による検証はしておらず、実測の抗力ではありません。'],
 '投影面積（0°，平均）':['Projected area (0°, mean)','投影面積（0°、平均）'],'示意 CdA（0°，未驗證）':['Illustrative CdA (0°, unvalidated)','参考 CdA（0°、未検証）'],
@@ -63,7 +63,7 @@ const D={
 const tr=s=>{if(LANG==='zh')return s;const v=D[s];return v?v[LANG==='en'?0:1]:s};
 document.documentElement.lang=LANG==='zh'?'zh-Hant':LANG;
 document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=tr(el.textContent.trim())});
-if(LANG!=='zh')document.title=tr('3D 風阻測試（估算）')+' · Bike fitting';
+if(LANG!=='zh')document.title=tr('3D 風阻測試（估算・測試中）')+' · Bike fitting';
 {const sel=document.getElementById('lang');sel.value=LANG;sel.addEventListener('change',()=>{try{localStorage.setItem('bf.lang',sel.value)}catch(e){}location.replace(location.pathname+'?lang='+sel.value)})}
 
 /* ---------- read the saved fit ---------- */
