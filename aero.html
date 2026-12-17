@@ -126,7 +126,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <div id="smCam">
     <p class="note" data-t>騎士穿好車衣、戴好安全帽坐上訓練台，曲柄放水平，保持不動，整個人（含雙腳和安全帽）都要入鏡。攝影機距離 3 公尺以上、高度約在腰部。兩台攝影機（正面＋側面）會同時拍；拍越多角度，3D 形狀越準（可以移動其中一台再拍，或用手機照片補）。</p>
     <div class="row"><button id="scCam" data-t>開啟攝影機</button><button id="scShot" class="pri" disabled data-t>拍下這個姿勢</button></div>
-    <div id="scVids" class="grid2" hidden><video id="scV1" playsinline muted></video><video id="scV2" playsinline muted></video></div>
+    <div class="row"><button id="scTimer" disabled data-t>一個人用：倒數自動拍</button><select id="scTimerN" aria-label="自動拍張數"><option value="1" data-t>倒數 10 秒拍 1 次</option><option value="3" data-t>倒數 10 秒，連拍 3 次（每 5 秒）</option></select></div>
+    <p class="note" data-t>一個人掃描：按「倒數自動拍」後坐上訓練台擺好姿勢，倒數時會嗶聲並語音報數，時間到自動拍下；連拍會在每次拍完後再倒數 5 秒，最後自動建立 3D 模型。</p>
+    <div id="scVids" class="grid2" hidden style="position:relative"><video id="scV1" playsinline muted></video><video id="scV2" playsinline muted></video><div id="scCount" hidden style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:grid;place-items:center;font-size:clamp(120px,30vw,360px);font-weight:800;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.7);pointer-events:none"></div></div>
     <div class="grid2" style="margin-top:6px">
      <label><span data-t>新照片的角度</span><select id="scAng"><option value="auto" data-t>自動判斷（正面／側面）</option><option value="45" data-t>右前方 45°</option><option value="-45" data-t>左前方 45°</option><option value="135" data-t>右後方 135°</option><option value="-135" data-t>左後方 135°</option><option value="180" data-t>正後方</option></select></label>
      <label><span data-t>從照片加入</span><input id="scFile" type="file" accept="image/*" multiple></label>

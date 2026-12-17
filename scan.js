@@ -9,7 +9,10 @@ import * as THREE from './vendor/three-r187.min.js';
 const DICT={
 '3D 掃描':['3D scan','3D スキャン'],'攝影機／照片掃描':['Camera / photo scan','カメラ／写真スキャン'],'匯入掃描檔':['Import a scan file','スキャンファイル読込'],
 '騎士穿好車衣、戴好安全帽坐上訓練台，曲柄放水平，保持不動，整個人（含雙腳和安全帽）都要入鏡。攝影機距離 3 公尺以上、高度約在腰部。兩台攝影機（正面＋側面）會同時拍；拍越多角度，3D 形狀越準（可以移動其中一台再拍，或用手機照片補）。':['Rider in kit and helmet on the trainer, cranks level, holding still, whole body including feet and helmet in frame. Cameras at least 3 m away, about waist high. Both cameras (front + side) shoot together; more angles give a better 3D shape (move one camera and shoot again, or add phone photos).','ライダーはウェアとヘルメットを着けてトレーナーに乗り、クランク水平で静止し、足とヘルメットを含む全身を画面に入れます。カメラは 3 m 以上離し、腰の高さ程度。2 台（正面＋側面）同時に撮影し、角度を増やすほど 3D 形状が正確になります（1 台を動かして再撮影、またはスマホ写真を追加）。'],
-'開啟攝影機':['Open cameras','カメラを開く'],'拍下這個姿勢':['Capture this pose','この姿勢を撮影'],
+'開啟攝影機':['Open cameras','カメラを開く'],'一個人用：倒數自動拍':['Solo: countdown auto-capture','ひとりで：カウントダウン自動撮影'],'自動拍張數':['Auto-capture count','自動撮影の枚数'],
+'倒數 10 秒拍 1 次':['10 s countdown, 1 capture','10 秒後に 1 回撮影'],'倒數 10 秒，連拍 3 次（每 5 秒）':['10 s countdown, 3 captures (every 5 s)','10 秒後に 3 回連続撮影（5 秒ごと）'],
+'一個人掃描：按「倒數自動拍」後坐上訓練台擺好姿勢，倒數時會嗶聲並語音報數，時間到自動拍下；連拍會在每次拍完後再倒數 5 秒，最後自動建立 3D 模型。':['Scanning alone: press "Countdown auto-capture", get on the trainer and hold your position. The countdown beeps and calls out the numbers, then captures automatically; in burst mode it counts down 5 s between captures and builds the 3D model at the end.','ひとりでスキャン：「カウントダウン自動撮影」を押してからトレーナーに乗り姿勢を保ってください。カウントダウン中はビープ音と音声で数え、時間になると自動で撮影します。連続撮影では撮影ごとに 5 秒数え直し、最後に自動で 3D モデルを作成します。'],
+'取消倒數':['Cancel countdown','カウントダウン中止'],'倒數中，保持不動…':['Counting down, hold still…','カウントダウン中、動かないで…'],'已拍 ':['Captured ','撮影 '],' 張':[' shot(s)',' 枚'],'自動拍完成。':['Auto-capture done.','自動撮影が完了しました。'],'拍下這個姿勢':['Capture this pose','この姿勢を撮影'],
 '新照片的角度':['Angle of new photos','新しい写真の角度'],'自動判斷（正面／側面）':['Auto (front / side)','自動（正面／側面）'],
 '右前方 45°':['Front-right 45°','右前 45°'],'左前方 45°':['Front-left 45°','左前 45°'],'右後方 135°':['Rear-right 135°','右後 135°'],'左後方 135°':['Rear-left 135°','左後 135°'],'正後方':['Rear','真後ろ'],
 '從照片加入':['Add from photos','写真から追加'],'比例參考':['Scale reference','スケール基準'],'雙手握點寬度（＝把手寬）':['Hand width (= bar width)','両手の握り幅（＝ハンドル幅）'],'兩肘寬度（＝墊肘寬）':['Elbow width (= pad width)','両肘の幅（＝パッド幅）'],
@@ -51,6 +54,7 @@ export function init(api){
  $('scRefMm').addEventListener('change',rescale);
  $('scCam').addEventListener('click',openCams);
  $('scShot').addEventListener('click',shoot);
+ $('scTimer').addEventListener('click',()=>TIMER?stopTimer():runTimer(+$('scTimerN').value||1));
  $('scFile').addEventListener('change',async e=>{for(const f of e.target.files){const img=await fileImg(f);await addView(img,$('scAng').value)}e.target.value=''});
  $('scBuild').addEventListener('click',build);
  $('scOff').addEventListener('click',()=>{A.setScan(null);$('scOff').disabled=true;st(T('已改回簡化模型。'))});
@@ -187,10 +191,21 @@ async function openCams(){
   ds.sort((a,b)=>BUILTIN.test(a.label)-BUILTIN.test(b.label));
   for(const d of ds.slice(0,2)){try{streams.push(await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:d.deviceId},width:{ideal:1920},height:{ideal:1080}}}))}catch(e){console.warn(e)}}
   const vs=[$('scV1'),$('scV2')];vs.forEach((v,i)=>{v.hidden=!streams[i];if(streams[i]){v.srcObject=streams[i];v.play()}});
-  $('scVids').hidden=!streams.length;$('scShot').disabled=!streams.length;
+  $('scVids').hidden=!streams.length;$('scShot').disabled=!streams.length;$('scTimer').disabled=!streams.length;
   st(T('攝影機已開啟：')+streams.length+T('台。'));loadSeg().catch(()=>{});
  }catch(e){st(T('此環境不允許使用攝影機。')+' '+(e.message||e))}
 }
+// hands-free capture for a rider working alone: countdown with beeps and spoken numbers, optional burst, then auto-build
+let TIMER=null,AC=null;
+function beep(f,ms){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+ms/1000)}catch(e){}}
+function say(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const l=document.documentElement.lang||'';u.lang=/^en/.test(l)?'en-US':/^ja/.test(l)?'ja-JP':'zh-TW';speechSynthesis.speak(u)}catch(e){}}
+function stopTimer(){if(TIMER){TIMER.stop=true;TIMER=null}$('scCount').hidden=true;$('scTimer').textContent=T('一個人用：倒數自動拍')}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function countdown(sec,me){const el=$('scCount');el.hidden=false;for(let i=sec;i>0;i--){if(me.stop)return false;el.textContent=i;if(i<=5){beep(880,120);say(String(i))}await wait(1000)}if(me.stop)return false;el.textContent='📸';beep(1320,350);return true}
+async function runTimer(n){const me={stop:false};TIMER=me;$('scTimer').textContent=T('取消倒數');st(T('倒數中，保持不動…'));
+ AC=AC||(()=>{try{return new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}})();
+ let got=0;for(let k=0;k<n;k++){if(!await countdown(k?5:10,me))return;await shoot();got++;st(T('已拍 ')+got+T(' 張')+(k<n-1?'，'+T('倒數中，保持不動…'):''));await wait(400)}
+ if(TIMER!==me)return;stopTimer();st(T('自動拍完成。'));if(!$('scBuild').disabled)build()}
 async function shoot(){
  const frames=[$('scV1'),$('scV2')].filter(v=>!v.hidden&&v.videoWidth).map(v=>toCanvas(v,v.videoWidth,v.videoHeight));
  for(const c of frames)await addView(c,'auto');
